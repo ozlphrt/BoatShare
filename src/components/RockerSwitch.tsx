@@ -21,43 +21,84 @@ export function RockerSwitch({
   onClick,
   icon,
 }: RockerSwitchProps) {
+  const isDue =
+    ledTextLabel.toLowerCase().includes('overdue') ||
+    ledTextLabel.toLowerCase().includes('due') ||
+    ledColorHex === '#F65C66' ||
+    ledColorHex === '#C5324B' ||
+    ledColorHex === '#EF4444';
+
+  const isNear =
+    ledTextLabel.toLowerCase().includes('notice') ||
+    ledTextLabel.toLowerCase().includes('soon') ||
+    ledTextLabel.toLowerCase().includes('standby') ||
+    ledColorHex === '#F4CF4F' ||
+    ledColorHex === '#FF9B54' ||
+    ledColorHex === '#FFB020' ||
+    ledColorHex === '#F59E0B';
+
+  const getStatusText = () => {
+    if (isDue) return 'DUE';
+    if (isNear) return 'NEAR';
+    return 'OK';
+  };
+
+  const getDisplayColor = () => {
+    if (isDue) return '#EF4444';
+    if (isNear) return '#F59E0B';
+    return '#10B981';
+  };
+
+  const displayColor = getDisplayColor();
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className="rocker-button w-full min-h-[58px] py-3 px-4 rounded-xl bg-gradient-to-b from-[#1e2736] to-[#131a24] border border-[#2c394c] text-slate-100 flex items-center justify-between group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#c4863e]/40"
-      aria-label={`${label}. Status: ${ledTextLabel}`}
+      className="w-full min-h-[86px] p-3.5 sm:p-4 rounded-2xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] shadow-md transition-all flex items-center justify-between text-left group cursor-pointer active:scale-[0.98] border border-amber-700/40 relative overflow-hidden"
+      aria-label={`${label}. Indicator: ${getStatusText()} - ${ledTextLabel}`}
     >
-      <div className="flex items-center space-x-2.5">
-        {icon && <span className="text-[#c4863e] group-hover:text-[#d9984e] transition-colors">{icon}</span>}
-        <div className="text-left">
-          <div className="text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-amber-100 transition-colors leading-tight">
+      {/* Left: Icon and Labels */}
+      <div className="flex items-center gap-3 min-w-0 pr-2">
+        <div className="w-10 h-10 rounded-xl bg-black/15 flex items-center justify-center text-[#0d121c] shrink-0">
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <div className="text-lg sm:text-xl font-black text-[#0d121c] tracking-tight leading-tight">
             {label}
           </div>
           {sublabel && (
-            <div className="text-xs text-slate-400 font-medium leading-none mt-1">
+            <div className="text-xs text-[#0d121c]/80 font-bold mt-0.5 truncate">
               {sublabel}
             </div>
           )}
         </div>
       </div>
 
-      {/* Rocker LED Indicator Strip */}
-      <div className="flex flex-col items-end space-y-1 ml-2 shrink-0">
-        <div className="flex items-center gap-1.5 bg-[#0a0f17] px-2 py-1 rounded-md border border-[#232d3d]">
+      {/* Right: Vertical Indicator Light Dock */}
+      <div className="shrink-0 w-11 py-2 px-1 rounded-xl bg-black/20 border border-black/15 flex flex-col items-center justify-center gap-1.5 self-stretch shadow-inner">
+        {/* Illuminated Jewel LED */}
+        <div className="relative flex items-center justify-center w-3.5 h-3.5">
+          {/* Soft pulsing halo */}
           <span
-            className={`w-2.5 h-2.5 rounded-full ${ledGlowClass}`}
-            style={{ backgroundColor: ledColorHex }}
+            className={`absolute w-3.5 h-3.5 rounded-full opacity-70 ${isDue ? 'animate-ping' : ''}`}
+            style={{ backgroundColor: displayColor }}
+          />
+          {/* Glowing core lens */}
+          <span
+            className="relative w-2.5 h-2.5 rounded-full"
+            style={{
+              backgroundColor: displayColor,
+              boxShadow: `0 0 8px 1.5px ${displayColor}`,
+            }}
             aria-hidden="true"
           />
-          <span className="sr-only">{ledTextLabel}</span>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold select-none">
-            {ledTextLabel.includes('Optimal') ? 'OK' : 
-             ledTextLabel.includes('Notice') ? 'CHK' : 
-             ledTextLabel.includes('Overdue') ? 'DUE' : 
-             ledTextLabel.includes('Due') ? 'DUE' : 'SYS'}
-          </span>
         </div>
+
+        {/* Vertical Status Label */}
+        <span className="text-[10px] font-black font-mono tracking-wider text-[#0d121c] uppercase text-center leading-none">
+          {getStatusText()}
+        </span>
       </div>
     </button>
   );

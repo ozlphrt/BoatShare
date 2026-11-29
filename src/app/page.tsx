@@ -605,195 +605,195 @@ export default function AppHome() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d121c] text-slate-100 pb-24 chart-grid">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-[#121824]/95 backdrop-blur-md border-b border-[#232d3d] px-4 py-3">
-        <div className="max-w-md mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
-              <Anchor className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-extrabold uppercase tracking-wider text-slate-100">
-                  {boat?.name || 'MYBOYS'}
-                </h1>
-                <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
-                  LOG
-                </span>
+      <div className="min-h-screen bg-[#0d121c] text-slate-100 pb-24 chart-grid">
+        {/* Top Header */}
+          <header className="sticky top-0 z-30 bg-[#121824]/95 backdrop-blur-md border-b border-[#232d3d] px-4 py-3">
+            <div className="max-w-md mx-auto flex items-center justify-between">
+              <div className="flex items-center space-x-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
+                    <Anchor className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                        <h1 className="text-base font-extrabold uppercase tracking-wider text-slate-100">
+                          {boat?.name || 'MYBOYS'}
+                        </h1>
+                          <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
+                            LOG
+                          </span>
+                        </div>
+                          <p className="text-xs text-slate-400 truncate max-w-[170px]">
+                            {userEmail}
+                          </p>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsConfigModalOpen(true)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        aria-label="Database Settings"
+                        title="Database Settings"
+                      >
+                        <Settings className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => loadBoatData()}
+                        className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        aria-label="Refresh Data"
+                        title="Refresh"
+                      >
+                        <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-amber-400' : ''}`} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        aria-label="Sign Out"
+                        title="Sign Out"
+                      >
+                        <LogOut className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </header>
+
+                {/* Main Viewport Container */}
+                <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
+                  {/* OVERVIEW TAB */}
+                  {currentTab === 'overview' && (
+                    <>
+                      {/* Top Action Buttons with Indicator Lights */}
+                      <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
+                        <RockerSwitch
+                          label="Check In"
+                          sublabel="Pre-departure"
+                          ledColorHex={checkInLed.color}
+                          ledGlowClass={getLedGlowClass(checkInLed.color)}
+                          ledTextLabel={checkInLed.label}
+                          onClick={() => setIsCheckInOpen(true)}
+                          icon={<Compass className="w-5 h-5 stroke-[2.2]" />}
+                        />
+
+                        <RockerSwitch
+                          label="Update"
+                          sublabel="Refill · Pump · Jobs"
+                          ledColorHex={updateLed.color}
+                          ledGlowClass={getLedGlowClass(updateLed.color)}
+                          ledTextLabel={updateLed.label}
+                          onClick={() => {
+                            setActiveMaintJob(null);
+                            setUpdateDefaultTab('refill');
+                            setIsUpdateOpen(true);
+                          }}
+                          icon={<Anchor className="w-5 h-5 stroke-[2.2]" />}
+                        />
+                      </section>
+
+                      {/* Sanitation Tank Tile */}
+                      <section aria-label="Sanitation Tank Status">
+                        <SanitationTile
+                          lastPumpoutDate={lastPumpoutDate}
+                          tankStatus={latestReportedTankStatus}
+                          daysLeft={sanitationStatus.daysLeft}
+                          statusText={sanitationStatus.statusText}
+                          color={sanitationStatus.color}
+                        />
+                      </section>
+
+                      {/* Engine Hours & Fuel Left Tiles Side-by-Side */}
+                      <section className="grid grid-cols-2 gap-3" aria-label="Engine and Fuel Meters">
+                        <EngineTile
+                          currentHours={currentEngineHours}
+                          readingDate={latestEngineEntry?.event_date ?? null}
+                          targetHours={nearestHourJob?.targetReading ?? null}
+                          targetJobName={nearestHourJob?.schedule.name ?? null}
+                          gaugePercent={engineGaugePercent}
+                          gaugeColor={engineGaugeColor}
+                        />
+
+                        <FuelTile
+                          litersLeft={currentFuelLeft}
+                          readingDate={latestFuelEntry?.event_date ?? null}
+                          percent={fuelStatus.percent}
+                          color={fuelStatus.color}
+                        />
+                      </section>
+
+                      {/* Upcoming Maintenance Section */}
+                      <section aria-label="Upcoming Maintenance Schedule">
+                        <UpcomingMaintenance
+                          jobs={upcomingJobs}
+                          onLogCompletion={handleLogUpcomingCompletion}
+                          onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
+                        />
+                      </section>
+                    </>
+                  )}
+
+                  {/* MAINTENANCE TAB */}
+                  {currentTab === 'maintenance' && (
+                    <MaintenanceTab
+                      schedules={schedules}
+                      completedMaintenance={maintenanceEntries}
+                      upcomingJobs={upcomingJobs}
+                      currentEngineHours={currentEngineHours}
+                      onOpenUpdateWithJob={handleLogUpcomingCompletion}
+                      onCreateSchedule={handleCreateSchedule}
+                      onViewReceipt={(path) => setViewingReceiptPath(path)}
+                    />
+                  )}
+
+                  {/* HISTORY TAB */}
+                  {currentTab === 'history' && (
+                    <HistoryTab
+                      entries={entries}
+                      onViewReceipt={(path) => setViewingReceiptPath(path)}
+                    />
+                  )}
+                </main>
+
+                {/* Fixed Bottom Navigation */}
+                <BottomNav currentTab={currentTab} onSelectTab={(tab) => setCurrentTab(tab)} />
+
+                {/* Modals */}
+                <CheckInModal
+                  isOpen={isCheckInOpen}
+                  onClose={() => setIsCheckInOpen(false)}
+                  lastPumpoutDate={lastPumpoutDate}
+                  latestEngineHours={currentEngineHours}
+                  latestFuelLeft={currentFuelLeft}
+                  onSave={handleSaveCheckIn}
+                />
+
+                <UpdateModal
+                  isOpen={isUpdateOpen}
+                  onClose={() => {
+                    setIsUpdateOpen(false);
+                    setActiveMaintJob(null);
+                  }}
+                  defaultTab={updateDefaultTab}
+                  initialMaintenanceJob={activeMaintJob}
+                  schedules={schedules}
+                  latestFuelLeft={currentFuelLeft}
+                  latestEngineHours={currentEngineHours}
+                  onSaveRefill={handleSaveRefill}
+                  onSavePumpout={handleSavePumpout}
+                  onSaveMaintenance={handleSaveMaintenance}
+                />
+
+                <ReceiptModal
+                  receiptPath={viewingReceiptPath}
+                  onClose={() => setViewingReceiptPath(null)}
+                />
+
+                <SupabaseConfigModal
+                  isOpen={isConfigModalOpen}
+                  onClose={() => setIsConfigModalOpen(false)}
+                  onConfigured={loadBoatData}
+                />
               </div>
-              <p className="text-xs text-slate-400 truncate max-w-[170px]">
-                {userEmail}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setIsConfigModalOpen(true)}
-              className="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Database Settings"
-              title="Database Settings"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => loadBoatData()}
-              className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Refresh Data"
-              title="Refresh"
-            >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-amber-400' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Sign Out"
-              title="Sign Out"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Viewport Container */}
-      <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
-        {/* OVERVIEW TAB */}
-        {currentTab === 'overview' && (
-          <>
-            {/* Top Wide Mechanical Rockers: Check In & Update Side-by-Side */}
-            <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
-              <RockerSwitch
-                label="Check in"
-                sublabel="Pre-departure"
-                ledColorHex={checkInLed.color}
-                ledGlowClass={getLedGlowClass(checkInLed.color)}
-                ledTextLabel={checkInLed.label}
-                onClick={() => setIsCheckInOpen(true)}
-                icon={<Compass className="w-5 h-5 stroke-[2]" />}
-              />
-
-              <RockerSwitch
-                label="Update"
-                sublabel="Fuel / Waste / Job"
-                ledColorHex={updateLed.color}
-                ledGlowClass={getLedGlowClass(updateLed.color)}
-                ledTextLabel={updateLed.label}
-                onClick={() => {
-                  setActiveMaintJob(null);
-                  setUpdateDefaultTab('refill');
-                  setIsUpdateOpen(true);
-                }}
-                icon={<Anchor className="w-5 h-5 stroke-[2]" />}
-              />
-            </section>
-
-            {/* Sanitation Tank Tile */}
-            <section aria-label="Sanitation Tank Status">
-              <SanitationTile
-                lastPumpoutDate={lastPumpoutDate}
-                tankStatus={latestReportedTankStatus}
-                daysLeft={sanitationStatus.daysLeft}
-                statusText={sanitationStatus.statusText}
-                color={sanitationStatus.color}
-              />
-            </section>
-
-            {/* Engine Hours & Fuel Left Tiles Side-by-Side */}
-            <section className="grid grid-cols-2 gap-3" aria-label="Engine and Fuel Meters">
-              <EngineTile
-                currentHours={currentEngineHours}
-                readingDate={latestEngineEntry?.event_date ?? null}
-                targetHours={nearestHourJob?.targetReading ?? null}
-                targetJobName={nearestHourJob?.schedule.name ?? null}
-                gaugePercent={engineGaugePercent}
-                gaugeColor={engineGaugeColor}
-              />
-
-              <FuelTile
-                litersLeft={currentFuelLeft}
-                readingDate={latestFuelEntry?.event_date ?? null}
-                percent={fuelStatus.percent}
-                color={fuelStatus.color}
-              />
-            </section>
-
-            {/* Upcoming Maintenance Section */}
-            <section aria-label="Upcoming Maintenance Schedule">
-              <UpcomingMaintenance
-                jobs={upcomingJobs}
-                onLogCompletion={handleLogUpcomingCompletion}
-                onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
-              />
-            </section>
-          </>
-        )}
-
-        {/* MAINTENANCE TAB */}
-        {currentTab === 'maintenance' && (
-          <MaintenanceTab
-            schedules={schedules}
-            completedMaintenance={maintenanceEntries}
-            upcomingJobs={upcomingJobs}
-            currentEngineHours={currentEngineHours}
-            onOpenUpdateWithJob={handleLogUpcomingCompletion}
-            onCreateSchedule={handleCreateSchedule}
-            onViewReceipt={(path) => setViewingReceiptPath(path)}
-          />
-        )}
-
-        {/* HISTORY TAB */}
-        {currentTab === 'history' && (
-          <HistoryTab
-            entries={entries}
-            onViewReceipt={(path) => setViewingReceiptPath(path)}
-          />
-        )}
-      </main>
-
-      {/* Fixed Bottom Navigation */}
-      <BottomNav currentTab={currentTab} onSelectTab={(tab) => setCurrentTab(tab)} />
-
-      {/* Modals */}
-      <CheckInModal
-        isOpen={isCheckInOpen}
-        onClose={() => setIsCheckInOpen(false)}
-        lastPumpoutDate={lastPumpoutDate}
-        latestEngineHours={currentEngineHours}
-        latestFuelLeft={currentFuelLeft}
-        onSave={handleSaveCheckIn}
-      />
-
-      <UpdateModal
-        isOpen={isUpdateOpen}
-        onClose={() => {
-          setIsUpdateOpen(false);
-          setActiveMaintJob(null);
-        }}
-        defaultTab={updateDefaultTab}
-        initialMaintenanceJob={activeMaintJob}
-        schedules={schedules}
-        latestFuelLeft={currentFuelLeft}
-        latestEngineHours={currentEngineHours}
-        onSaveRefill={handleSaveRefill}
-        onSavePumpout={handleSavePumpout}
-        onSaveMaintenance={handleSaveMaintenance}
-      />
-
-      <ReceiptModal
-        receiptPath={viewingReceiptPath}
-        onClose={() => setViewingReceiptPath(null)}
-      />
-
-      <SupabaseConfigModal
-        isOpen={isConfigModalOpen}
-        onClose={() => setIsConfigModalOpen(false)}
-        onConfigured={loadBoatData}
-      />
-    </div>
-  );
+              );
 }

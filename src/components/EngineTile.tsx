@@ -1,15 +1,15 @@
 'use client';
 
 import React from 'react';
-import { Gauge, Calendar, Target } from 'lucide-react';
+import { Gauge } from 'lucide-react';
 import { formatTurkishDate, StatusColorInfo } from '@/lib/calculations';
-import { VerticalGauge } from './VerticalGauge';
+import { GaugeDial } from './GaugeDial';
 
 interface EngineTileProps {
   currentHours: number | null;
   readingDate: string | null;
   targetHours: number | null;
-  targetJobName?: string | null;
+  targetJobName: string | null;
   gaugePercent: number | null;
   gaugeColor: StatusColorInfo;
 }
@@ -22,65 +22,58 @@ export function EngineTile({
   gaugePercent,
   gaugeColor,
 }: EngineTileProps) {
+  const percent = gaugePercent !== null ? gaugePercent : 0;
+  const displayHours = currentHours !== null ? currentHours.toFixed(1) : '—';
+
   return (
-    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-4 sm:p-5 shadow-lg flex flex-col justify-between relative overflow-hidden">
+    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-5 shadow-lg flex flex-col justify-between">
       <div>
-        <div className="flex items-center gap-2 mb-2">
-          <div className="p-1.5 rounded-lg bg-indigo-950/60 text-indigo-400 border border-indigo-800/50">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="p-1.5 rounded-lg bg-[#1c2433] text-indigo-400 border border-slate-700/50">
             <Gauge className="w-4 h-4" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-sm font-semibold text-slate-200">
             Engine Hours
           </span>
         </div>
 
-        {currentHours === null ? (
-          <div className="py-2 text-slate-400 text-sm">
-            <p className="font-medium text-slate-300">No reading logged.</p>
-            <p className="text-xs text-slate-400 mt-0.5">Log departure check-in to start meter.</p>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between mt-1">
-            <div className="flex-1 pr-2">
-              <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-baseline gap-1">
-                <span>{currentHours.toFixed(1)}</span>
-                <span className="text-sm font-semibold text-slate-400">hrs</span>
-              </div>
-
-              <div className="mt-1 flex items-center text-[11px] text-slate-400 gap-1">
-                <Calendar className="w-3 h-3 text-slate-500" />
-                <span>{formatTurkishDate(readingDate)}</span>
-              </div>
+        <div className="flex items-center justify-between mt-1">
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                {displayHours}
+              </span>
+              <span className="text-base font-semibold text-slate-400">
+                hrs
+              </span>
             </div>
 
-            {targetHours !== null && gaugePercent !== null && (
-              <VerticalGauge
-                percent={gaugePercent}
-                colorHex={gaugeColor.hex}
-                label="Engine Service Progress"
-                heightClass="h-16 sm:h-20"
-              />
-            )}
+            <div className="text-xs text-slate-400 mt-2">
+              {readingDate ? (
+                <>Log: <span className="text-slate-300 font-medium">{formatTurkishDate(readingDate)}</span></>
+              ) : (
+                <span className="text-slate-400">Standby</span>
+              )}
+            </div>
           </div>
-        )}
+
+          <GaugeDial
+            percent={percent}
+            colorHex={gaugeColor.hex}
+            size={64}
+            strokeWidth={6}
+            centerText={gaugePercent !== null ? `${gaugePercent}%` : '0%'}
+            label="Engine service progress"
+          />
+        </div>
       </div>
 
-      {/* Target display below */}
-      {targetHours !== null ? (
-        <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-          <div className="flex items-center gap-1.5 truncate">
-            <Target className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="truncate">{targetJobName || 'Next target'}:</span>
-          </div>
-          <span className="font-semibold text-slate-200 shrink-0 ml-1">
-            {targetHours.toFixed(1)} h
-          </span>
-        </div>
-      ) : (
-        <div className="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-400">
-          No hour-based schedule target
-        </div>
-      )}
+      <div className="mt-3 pt-2.5 border-t border-[#232d3d] flex items-center justify-between text-xs text-slate-400">
+        <span className="truncate">{targetJobName || 'Next target'}:</span>
+        <span className="font-semibold text-slate-200 shrink-0 ml-1">
+          {targetHours !== null ? `${targetHours.toFixed(0)}h` : '—'}
+        </span>
+      </div>
     </div>
   );
 }

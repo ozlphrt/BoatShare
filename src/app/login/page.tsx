@@ -82,7 +82,7 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
-      
+
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: password,
@@ -229,124 +229,123 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#0d121c] text-slate-100 px-4 py-8 chart-grid">
-      {/* Header */}
-      <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
-            <Anchor className="w-5 h-5" />
-          </div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-wider uppercase text-slate-100">
-              MYBOYS
-            </h1>
-            <span className="text-xs font-mono font-medium text-[#c4863e] px-1.5 py-0.5 rounded bg-[#c4863e]/10 border border-[#c4863e]/25">
-              LOG
-            </span>
-          </div>
-        </div>
+        <div className="min-h-screen flex flex-col justify-between bg-[#0d121c] text-slate-100 px-4 py-8 chart-grid">
+          {/* Header */}
+          <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
+            <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
+                  <Anchor className="w-5 h-5" />
+                </div>
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-xl font-bold tracking-wider uppercase text-slate-100">
+                        MYBOYS
+                      </h1>
+                      <span className="text-xs font-mono font-medium text-[#c4863e] px-1.5 py-0.5 rounded bg-[#c4863e]/10 border border-[#c4863e]/25">
+                        LOG
+                      </span>
+                    </div>
+                </div>
 
-        <button
-          type="button"
-          onClick={() => setIsConfigModalOpen(true)}
-          className="p-2.5 rounded-xl bg-[#17202d] hover:bg-[#1f2b3d] text-slate-400 hover:text-slate-200 border border-slate-700/60 transition-colors"
-          title="Supabase Settings"
-          aria-label="Database Settings"
-        >
-          <Settings className="w-5 h-5" />
-        </button>
-      </header>
+                <button
+                  type="button"
+                  onClick={() => setIsConfigModalOpen(true)}
+                  className="p-2.5 rounded-xl bg-[#17202d] hover:bg-[#1f2b3d] text-slate-400 hover:text-slate-200 border border-slate-700/60 transition-colors"
+                  title="Supabase Settings"
+                  aria-label="Database Settings"
+                >
+                  <Settings className="w-5 h-5" />
+                </button>
+              </header>
 
-      {/* Main Card */}
-      <main className="w-full max-w-md mx-auto my-auto z-10 py-4">
-        {!isConfigured && (
-          <div className="mb-4 p-3 rounded-xl bg-amber-950/30 border border-amber-600/30 text-sm text-amber-200 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#c4863e] shrink-0" />
-              <span>Database not connected.</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsConfigModalOpen(true)}
-              className="px-3 py-1 rounded-lg bg-[#b87c3a] text-slate-950 font-semibold hover:bg-[#a66f33] shrink-0 transition-colors text-xs"
-            >
-              Connect
-            </button>
-          </div>
+              {/* Main Card */}
+                <main className="w-full max-w-md mx-auto my-auto z-10 py-4">
+                  {!isConfigured && (
+                      <div className="mb-4 p-3 rounded-xl bg-amber-950/30 border border-amber-600/30 text-sm text-amber-200 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <Database className="w-4 h-4 text-[#c4863e] shrink-0" />
+                          <span>Database not connected.</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setIsConfigModalOpen(true)}
+                          className="px-3 py-1 rounded-lg bg-[#b87c3a] text-slate-950 font-semibold hover:bg-[#a66f33] shrink-0 transition-colors text-xs"
+                        >
+                          Connect
+                        </button>
+                      </div>
         )}
 
-        <div className="bg-[#151b26] border border-[#232d3d] rounded-2xl p-6 sm:p-7 shadow-xl relative">
-          {/* Tabs */}
-          {mode !== 'totp' ? (
-            <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#0e131d] rounded-xl border border-[#202938] mb-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setStatusMessage(null);
-                }}
-                className={`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                  mode === 'signin'
-                    ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Sign In
-              </button>
+                        <div className="bg-[#151b26] border border-[#232d3d] rounded-2xl p-6 sm:p-7 shadow-xl relative">
+                          {/* Tabs */}
+                          {mode !== 'totp' ? (
+                              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#0e131d] rounded-xl border border-[#202938] mb-6">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setMode('signin');
+                                    setStatusMessage(null);
+                                  }}
+                                  className={`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
+                                    mode === 'signin'
+                                      ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
+                                      : 'text-slate-400 hover:text-slate-200'
+                                  }`}
+                                >
+                                  Sign In
+                                </button>
               <button
                 type="button"
                 onClick={() => {
                   setMode('signup');
                   setStatusMessage(null);
                 }}
-                className={`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                  mode === 'signup'
-                    ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
+                                  className = {`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${mode === 'signup'
+                                        ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
+                                        : 'text-slate-400 hover:text-slate-200'
+                                    }`}
               >
-                Create Account
-              </button>
-            </div>
-          ) : (
-            <div className="mb-5 flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
-                <KeyRound className="w-4 h-4 text-[#c4863e]" />
-                Two-Factor Code
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setStatusMessage(null);
-                }}
-                className="text-sm text-slate-400 hover:text-slate-200"
-              >
-                Back
-              </button>
-            </div>
+                                Create Account
+                              </button>
+                            </div>
+                          ) : (
+                                <div className="mb-5 flex items-center justify-between">
+                                  <span className="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                                    <KeyRound className="w-4 h-4 text-[#c4863e]" />
+                                    Two-Factor Code
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setMode('signin');
+                                      setStatusMessage(null);
+                                    }}
+                                    className="text-sm text-slate-400 hover:text-slate-200"
+                                  >
+                                    Back
+                                  </button>
+                                </div>
           )}
 
-          {/* Title */}
-          <h2 className="text-2xl font-bold text-slate-100 mb-5">
-            {mode === 'totp'
-              ? 'Google Authenticator'
-              : mode === 'signin'
-              ? 'Sign In'
-              : 'Create Account'}
-          </h2>
+                                {/* Title */}
+                                <h2 className="text-2xl font-bold text-slate-100 mb-5">
+                                  {mode === 'totp'
+                                    ? 'Google Authenticator'
+                                    : mode === 'signin'
+                                      ? 'Sign In'
+                                      : 'Create Account'}
+                                </h2>
 
-          {/* Alert Message */}
-          {statusMessage && (
-            <div
-              className={`mb-5 p-3.5 rounded-xl border text-sm flex items-start gap-2.5 ${
-                statusMessage.type === 'error'
-                  ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
-                  : statusMessage.type === 'success'
-                  ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
-                  : 'bg-slate-800/50 border-slate-700 text-slate-200'
-              }`}
-            >
+                                {/* Alert Message */}
+                                {statusMessage && (
+                                  <div
+                                    className={`p-3.5 rounded-xl border text-sm flex items-start gap-2.5 mb-5 ${
+                                      statusMessage.type === 'error'
+                                        ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
+                                        : statusMessage.type === 'success'
+                                          ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
+                                          : 'bg-slate-800/50 border-slate-700 text-slate-200'
+                                    }`}
+                                  >
               {statusMessage.type === 'error' ? (
                 <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
               ) : (

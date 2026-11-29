@@ -123,128 +123,128 @@ export function MaintenanceTab({
           onSubmit={handleCreateSubmit}
           className="rounded-2xl bg-[#151b26] border border-[#232d3d] p-5 shadow-xl space-y-4 animate-fade-in"
         >
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-[#c4863e] flex items-center gap-2">
-            <Plus className="w-4 h-4" />
-            Add Recurring Maintenance Schedule
-          </h3>
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#c4863e] flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Add Recurring Maintenance Schedule
+            </h3>
 
-          {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-              Schedule Name
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Engine Oil & Filter Change"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                Interval Type
-              </label>
-              <select
-                value={intervalType}
-                onChange={(e) => {
-                  const type = e.target.value as 'hours' | 'months';
-                  setIntervalType(type);
-                  setIntervalValue(type === 'hours' ? '100' : '12');
-                }}
-                className="w-full h-11 px-3 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
-              >
-                <option value="hours">Engine Hours</option>
-                <option value="months">Calendar Months</option>
-              </select>
-            </div>
+            {errorMsg && (
+              <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                Interval Value
+                Schedule Name
               </label>
               <input
-                type="number"
-                min="1"
+                type="text"
                 required
-                value={intervalValue}
-                onChange={(e) => setIntervalValue(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono"
-              />
-            </div>
-          </div>
-
-          {/* Initial service reference */}
-          {intervalType === 'hours' ? (
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Gauge className="w-3.5 h-3.5 text-amber-400" />
-                Initial / Last Service Meter Reading (Hours)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                required
-                value={initialReading}
-                onChange={(e) => setInitialReading(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">
-                The schedule target will start from this baseline reading.
-              </p>
-            </div>
-          ) : (
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                Initial / Last Service Date
-              </label>
-              <input
-                type="date"
-                required
-                value={initialDate}
-                onChange={(e) => setInitialDate(e.target.value)}
+                placeholder="e.g. Engine Oil & Filter Change"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
-                The next due date will be calculated by adding the interval months.
-              </p>
             </div>
-          )}
 
-          <div className="flex gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setShowAddSchedule(false)}
-              className="flex-1 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 min-h-[44px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] text-[#0d121c] font-semibold text-xs flex items-center justify-center gap-1.5"
-            >
-              {isSubmitting ? (
-                <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Save Schedule</span>
-                </>
-              )}
-            </button>
-          </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Interval Type
+                </label>
+                <select
+                  value={intervalType}
+                  onChange={(e) => {
+                    const type = e.target.value as 'hours' | 'months';
+                    setIntervalType(type);
+                    setIntervalValue(type === 'hours' ? '100' : '12');
+                  }}
+                  className="w-full h-11 px-3 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                >
+                  <option value="hours">Engine Hours</option>
+                  <option value="months">Calendar Months</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Interval Value
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={intervalValue}
+                  onChange={(e) => setIntervalValue(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono"
+                />
+              </div>
+            </div>
+
+            {/* Initial service reference */}
+            {intervalType === 'hours' ? (
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
+                  <Gauge className="w-3.5 h-3.5 text-amber-400" />
+                  Initial / Last Service Meter Reading (Hours)
+                </label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  required
+                  value={initialReading}
+                  onChange={(e) => setInitialReading(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-mono"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  The schedule target will start from this baseline reading.
+                </p>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                  Initial / Last Service Date
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={initialDate}
+                  onChange={(e) => setInitialDate(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  The next due date will be calculated by adding the interval months.
+                </p>
+              </div>
+            )}
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAddSchedule(false)}
+                className="flex-1 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1 min-h-[44px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] text-[#0d121c] font-semibold text-xs flex items-center justify-center gap-1.5"
+              >
+                {isSubmitting ? (
+                  <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Save Schedule</span>
+                  </>
+                )}
+              </button>
+            </div>
         </form>
       )}
 

@@ -206,15 +206,14 @@ export function CheckInModal({
                   key={option.id}
                   type="button"
                   onClick={() => setTankStatus(option.id)}
-                  className={`min-h-[44px] py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center ${
-                    tankStatus === option.id
+                  className={`min-h-[44px] py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center ${tankStatus === option.id
                       ? option.id === 'ok'
                         ? 'bg-[#11875D]/25 border-[#11875D] text-emerald-300'
                         : option.id === 'soon'
-                        ? 'bg-[#FF9B54]/25 border-[#FF9B54] text-orange-300'
-                        : 'bg-[#F65C66]/25 border-[#F65C66] text-rose-300'
+                          ? 'bg-[#FF9B54]/25 border-[#FF9B54] text-orange-300'
+                          : 'bg-[#F65C66]/25 border-[#F65C66] text-rose-300'
                       : 'bg-[#090D1A] border-slate-700 text-slate-400 hover:text-slate-200'
-                  }`}
+                    }`}
                 >
                   {option.label}
                 </button>

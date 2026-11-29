@@ -89,7 +89,7 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
             key={tab.id}
             type="button"
             onClick={() => setFilterKind(tab.id)}
-            className={`min-h-[38px] px-3 py-1.5 rounded-xl font-semibold transition-all shrink-0 border ${
+            className={`min-h-[38px] px-3 py-1.5 rounded-xl font-semibold transition-all shrink-0 border text-xs sm:text-sm ${
               filterKind === tab.id
                 ? 'bg-[#222c3d] text-slate-100 border-[#2e3b50] shadow-sm'
                 : 'bg-[#151b26] text-slate-400 border-[#232d3d] hover:text-white'

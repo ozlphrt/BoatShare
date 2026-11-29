@@ -287,16 +287,16 @@ export function UpdateModal({
         </div>
 
         {/* Tab Navigation Menu */}
-        <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 bg-[#0e131d] rounded-xl border border-[#202938]">
-          <button
-            type="button"
-            onClick={() => setActiveTab('refill')}
-            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'refill'
-                ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
+          <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 bg-[#0e131d] rounded-xl border border-[#202938]">
+            <button
+              type="button"
+              onClick={() => setActiveTab('refill')}
+              className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+                activeTab === 'refill'
+                  ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
             <Fuel className="w-4 h-4" />
             <span>Refill</span>
           </button>
@@ -304,10 +304,9 @@ export function UpdateModal({
           <button
             type="button"
             onClick={() => setActiveTab('pumpout')}
-            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'pumpout'
-                ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
+              className = {`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${activeTab === 'pumpout'
+                    ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Waves className="w-4 h-4" />

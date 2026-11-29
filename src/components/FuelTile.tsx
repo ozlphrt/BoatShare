@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Fuel, Calendar } from 'lucide-react';
-import { formatTurkishDate, StatusColorInfo, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
-import { VerticalGauge } from './VerticalGauge';
+import { Fuel } from 'lucide-react';
+import { StatusColorInfo, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
+import { GaugeDial } from './GaugeDial';
 
 interface FuelTileProps {
   litersLeft: number | null;
@@ -14,55 +14,54 @@ interface FuelTileProps {
 
 export function FuelTile({
   litersLeft,
-  readingDate,
   percent,
   color,
 }: FuelTileProps) {
+  const displayLiters = litersLeft !== null ? Math.round(litersLeft) : '—';
+
   return (
-    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-4 sm:p-5 shadow-lg flex flex-col justify-between relative overflow-hidden">
+    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-5 shadow-lg flex flex-col justify-between">
       <div>
-        <div className="flex items-center gap-2 mb-2">
-          <div className="p-1.5 rounded-lg bg-emerald-950/60 text-emerald-400 border border-emerald-800/50">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="p-1.5 rounded-lg bg-[#1c2433] text-emerald-400 border border-slate-700/50">
             <Fuel className="w-4 h-4" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-sm font-semibold text-slate-200">
             Fuel Left
           </span>
         </div>
 
-        {litersLeft === null ? (
-          <div className="py-2 text-slate-400 text-sm">
-            <p className="font-medium text-slate-300">No fuel reading.</p>
-            <p className="text-xs text-slate-400 mt-0.5">Log check-in or refill to record.</p>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between mt-1">
-            <div className="flex-1 pr-2">
-              <div
-                className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-baseline gap-1"
+        <div className="flex items-center justify-between mt-1">
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight"
                 style={{ color: color.hex }}
               >
-                <span>{litersLeft.toFixed(1)}</span>
-                <span className="text-sm font-semibold text-slate-400">L</span>
-              </div>
-
-              <div className="mt-1 flex items-center text-[11px] text-slate-400 gap-1">
-                <Calendar className="w-3 h-3 text-slate-500" />
-                <span>{formatTurkishDate(readingDate)}</span>
-              </div>
+                {displayLiters}
+              </span>
+              <span className="text-base font-semibold text-slate-400">
+                L
+              </span>
             </div>
 
-            <VerticalGauge
-              percent={percent}
-              colorHex={color.hex}
-              label="Fuel Tank Gauge"
-              heightClass="h-16 sm:h-20"
-            />
+            <div className="text-xs text-slate-400 mt-2">
+              Level: <span className="text-slate-300 font-medium">{litersLeft !== null ? `${percent}%` : 'Standby'}</span>
+            </div>
           </div>
-        )}
+
+          <GaugeDial
+            percent={percent}
+            colorHex={color.hex}
+            size={64}
+            strokeWidth={6}
+            centerText={litersLeft !== null ? `${percent}%` : '—'}
+            label="Fuel tank level"
+          />
+        </div>
       </div>
 
-      <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+      <div className="mt-3 pt-2.5 border-t border-[#232d3d] flex items-center justify-between text-xs text-slate-400">
         <span>Capacity:</span>
         <span className="font-semibold text-slate-200">{FUEL_CAPACITY_LITERS} L</span>
       </div>

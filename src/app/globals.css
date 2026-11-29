@@ -26,7 +26,7 @@ body {
 
 /* Subtle Nautical Chart Grid Background */
 .chart-grid {
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
   background-size: 32px 32px, 32px 32px;
@@ -37,7 +37,7 @@ body {
   position: relative;
   transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
   transform: perspective(600px) rotateX(4deg);
-  box-shadow: 
+  box-shadow:
     0 6px 12px -2px rgba(0, 0, 0, 0.6),
     0 3px 6px -1px rgba(0, 0, 0, 0.5),
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.12),
@@ -46,7 +46,7 @@ body {
 
 .rocker-button:active {
   transform: perspective(600px) rotateX(-2deg) translateY(2px);
-  box-shadow: 
+  box-shadow:
     0 2px 4px 0 rgba(0, 0, 0, 0.7),
     inset 0 2px 4px 0 rgba(0, 0, 0, 0.6),
     inset 0 -1px 1px 0 rgba(255, 255, 255, 0.05);
@@ -57,6 +57,7 @@ body {
     transform: none !important;
     transition: none !important;
   }
+
   .rocker-button:active {
     transform: none !important;
   }
@@ -104,6 +105,7 @@ body {
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 16px);
 }
+
 .pt-safe {
   padding-top: env(safe-area-inset-top, 16px);
 }
