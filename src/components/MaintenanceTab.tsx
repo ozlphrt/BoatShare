@@ -420,7 +420,7 @@ export function MaintenanceTab({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h4 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
-                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                           <span className="truncate">{entry.job_name || 'Maintenance Service'}</span>
                         </h4>
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] font-medium">
@@ -479,7 +479,7 @@ export function MaintenanceTab({
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                        <CheckCircle2 className="w-6 h-6 text-emerald-700 dark:text-emerald-400" />
                         <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
                           DONE
                         </span>

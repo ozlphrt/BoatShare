@@ -41,9 +41,9 @@ export function UpcomingMaintenance({
 
       {jobs.length === 0 ? (
         totalSchedulesCount > 0 ? (
-          <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 flex items-center justify-between shadow-xl shadow-slate-900/10 dark:shadow-black/40">
+          <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 flex items-center justify-between shadow-xl">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
               </div>
               <div>
@@ -56,14 +56,14 @@ export function UpcomingMaintenance({
             <button
               type="button"
               onClick={onNavigateToMaintenanceTab}
-              className="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 transition-colors min-h-[36px] px-2 shrink-0"
+              className="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 transition-colors min-h-[36px] px-2 shrink-0 cursor-pointer"
             >
               <span>View All</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         ) : (
-          <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-5 flex items-center justify-between shadow-xl shadow-slate-900/10 dark:shadow-black/40">
+          <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-5 flex items-center justify-between shadow-xl">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-black/15 dark:bg-white/5 border border-slate-700/40 flex items-center justify-center text-[var(--text-muted)] shrink-0">
                 <Wrench className="w-4 h-4" />
@@ -89,7 +89,7 @@ export function UpcomingMaintenance({
             return (
               <div
                 key={job.schedule.id}
-                className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl shadow-black/30 overflow-hidden relative group transition-colors duration-200"
+                className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl overflow-hidden relative group transition-colors duration-200"
               >
                 <div className="p-4 sm:p-4.5 flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">

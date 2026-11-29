@@ -45,34 +45,34 @@
 }
 
 [data-theme="light"] {
-  /* High-Contrast Daylight Helm: Brilliant pure white cards with crisp depth on cool nautical mist canvas */
-  --background: #dce4ed;
+  /* Tactical Marine Daylight Helm: Pure white cards on neutral slate-deck matte grey canvas */
+  --background: #c2cbd6;
   --foreground: #091322;
   --surface-card: #ffffff;
   --surface-card-hover: #f8fafc;
-  --card-border: #cbd7e4;
-  --card-border-highlight: #94a3b8;
+  --card-border: #abb8c7;
+  --card-border-highlight: #8595a8;
   --text-muted: #475569;
   --text-dim: #64748b;
   --brass: #9a5f1a;
-  --header-bg: rgba(220, 228, 237, 0.95);
-  --header-border: #cbd7e4;
+  --header-bg: rgba(194, 203, 214, 0.95);
+  --header-border: #abb8c7;
 
   /* Form & Modal Variables */
   --modal-bg: #ffffff;
-  --modal-border: #cbd7e4;
-  --input-bg: #f8fafc;
-  --input-border: #cbd7e4;
-  --subcard-bg: #f1f5f9;
-  --subcard-border: #e2e8f0;
+  --modal-border: #abb8c7;
+  --input-bg: #f3f6f9;
+  --input-border: #abb8c7;
+  --subcard-bg: #eceff4;
+  --subcard-border: #d4dce6;
   --filter-pill-bg: #ffffff;
-  --filter-pill-border: #cbd7e4;
+  --filter-pill-border: #abb8c7;
   --filter-pill-active-bg: #091322;
   --filter-pill-active-text: #ffffff;
 
   /* Marine Chart Grid */
-  --chart-dot: rgba(15, 23, 42, 0.16);
-  --chart-line: rgba(15, 23, 42, 0.08);
+  --chart-dot: rgba(15, 23, 42, 0.14);
+  --chart-line: rgba(15, 23, 42, 0.07);
 
   /* High-Contrast Status Metric Colors (Daylight Mode) */
   --status-green: #047857;
@@ -83,8 +83,31 @@
   --status-deep_red: #991b1b;
 }
 
-[data-theme="light"] .shadow-xl {
-  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05), 0 12px 24px -4px rgba(15, 23, 42, 0.09);
+/* Crisp, tactile instrument elevation (no wide diffuse/blurry halos) */
+.shadow-xl, .card-elevation {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.45), 0 3px 6px -1px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="light"] .shadow-xl,
+[data-theme="light"] .card-elevation {
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.12), 0 2px 5px -1px rgba(15, 23, 42, 0.16) !important;
+}
+
+.shadow-lg, .rocker-shadow {
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.35), 0 1px 2px 0 rgba(0, 0, 0, 0.25) !important;
+}
+
+[data-theme="light"] .shadow-lg,
+[data-theme="light"] .rocker-shadow {
+  box-shadow: 0 2px 4px -1px rgba(15, 23, 42, 0.2), 0 1px 2px 0 rgba(15, 23, 42, 0.14) !important;
+}
+
+.shadow-2xl {
+  box-shadow: 0 -2px 5px -1px rgba(0, 0, 0, 0.3), 0 -1px 2px 0 rgba(0, 0, 0, 0.2) !important;
+}
+
+[data-theme="light"] .shadow-2xl {
+  box-shadow: 0 -2px 5px -1px rgba(15, 23, 42, 0.1), 0 -1px 2px 0 rgba(15, 23, 42, 0.08) !important;
 }
 
 @theme inline {

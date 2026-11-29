@@ -41,25 +41,25 @@ export function HistoryTab({
     switch (kind) {
       case 'checkin':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40">
             <Compass className="w-3.5 h-3.5" /> Check-in
           </span>
         );
       case 'refill':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">
             <Fuel className="w-3.5 h-3.5" /> Refill
           </span>
         );
       case 'pumpout':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40">
             <Waves className="w-3.5 h-3.5" /> Pump-out
           </span>
         );
       case 'maintenance':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-500/40">
             <Wrench className="w-3.5 h-3.5" /> Maintenance
           </span>
         );
@@ -169,7 +169,7 @@ export function HistoryTab({
 
               {/* 1. CHECK-IN */}
               {entry.kind === 'checkin' && (
-                <div className="grid grid-cols-3 divide-x divide-[var(--card-border)] rounded-xl bg-[#f3f7fb] dark:bg-black/25 border border-[var(--card-border)] overflow-hidden">
+                <div className="grid grid-cols-3 divide-x divide-[var(--card-border)] rounded-xl bg-[var(--subcard-bg)] dark:bg-black/25 border border-[var(--subcard-border)] overflow-hidden">
                   {/* Engine */}
                   <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
                     <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
@@ -205,10 +205,10 @@ export function HistoryTab({
                       <span
                         className={`inline-flex items-center justify-center h-6.5 text-xs sm:text-sm font-black px-2.5 rounded-lg ${
                           entry.tank_status === 'needed'
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                            ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40'
                             : entry.tank_status === 'soon'
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                            ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40'
+                            : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'
                         }`}
                       >
                         {entry.tank_status === 'needed'
@@ -224,13 +224,13 @@ export function HistoryTab({
 
               {/* 2. REFILL */}
               {entry.kind === 'refill' && (
-                <div className={`grid ${entry.cost ? 'grid-cols-3' : 'grid-cols-2'} divide-x divide-[var(--card-border)] rounded-xl bg-[#f3f7fb] dark:bg-black/25 border border-[var(--card-border)] overflow-hidden`}>
+                <div className={`grid ${entry.cost ? 'grid-cols-3' : 'grid-cols-2'} divide-x divide-[var(--card-border)] rounded-xl bg-[var(--subcard-bg)] dark:bg-black/25 border border-[var(--subcard-border)] overflow-hidden`}>
                   <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
                     <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
                       Added
                     </span>
                     <div className="flex items-baseline gap-1 mt-auto">
-                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-800 dark:text-emerald-400">
                         +{entry.fuel_added_liters !== null ? entry.fuel_added_liters.toFixed(1) : '—'}
                       </span>
                       <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
@@ -266,9 +266,9 @@ export function HistoryTab({
 
               {/* 3. PUMP-OUT */}
               {entry.kind === 'pumpout' && (
-                <div className="p-3 sm:p-3.5 rounded-xl bg-[#f3f7fb] dark:bg-black/25 border border-[var(--card-border)] flex items-center justify-between">
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[var(--subcard-bg)] dark:bg-black/25 border border-[var(--subcard-border)] flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                    <div className="p-1.5 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40">
                       <Waves className="w-4 h-4" />
                     </div>
                     <div>
@@ -281,7 +281,7 @@ export function HistoryTab({
                     </div>
                   </div>
 
-                  <span className="text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span className="text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40">
                     OK / Cleared
                   </span>
                 </div>

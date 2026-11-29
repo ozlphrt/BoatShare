@@ -188,7 +188,7 @@ export function EditLogModal({
       case 'checkin':
         return {
           title: 'Edit Check-in Log',
-          icon: <Compass className="w-5 h-5 text-emerald-500" />,
+          icon: <Compass className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />,
         };
       case 'refill':
         return {
@@ -198,7 +198,7 @@ export function EditLogModal({
       case 'pumpout':
         return {
           title: 'Edit Pump-out Log',
-          icon: <Waves className="w-5 h-5 text-sky-500" />,
+          icon: <Waves className="w-5 h-5 text-sky-700 dark:text-sky-400" />,
         };
       case 'maintenance':
         return {
@@ -321,10 +321,10 @@ export function EditLogModal({
                       className={`h-11 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
                         tankStatus === s.id
                           ? s.id === 'needed'
-                            ? 'bg-rose-500/25 border-rose-500 text-rose-300'
+                            ? 'bg-rose-100 dark:bg-rose-500/25 border-rose-400 dark:border-rose-500 text-rose-800 dark:text-rose-300 font-black'
                             : s.id === 'soon'
-                            ? 'bg-amber-500/25 border-amber-500 text-amber-300'
-                            : 'bg-emerald-500/25 border-emerald-500 text-emerald-300'
+                            ? 'bg-amber-100 dark:bg-amber-500/25 border-amber-400 dark:border-amber-500 text-amber-800 dark:text-amber-300 font-black'
+                            : 'bg-emerald-100 dark:bg-emerald-500/25 border-emerald-400 dark:border-emerald-500 text-emerald-800 dark:text-emerald-300 font-black'
                           : 'bg-[var(--input-bg)] border-[var(--input-border)] text-[var(--text-muted)]'
                       }`}
                     >

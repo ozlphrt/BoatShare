@@ -271,10 +271,10 @@ export function CheckInModal({
                   className={`h-12 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex items-center justify-center cursor-pointer ${
                     tankStatus === option.id
                       ? option.id === 'ok'
-                        ? 'bg-emerald-600/20 border-emerald-500 text-emerald-500 dark:text-emerald-400 font-extrabold shadow-sm'
+                        ? 'bg-emerald-100 dark:bg-emerald-600/20 border-emerald-500 text-emerald-900 dark:text-emerald-400 font-black shadow-sm'
                         : option.id === 'soon'
-                          ? 'bg-amber-600/20 border-amber-500 text-amber-500 dark:text-amber-400 font-extrabold shadow-sm'
-                          : 'bg-rose-600/20 border-rose-500 text-rose-500 dark:text-rose-400 font-extrabold shadow-sm'
+                          ? 'bg-amber-100 dark:bg-amber-600/20 border-amber-500 text-amber-900 dark:text-amber-400 font-black shadow-sm'
+                          : 'bg-rose-100 dark:bg-rose-600/20 border-rose-500 text-rose-900 dark:text-rose-400 font-black shadow-sm'
                       : 'bg-[var(--input-bg)] border-[var(--input-border)] text-[var(--text-muted)] hover:text-[var(--foreground)]'
                   }`}
                 >

@@ -24,27 +24,27 @@ export function SanitationTile({
   const getStatusBadge = () => {
     if (tankStatus === 'needed' || (daysLeft !== null && daysLeft <= 0)) {
       return (
-        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-950/60 text-rose-300 border border-rose-800/60">
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800/60">
           Due
         </span>
       );
     }
     if (tankStatus === 'soon' || (daysLeft !== null && daysLeft <= 4)) {
       return (
-        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-800/60">
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800/60">
           Soon
         </span>
       );
     }
     return (
-      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-800/60">
+      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/60">
         OK
       </span>
     );
   };
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl shadow-slate-900/10 dark:shadow-black/50 relative overflow-hidden transition-colors duration-200">
+    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden transition-colors duration-200">
       <div className="flex items-stretch justify-between min-h-[96px]">
         {/* Left side: Prominent title and subtext */}
         <div className="flex-1 flex flex-col justify-center min-w-0 p-4 sm:p-5 pr-3 pb-5 sm:pb-6">
@@ -66,10 +66,10 @@ export function SanitationTile({
           </div>
         </div>
 
-        {/* Right side: Large number over a slightly different shade with shadow */}
-        <div className="shrink-0 flex flex-col items-end justify-center px-4 sm:px-6 py-3.5 pb-5 sm:pb-6 bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)] min-w-[115px] sm:min-w-[135px] shadow-[inset_2px_0_6px_rgba(0,0,0,0.06)] dark:shadow-[inset_2px_0_8px_rgba(0,0,0,0.35)] transition-colors">
+        {/* Right side: Large number over a slightly different shade */}
+        <div className="shrink-0 flex flex-col items-end justify-center px-4 sm:px-6 py-3.5 pb-5 sm:pb-6 bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)] min-w-[115px] sm:min-w-[135px] shadow-[inset_1px_0_3px_rgba(0,0,0,0.05)] dark:shadow-[inset_1px_0_4px_rgba(0,0,0,0.3)] transition-colors">
           <span
-            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors"
             style={{ color: `var(--status-${color.level}, ${color.hex})` }}
           >
             {displayDays}
