@@ -7,12 +7,14 @@ import { formatTurkishDate } from '@/lib/calculations';
 
 interface UpcomingMaintenanceProps {
   jobs: UpcomingMaintenanceJob[];
+  totalSchedulesCount?: number;
   onLogCompletion: (job: UpcomingMaintenanceJob) => void;
   onNavigateToMaintenanceTab: () => void;
 }
 
 export function UpcomingMaintenance({
   jobs,
+  totalSchedulesCount = 0,
   onLogCompletion,
   onNavigateToMaintenanceTab,
 }: UpcomingMaintenanceProps) {
@@ -38,24 +40,48 @@ export function UpcomingMaintenance({
       </div>
 
       {jobs.length === 0 ? (
-        <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-5 flex items-center justify-between shadow-xl shadow-black/30">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-black/15 dark:bg-white/5 border border-slate-700/40 flex items-center justify-center text-[var(--text-muted)]">
-              <Wrench className="w-4 h-4" />
+        totalSchedulesCount > 0 ? (
+          <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 flex items-center justify-between shadow-xl shadow-slate-900/10 dark:shadow-black/40">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[var(--foreground)]">All Maintenance Up to Date</p>
+                <p className="text-xs text-[var(--text-muted)] font-medium">
+                  No service due soon ({totalSchedulesCount} schedule{totalSchedulesCount === 1 ? '' : 's'} active)
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm font-semibold text-[var(--foreground)]">No active schedules</p>
-              <p className="text-xs text-[var(--text-muted)]">Track engine and calendar service</p>
-            </div>
+            <button
+              type="button"
+              onClick={onNavigateToMaintenanceTab}
+              className="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 transition-colors min-h-[36px] px-2 shrink-0"
+            >
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onNavigateToMaintenanceTab}
-            className="px-3.5 py-2 rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] text-[#0d121c] font-semibold text-xs shadow-sm transition-all"
-          >
-            Add Schedule
-          </button>
-        </div>
+        ) : (
+          <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-5 flex items-center justify-between shadow-xl shadow-slate-900/10 dark:shadow-black/40">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-black/15 dark:bg-white/5 border border-slate-700/40 flex items-center justify-center text-[var(--text-muted)] shrink-0">
+                <Wrench className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[var(--foreground)]">No active schedules</p>
+                <p className="text-xs text-[var(--text-muted)]">Track engine and calendar service</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToMaintenanceTab}
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs shadow-md transition-all cursor-pointer"
+            >
+              Add Schedule
+            </button>
+          </div>
+        )
       ) : (
         <div className="space-y-3">
           {jobs.map((job) => {

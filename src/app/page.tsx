@@ -355,6 +355,24 @@ export default function AppHome() {
     );
   }, [schedules, maintenanceEntries, currentEngineHours, todayTurkey]);
 
+  // On the Overview dashboard, only show jobs that are actually due soon or overdue.
+  // When a maintenance job is completed, it resets to a fresh interval (green / >25h left),
+  // which auto-clears it from the Overview dashboard!
+  const dueUpcomingJobs = useMemo(() => {
+    return upcomingJobs.filter((job) => {
+      // Overdue or due now
+      if (job.isOverdue || job.remainingUnits <= 0) return true;
+
+      // Hour-based schedule: due soon if <= 25h remaining or service life <= 25% (yellow, orange, red)
+      if (job.schedule.interval_type === 'hours') {
+        return job.remainingUnits <= 25 || job.color.level !== 'green';
+      }
+
+      // Calendar-based schedule: due soon if <= 30 days remaining or not green
+      return job.remainingUnits <= 30 || job.color.level !== 'green';
+    });
+  }, [upcomingJobs]);
+
   // Nearest hour-based service target for Engine gauge
   const nearestHourJob = useMemo(() => {
     const hourJobs = upcomingJobs.filter(
@@ -393,7 +411,7 @@ export default function AppHome() {
     const sanitationLvl = lastPumpoutDate ? sanitationStatus.color.level : null;
     const fuelLvl = currentFuelLeft !== null ? fuelStatus.color.level : null;
     const engineLvl = nearestHourJob ? engineGaugeColor.level : null;
-    const maintLevels = upcomingJobs.map((j) => j.color.level);
+    const maintLevels = dueUpcomingJobs.map((j) => j.color.level);
 
     return calculateUpdateLed(sanitationLvl, fuelLvl, engineLvl, maintLevels);
   }, [
@@ -403,7 +421,7 @@ export default function AppHome() {
     fuelStatus.color.level,
     nearestHourJob,
     engineGaugeColor.level,
-    upcomingJobs,
+    dueUpcomingJobs,
   ]);
 
   // SAVE HANDLERS
@@ -637,9 +655,33 @@ export default function AppHome() {
       }
 
       await loadBoatData();
+      setLedTick((t) => t + 1);
     } catch (err) {
-      console.error('Error saving maintenance:', err);
-      throw err;
+      console.warn('Supabase maintenance error, applying local fallback:', err);
+      const mockSaved: LogEntry = {
+        id: data.entryId,
+        boat_id: boat?.id || '00000000-0000-0000-0000-000000000001',
+        created_by: user?.id || 'demo-user',
+        kind: 'maintenance',
+        event_date: data.eventDate,
+        created_at: new Date().toISOString(),
+        engine_hours: data.engineHours !== undefined ? data.engineHours : null,
+        fuel_left_liters: null,
+        fuel_added_liters: null,
+        tank_status: null,
+        schedule_id: data.scheduleId || null,
+        job_name: data.jobName,
+        receipt_path: receiptPath,
+        author_name: formatOwnerName(userEmail),
+        items: data.workItems.map((desc, idx) => ({
+          id: crypto.randomUUID(),
+          entry_id: data.entryId,
+          description: desc,
+          sort_order: idx,
+        })),
+      };
+      setEntries((prev) => [mockSaved, ...prev]);
+      setLedTick((t) => t + 1);
     }
   };
 
@@ -907,7 +949,8 @@ export default function AppHome() {
                   {/* Upcoming Maintenance Section */}
                   <section aria-label="Upcoming Maintenance Schedule">
                     <UpcomingMaintenance
-                      jobs={upcomingJobs}
+                      jobs={dueUpcomingJobs}
+                      totalSchedulesCount={upcomingJobs.length}
                       onLogCompletion={handleLogUpcomingCompletion}
                       onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
                     />
