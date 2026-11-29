@@ -633,62 +633,60 @@ export default function AppHome() {
 
         {/* Top Header */}
           <header className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--header-border)] px-4 py-3 transition-colors duration-200">
-            <div className="max-w-md mx-auto flex items-center justify-between">
-              <div className="flex items-center space-x-2.5">
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                        <h1 className="text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
-                          {boat?.name || 'MYBOYS'}
-                        </h1>
-                          <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
-                            LOG
-                          </span>
-                        </div>
-                          <p className="text-xs text-[var(--text-muted)] truncate max-w-[200px]">
-                            {userEmail}
-                          </p>
-                        </div>
-                    </div>
+            <div className="max-w-md mx-auto flex items-end justify-between">
+              <div className="flex flex-col justify-end">
+                <div className="flex items-center gap-1.5 leading-none">
+                  <h1 className="text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
+                    {boat?.name || 'MYBOYS'}
+                  </h1>
+                  <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
+                    LOG
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] truncate max-w-[200px] mt-1.5 leading-none">
+                  {userEmail}
+                </p>
+              </div>
 
-                    <div className="flex items-center gap-1">
-                      {/* Day / Night Theme Toggle */}
-                      <button
-                        type="button"
-                        onClick={toggleTheme}
-                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-amber-400 hover:bg-black/10 dark:hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
-                        aria-label={theme === 'dark' ? 'Switch to Day Mode (Light)' : 'Switch to Night Mode (Dark)'}
-                        title={theme === 'dark' ? 'Day Mode' : 'Night Mode'}
-                      >
-                        {theme === 'dark' ? (
-                          <Sun className="w-4 h-4 text-amber-400" />
-                        ) : (
-                          <Moon className="w-4 h-4 text-indigo-400" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => loadBoatData()}
-                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--foreground)] hover:bg-black/10 dark:hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
-                        aria-label="Refresh Data"
-                        title="Refresh"
-                      >
-                        <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-amber-400' : ''}`} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleSignOut}
-                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-rose-400 hover:bg-black/10 dark:hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
-                        aria-label="Sign Out"
-                        title="Sign Out"
-                      >
-                        <LogOut className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </header>
+              <div className="flex items-center gap-1">
+                {/* Day / Night Theme Toggle */}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="w-9 h-9 rounded-xl text-[var(--text-muted)] hover:text-amber-400 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label={theme === 'dark' ? 'Switch to Day Mode (Light)' : 'Switch to Night Mode (Dark)'}
+                  title={theme === 'dark' ? 'Day Mode' : 'Night Mode'}
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="w-5 h-5 text-amber-400" />
+                  ) : (
+                    <Moon className="w-5 h-5 text-indigo-400" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => loadBoatData()}
+                  className="w-9 h-9 rounded-xl text-[var(--text-muted)] hover:text-[var(--foreground)] hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Refresh Data"
+                  title="Refresh"
+                >
+                  <RefreshCw className={`w-5 h-5 ${isLoading ? 'animate-spin text-amber-400' : ''}`} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-9 h-9 rounded-xl text-[var(--text-muted)] hover:text-rose-400 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Sign Out"
+                  title="Sign Out"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </header>
 
-                {/* Main Viewport Container */}
-                <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
+          {/* Main Viewport Container */}
+          <main className="relative z-10 max-w-md mx-auto px-4 pt-4 space-y-4">
                   {/* OVERVIEW TAB */}
                   {currentTab === 'overview' && (
                     <>

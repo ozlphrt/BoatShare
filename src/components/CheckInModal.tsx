@@ -123,46 +123,46 @@ export function CheckInModal({
           )}
 
           {/* Quick 4-Step Checklist Progress Pill Tracker */}
-          <div className="grid grid-cols-4 gap-1.5 p-1 bg-black/10 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] text-center select-none">
-            <div className="py-1 px-1 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 bg-amber-500/15 text-amber-500 border border-amber-500/30">
-              <span className="w-4 h-4 rounded-full bg-amber-500 text-[#05080e] text-[10px] flex items-center justify-center font-black">1</span>
-              <span className="text-[11px] truncate">Date</span>
+          <div className="grid grid-cols-4 gap-2 p-1.5 bg-black/15 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] text-center select-none">
+            <div className="py-1.5 px-1 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm">
+              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-500 text-[#05080e] text-xs sm:text-sm flex items-center justify-center font-black shrink-0">1</span>
+              <span className="truncate">Date</span>
             </div>
-            <div className={`py-1 px-1 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 ${
-              engineHours ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30' : 'text-[var(--text-muted)]'
+            <div className={`py-1.5 px-1 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 ${
+              engineHours ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 shadow-sm' : 'text-[var(--text-muted)]'
             }`}>
-              <span className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-black ${
+              <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs sm:text-sm flex items-center justify-center font-black shrink-0 ${
                 engineHours ? 'bg-emerald-500 text-white' : 'bg-black/20 dark:bg-white/10 text-[var(--text-muted)]'
               }`}>2</span>
-              <span className="text-[11px] truncate">Hours</span>
+              <span className="truncate">Hours</span>
             </div>
-            <div className={`py-1 px-1 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 ${
-              fuelLeft ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30' : 'text-[var(--text-muted)]'
+            <div className={`py-1.5 px-1 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 ${
+              fuelLeft ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 shadow-sm' : 'text-[var(--text-muted)]'
             }`}>
-              <span className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-black ${
+              <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs sm:text-sm flex items-center justify-center font-black shrink-0 ${
                 fuelLeft ? 'bg-emerald-500 text-white' : 'bg-black/20 dark:bg-white/10 text-[var(--text-muted)]'
               }`}>3</span>
-              <span className="text-[11px] truncate">Fuel</span>
+              <span className="truncate">Fuel</span>
             </div>
-            <div className="py-1 px-1 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-              <span className="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center font-black">4</span>
-              <span className="text-[11px] truncate">Tank</span>
+            <div className="py-1.5 px-1 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 shadow-sm">
+              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-500 text-white text-xs sm:text-sm flex items-center justify-center font-black shrink-0">4</span>
+              <span className="truncate">Tank</span>
             </div>
           </div>
 
           {/* ITEM 1: DEPARTURE DATE */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
                   1
                 </span>
-                <label className="text-xs sm:text-sm font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-amber-500" />
+                <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-amber-500" />
                   Departure Date
                 </label>
               </div>
-              <span className="text-[11px] font-bold text-amber-500">
+              <span className="text-xs font-bold text-amber-500">
                 Turkey Time
               </span>
             </div>
@@ -174,20 +174,20 @@ export function CheckInModal({
           </div>
 
           {/* ITEM 2: TOTAL ENGINE HOURS */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
                   2
                 </span>
-                <label className="text-xs sm:text-sm font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
-                  <Gauge className="w-3.5 h-3.5 text-amber-500" />
+                <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
+                  <Gauge className="w-4 h-4 text-amber-500" />
                   Engine Hours
                 </label>
               </div>
               {latestEngineHours !== null && (
-                <span className="text-xs font-semibold text-[var(--text-muted)]">
-                  Last: <strong className="text-[var(--foreground)] font-bold">{latestEngineHours.toFixed(1)} h</strong>
+                <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
+                  Last: <strong className="text-[var(--foreground)] font-bold">{Math.round(latestEngineHours)} h</strong>
                 </span>
               )}
             </div>
@@ -198,23 +198,23 @@ export function CheckInModal({
               placeholder="e.g. 750.5"
               value={engineHours}
               onChange={(e) => setEngineHours(e.target.value)}
-              className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
+              className="w-full h-13 sm:h-14 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
             />
           </div>
 
           {/* ITEM 3: FUEL LEFT */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
                   3
                 </span>
-                <label className="text-xs sm:text-sm font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
-                  <Fuel className="w-3.5 h-3.5 text-amber-500" />
+                <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
+                  <Fuel className="w-4 h-4 text-amber-500" />
                   Fuel Left (Liters)
                 </label>
               </div>
-              <span className="text-xs font-semibold text-[var(--text-muted)]">
+              <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
                 {latestFuelLeft !== null ? (
                   <>Last: <strong className="text-[var(--foreground)] font-bold">{Math.round(latestFuelLeft)} L</strong> · Max 270 L</>
                 ) : (
@@ -230,24 +230,24 @@ export function CheckInModal({
               placeholder="e.g. 180"
               value={fuelLeft}
               onChange={(e) => setFuelLeft(e.target.value)}
-              className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
+              className="w-full h-13 sm:h-14 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
             />
           </div>
 
           {/* ITEM 4: SANITATION TANK */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-md bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
                   4
                 </span>
-                <label className="text-xs sm:text-sm font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
-                  <Waves className="w-3.5 h-3.5 text-amber-500" />
+                <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
+                  <Waves className="w-4 h-4 text-amber-500" />
                   Sanitation Tank
                 </label>
               </div>
               <span
-                className="text-xs font-bold tracking-tight"
+                className="text-xs sm:text-sm font-bold tracking-tight"
                 style={{ color: sanitation.color.hex }}
               >
                 {sanitation.daysLeft !== null
@@ -299,13 +299,13 @@ export function CheckInModal({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm sm:text-base shadow-xl shadow-emerald-950/40 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
-              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span className="w-5 h-5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <CheckCircle2 className="w-5 h-5" />
+                <CheckCircle2 className="w-5 h-5 text-[#05080e] stroke-[2.5]" />
                 <span>Save Check In</span>
               </>
             )}
