@@ -326,12 +326,28 @@ export function evaluateUpcomingMaintenance(
       const remainingUnits = targetReading - curReading;
       const isOverdue = remainingUnits < 0;
 
-      // Progress bar: (current reading - last service reading) / service interval
-      const elapsed = Math.max(0, curReading - lastReading);
-      const rawProgress = (elapsed / schedule.interval_value) * 100;
-      const progressPercent = Math.max(0, Math.min(100, Math.round(rawProgress)));
+      // Progress bar represents REMAINING service interval life (consistent with fuel & sanitation):
+      // 100% = fresh service (full interval remaining)
+      // 0% = service due (0h remaining, dark red reserve)
+      const remainingRatio = (remainingUnits / schedule.interval_value) * 100;
+      const progressPercent = Math.max(0, Math.min(100, Math.round(remainingRatio)));
 
-      const color = calculateHourServiceStatus(remainingUnits);
+      // 5-tier status scale matching fuel (80-100% green, 60-80% yellow, 40-60% orange, 20-40% red, <20% dark red):
+      let color: StatusColorInfo;
+      if (remainingUnits <= 0) {
+        color = STATUS_COLORS.deep_red;
+      } else if (progressPercent >= 80) {
+        color = STATUS_COLORS.green;
+      } else if (progressPercent >= 60) {
+        color = STATUS_COLORS.yellow;
+      } else if (progressPercent >= 40) {
+        color = STATUS_COLORS.orange;
+      } else if (progressPercent >= 20) {
+        color = STATUS_COLORS.red;
+      } else {
+        color = STATUS_COLORS.deep_red;
+      }
+
       let statusText = '';
       if (remainingUnits > 0) {
         statusText = `${remainingUnits.toFixed(1)} h left`;
@@ -358,11 +374,25 @@ export function evaluateUpcomingMaintenance(
       const targetDate = addMonthsClamped(lastDate, schedule.interval_value);
       const remainingUnits = diffCalendarDays(referenceDate, targetDate);
       const totalIntervalDays = Math.max(1, diffCalendarDays(lastDate, targetDate));
-      const elapsedDays = Math.max(0, diffCalendarDays(lastDate, referenceDate));
-      const rawProgress = (elapsedDays / totalIntervalDays) * 100;
-      const progressPercent = Math.max(0, Math.min(100, Math.round(rawProgress)));
+      
+      // Remaining life percentage for calendar schedule:
+      const remainingRatio = (remainingUnits / totalIntervalDays) * 100;
+      const progressPercent = Math.max(0, Math.min(100, Math.round(remainingRatio)));
 
-      const color = calculateCalendarServiceStatus(remainingUnits);
+      let color: StatusColorInfo;
+      if (remainingUnits <= 0) {
+        color = STATUS_COLORS.deep_red;
+      } else if (progressPercent >= 80) {
+        color = STATUS_COLORS.green;
+      } else if (progressPercent >= 60) {
+        color = STATUS_COLORS.yellow;
+      } else if (progressPercent >= 40) {
+        color = STATUS_COLORS.orange;
+      } else if (progressPercent >= 20) {
+        color = STATUS_COLORS.red;
+      } else {
+        color = STATUS_COLORS.deep_red;
+      }
       const isOverdue = remainingUnits < 0;
       let statusText = '';
       if (remainingUnits > 0) {

@@ -322,16 +322,15 @@ export default function AppHome() {
   }, [upcomingJobs]);
 
   const engineGaugePercent = useMemo(() => {
-    if (!nearestHourJob || currentEngineHours === null || !nearestHourJob.targetReading) {
+    if (!nearestHourJob || currentEngineHours === null) {
       return null;
     }
-    const ratio = (currentEngineHours / nearestHourJob.targetReading) * 100;
-    return Math.max(0, Math.min(100, Math.round(ratio)));
+    return nearestHourJob.progressPercent;
   }, [nearestHourJob, currentEngineHours]);
 
   const engineGaugeColor = useMemo(() => {
     if (!nearestHourJob) return fuelStatus.color;
-    return calculateHourServiceStatus(nearestHourJob.remainingUnits);
+    return nearestHourJob.color;
   }, [nearestHourJob, fuelStatus.color]);
 
   // Rocker LED states
