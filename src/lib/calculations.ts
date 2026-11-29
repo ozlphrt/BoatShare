@@ -169,17 +169,29 @@ export function calculateSanitationStatus(
   let text = '';
   let countdownLevel: StatusColorLevel;
 
-  if (daysLeft > 7) {
+  // 5-tier scale matching fuel:
+  // 80-100% (16-20 days): green
+  // 60-80% (12-15 days): yellow
+  // 40-60% (8-11 days): orange
+  // 20-40% (4-7 days): red
+  // < 20% (< 4 days or overdue): deep_red
+  if (daysLeft >= 16) {
     countdownLevel = 'green';
     text = `${daysLeft} days left`;
-  } else if (daysLeft >= 4) {
+  } else if (daysLeft >= 12) {
     countdownLevel = 'yellow';
     text = `${daysLeft} days left`;
-  } else if (daysLeft >= 1) {
+  } else if (daysLeft >= 8) {
     countdownLevel = 'orange';
     text = `${daysLeft} days left`;
-  } else if (daysLeft === 0) {
+  } else if (daysLeft >= 4) {
     countdownLevel = 'red';
+    text = `${daysLeft} days left`;
+  } else if (daysLeft > 0) {
+    countdownLevel = 'deep_red';
+    text = `${daysLeft} day${daysLeft === 1 ? '' : 's'} left (Reserve)`;
+  } else if (daysLeft === 0) {
+    countdownLevel = 'deep_red';
     text = 'Due today';
   } else {
     countdownLevel = 'deep_red';
@@ -223,14 +235,20 @@ export function calculateFuelStatus(litersLeft: number | null): {
   const clamped = Math.max(0, Math.min(FUEL_CAPACITY_LITERS, litersLeft));
   const percent = Math.round((clamped / FUEL_CAPACITY_LITERS) * 100);
 
+  // 5-stage fuel scale:
+  // < 20% reserve: dark red
+  // 20% - 40%: red
+  // 40% - 60%: orange
+  // 60% - 80%: yellow
+  // 80% - 100%: green
   let level: StatusColorLevel;
-  if (litersLeft > 135) {
+  if (percent >= 80) {
     level = 'green';
-  } else if (litersLeft > 67.5) {
+  } else if (percent >= 60) {
     level = 'yellow';
-  } else if (litersLeft > 27) {
+  } else if (percent >= 40) {
     level = 'orange';
-  } else if (litersLeft > 13.5) {
+  } else if (percent >= 20) {
     level = 'red';
   } else {
     level = 'deep_red';

@@ -26,12 +26,12 @@ export function EngineTile({
   const remainingHours = targetHours !== null && currentHours !== null ? Math.max(0, targetHours - currentHours) : null;
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl shadow-black/30 relative overflow-hidden transition-colors duration-200">
+    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 pb-5 sm:pb-6 shadow-xl shadow-black/20 dark:shadow-black/40 relative overflow-hidden transition-colors duration-200">
       <div className="flex items-center justify-between">
         {/* Left side: Engine info */}
         <div className="flex flex-col justify-center min-w-0 pr-4">
           <div className="flex items-center gap-2.5 mb-1.5">
-            <div className="p-1.5 rounded-lg bg-black/15 dark:bg-white/5 text-slate-300 border border-slate-700/40 shrink-0">
+            <div className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 text-[var(--foreground)] border border-[var(--card-border)] shrink-0">
               <Gauge className="w-4 h-4" />
             </div>
             <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
@@ -44,7 +44,11 @@ export function EngineTile({
             {targetJobName && (
               <span className="text-[var(--text-muted)] ml-2">
                 · {targetJobName}: <strong className="text-[var(--foreground)]">{targetHours !== null ? `${targetHours.toFixed(0)}h` : '—'}</strong>
-                {remainingHours !== null && <span className="text-emerald-400 ml-1">({remainingHours.toFixed(0)}h left)</span>}
+                {remainingHours !== null && (
+                  <span className="ml-1 font-semibold" style={{ color: gaugeColor.hex }}>
+                    ({remainingHours.toFixed(0)}h left)
+                  </span>
+                )}
               </span>
             )}
           </div>
@@ -61,16 +65,21 @@ export function EngineTile({
         </div>
       </div>
 
-      {/* Subtle service progress track along the bottom */}
+      {/* Full-Bleed Waterline Underglow (Edge-to-Edge) */}
       {gaugePercent !== null && (
-        <div className="w-full h-1 bg-black/25 dark:bg-black/50 rounded-full mt-3 overflow-hidden">
+        <div className="absolute bottom-0 left-0 right-0 h-1.5 sm:h-2 bg-black/20 dark:bg-black/60 overflow-hidden">
           <div
-            className="h-full rounded-full transition-all duration-700 ease-out"
+            className="h-full rounded-r-full transition-all duration-700 ease-out"
             style={{
               width: `${percent}%`,
               backgroundColor: gaugeColor.hex,
-              boxShadow: `0 0 6px ${gaugeColor.hex}60`,
+              boxShadow: `0 -2px 10px ${gaugeColor.hex}90, 0 2px 12px ${gaugeColor.hex}70`,
             }}
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Engine service interval: ${percent}%`}
           />
         </div>
       )}

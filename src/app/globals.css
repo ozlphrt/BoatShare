@@ -37,33 +37,34 @@
 }
 
 [data-theme="light"] {
-  --background: #c5ccd6;
-  --foreground: #090e17;
-  --surface-card: #ffffff;
-  --surface-card-hover: #f8fafc;
-  --card-border: #929fb0;
-  --card-border-highlight: #64748b;
-  --text-muted: #334155;
-  --text-dim: #64748b;
+  /* Calibrated daylight helm: matte oyster pearl tiles on soft nautical mist canvas */
+  --background: #d8e0ea;
+  --foreground: #0c1626;
+  --surface-card: #edf2f8;
+  --surface-card-hover: #e5edf5;
+  --card-border: #bcc8d6;
+  --card-border-highlight: #8ea0b5;
+  --text-muted: #435266;
+  --text-dim: #607185;
   --brass: #9a5f1a;
-  --header-bg: rgba(214, 221, 230, 0.97);
-  --header-border: #9caab9;
+  --header-bg: rgba(216, 224, 234, 0.95);
+  --header-border: #bcc8d6;
 
   /* Form & Modal Variables */
-  --modal-bg: #ffffff;
-  --modal-border: #929fb0;
-  --input-bg: #edf2f7;
-  --input-border: #929fb0;
-  --subcard-bg: #f1f5f9;
-  --subcard-border: #cbd5e1;
-  --filter-pill-bg: #ffffff;
-  --filter-pill-border: #929fb0;
-  --filter-pill-active-bg: #090e17;
-  --filter-pill-active-text: #ffffff;
+  --modal-bg: #edf2f8;
+  --modal-border: #bcc8d6;
+  --input-bg: #f8fafc;
+  --input-border: #a8b9cb;
+  --subcard-bg: #e2ebf4;
+  --subcard-border: #cbd7e4;
+  --filter-pill-bg: #edf2f8;
+  --filter-pill-border: #bcc8d6;
+  --filter-pill-active-bg: #0c1626;
+  --filter-pill-active-text: #f8fafc;
 
   /* Marine Chart Grid */
-  --chart-dot: rgba(15, 23, 42, 0.18);
-  --chart-line: rgba(15, 23, 42, 0.10);
+  --chart-dot: rgba(15, 23, 42, 0.14);
+  --chart-line: rgba(15, 23, 42, 0.06);
 }
 
 @theme inline {
@@ -138,4 +139,19 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--card-border-highlight);
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0.88;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-tab-fade {
+  animation: tabFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }

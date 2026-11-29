@@ -29,6 +29,7 @@ export type LogEntry = {
   engine_hours: number | null;
   fuel_left_liters: number | null;
   fuel_added_liters: number | null;
+  cost?: number | null;
   tank_status: TankStatus | null;
   schedule_id: string | null;
   job_name: string | null;

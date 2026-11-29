@@ -19,6 +19,7 @@ export function SanitationTile({
   color,
 }: SanitationTileProps) {
   const displayDays = daysLeft !== null ? daysLeft : 20;
+  const percent = Math.max(0, Math.min(100, Math.round(((daysLeft !== null ? daysLeft : 20) / 20) * 100)));
 
   const getStatusBadge = () => {
     if (tankStatus === 'needed' || (daysLeft !== null && daysLeft <= 0)) {
@@ -43,11 +44,11 @@ export function SanitationTile({
   };
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl shadow-black/30 flex items-center justify-between relative transition-colors duration-200">
+    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 pb-5 sm:pb-6 shadow-xl shadow-black/20 dark:shadow-black/40 flex items-center justify-between relative overflow-hidden transition-colors duration-200">
       {/* Left side: Prominent title and subtext */}
       <div className="flex flex-col justify-center min-w-0 pr-4">
         <div className="flex items-center gap-2.5 mb-1.5">
-          <div className="p-1.5 rounded-lg bg-black/15 dark:bg-white/5 text-slate-300 border border-slate-700/40 shrink-0">
+          <div className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 text-[var(--foreground)] border border-[var(--card-border)] shrink-0">
             <Waves className="w-4 h-4" />
           </div>
           <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
@@ -64,7 +65,7 @@ export function SanitationTile({
       {/* Right side: Large number with days left under it */}
       <div className="shrink-0 flex flex-col items-end justify-center pl-2">
         <span
-          className="text-5xl sm:text-6xl font-black tracking-tighter leading-none"
+          className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors"
           style={{ color: color.hex }}
         >
           {displayDays}
@@ -72,6 +73,23 @@ export function SanitationTile({
         <span className="text-[11px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
           days left
         </span>
+      </div>
+
+      {/* Full-Bleed Waterline Underglow (Edge-to-Edge) */}
+      <div className="absolute bottom-0 left-0 right-0 h-1.5 sm:h-2 bg-black/20 dark:bg-black/60 overflow-hidden">
+        <div
+          className="h-full rounded-r-full transition-all duration-700 ease-out"
+          style={{
+            width: `${percent}%`,
+            backgroundColor: color.hex,
+            boxShadow: `0 -2px 10px ${color.hex}90, 0 2px 12px ${color.hex}70`,
+          }}
+          role="progressbar"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Sanitation tank cycle: ${percent}%`}
+        />
       </div>
     </div>
   );

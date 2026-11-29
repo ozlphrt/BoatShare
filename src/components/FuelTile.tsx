@@ -19,12 +19,15 @@ export function FuelTile({
   const displayLiters = litersLeft !== null ? Math.round(litersLeft) : '—';
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl shadow-black/30 relative overflow-hidden transition-colors duration-200">
+    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 pb-5 sm:pb-6 shadow-xl shadow-black/20 dark:shadow-black/40 relative overflow-hidden transition-colors duration-200">
       <div className="flex items-center justify-between">
         {/* Left side: Fuel info */}
         <div className="flex flex-col justify-center min-w-0 pr-4">
           <div className="flex items-center gap-2.5 mb-1.5">
-            <div className="p-1.5 rounded-lg bg-black/15 dark:bg-white/5 text-emerald-400 border border-slate-700/40 shrink-0">
+            <div
+              className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 border border-[var(--card-border)] shrink-0 transition-colors"
+              style={{ color: color.hex }}
+            >
               <Fuel className="w-4 h-4" />
             </div>
             <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
@@ -41,7 +44,7 @@ export function FuelTile({
         {/* Right side: Large number with LITERS under it */}
         <div className="shrink-0 flex flex-col items-end justify-center pl-2">
           <span
-            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none"
+            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors"
             style={{ color: color.hex }}
           >
             {displayLiters}
@@ -52,15 +55,20 @@ export function FuelTile({
         </div>
       </div>
 
-      {/* Subtle fuel level track along the bottom */}
-      <div className="w-full h-1 bg-black/25 dark:bg-black/50 rounded-full mt-3 overflow-hidden">
+      {/* Full-Bleed Waterline Underglow (Edge-to-Edge) */}
+      <div className="absolute bottom-0 left-0 right-0 h-1.5 sm:h-2 bg-black/20 dark:bg-black/60 overflow-hidden">
         <div
-          className="h-full rounded-full transition-all duration-700 ease-out"
+          className="h-full rounded-r-full transition-all duration-700 ease-out"
           style={{
             width: `${percent}%`,
             backgroundColor: color.hex,
-            boxShadow: `0 0 6px ${color.hex}60`,
+            boxShadow: `0 -2px 10px ${color.hex}90, 0 2px 12px ${color.hex}70`,
           }}
+          role="progressbar"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Fuel level: ${percent}%`}
         />
       </div>
     </div>

@@ -36,6 +36,7 @@ interface UpdateModalProps {
     eventDate: string;
     litersAdded: number;
     fuelLeftAfter: number;
+    cost?: number | null;
   }) => Promise<void>;
   onSavePumpout: (data: { eventDate: string }) => Promise<void>;
   onSaveMaintenance: (data: {
@@ -45,6 +46,7 @@ interface UpdateModalProps {
     jobName: string;
     engineHours?: number;
     workItems: string[];
+    cost?: number | null;
     receiptFile?: File | null;
   }) => Promise<void>;
 }
@@ -67,6 +69,7 @@ export function UpdateModal({
   const [refillDate, setRefillDate] = useState<string>(getTodayTurkey());
   const [litersAdded, setLitersAdded] = useState<string>('');
   const [fuelLeftAfter, setFuelLeftAfter] = useState<string>('');
+  const [fuelCost, setFuelCost] = useState<string>('');
 
   // Pumpout state
   const [pumpoutDate, setPumpoutDate] = useState<string>(getTodayTurkey());
@@ -79,6 +82,7 @@ export function UpdateModal({
   const [maintHours, setMaintHours] = useState<string>(
     latestEngineHours !== null ? latestEngineHours.toString() : ''
   );
+  const [maintCost, setMaintCost] = useState<string>('');
   const [workItems, setWorkItems] = useState<string[]>(['']);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
@@ -167,6 +171,7 @@ export function UpdateModal({
 
     const added = parseFloat(litersAdded);
     const total = parseFloat(fuelLeftAfter);
+    const parsedCost = fuelCost.trim() !== '' ? parseFloat(fuelCost) : null;
 
     if (isNaN(added) || added <= 0) {
       setErrorMessage('Please enter liters added (> 0).');
@@ -183,12 +188,18 @@ export function UpdateModal({
       return;
     }
 
+    if (parsedCost !== null && (isNaN(parsedCost) || parsedCost < 0)) {
+      setErrorMessage('Please enter a valid amount paid (>= 0).');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await onSaveRefill({
         eventDate: refillDate,
         litersAdded: added,
         fuelLeftAfter: total,
+        cost: parsedCost,
       });
       onClose();
     } catch (err: unknown) {
@@ -240,6 +251,11 @@ export function UpdateModal({
     }
 
     const cleanItems = workItems.map((item) => item.trim()).filter(Boolean);
+    const parsedCost = maintCost.trim() !== '' ? parseFloat(maintCost) : null;
+    if (parsedCost !== null && (isNaN(parsedCost) || parsedCost < 0)) {
+      setErrorMessage('Please enter a valid maintenance cost (>= 0).');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -250,6 +266,7 @@ export function UpdateModal({
         jobName: jobTitle,
         engineHours: parsedHours,
         workItems: cleanItems,
+        cost: parsedCost,
         receiptFile,
       });
       onClose();
@@ -400,6 +417,32 @@ export function UpdateModal({
               />
               <p className="text-xs text-[var(--text-muted)] mt-1.5">
                 Updates fuel tile and marks last refill date. Maximum {FUEL_CAPACITY_LITERS} L.
+              </p>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
+                  <span className="text-amber-500 font-bold font-mono">₺</span>
+                  Fuel Cost / Amount Paid (₺, Optional)
+                </label>
+                {litersAdded && fuelCost && !isNaN(parseFloat(fuelCost)) && parseFloat(litersAdded) > 0 && (
+                  <span className="text-xs sm:text-sm font-semibold text-amber-500 font-mono">
+                    ~{(parseFloat(fuelCost) / parseFloat(litersAdded)).toFixed(2)} ₺/L
+                  </span>
+                )}
+              </div>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                placeholder="e.g. 4200"
+                value={fuelCost}
+                onChange={(e) => setFuelCost(e.target.value)}
+                className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
+              />
+              <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                Helps co-owners track shared fuel expenses.
               </p>
             </div>
 
@@ -607,6 +650,26 @@ export function UpdateModal({
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Maintenance Cost */}
+            <div>
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <span className="text-amber-500 font-bold font-mono">₺</span>
+                Maintenance Cost / Amount Paid (₺, Optional)
+              </label>
+              <input
+                type="number"
+                step="1"
+                min="0"
+                placeholder="e.g. 8500"
+                value={maintCost}
+                onChange={(e) => setMaintCost(e.target.value)}
+                className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
+              />
+              <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                Total amount paid for parts, filters, oils, or labor.
+              </p>
             </div>
 
             {/* Optional Receipt Photo */}

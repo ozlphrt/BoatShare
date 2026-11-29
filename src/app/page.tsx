@@ -73,6 +73,54 @@ export default function AppHome() {
   const [ledTick, setLedTick] = useState<number>(0);
   const [todayTurkey, setTodayTurkey] = useState<string>('2026-11-29');
 
+  // Swipe left / right navigation between tabs
+  const touchStartRef = React.useRef<{ x: number; y: number; time: number } | null>(null);
+  const anyModalOpen = isCheckInOpen || isUpdateOpen || !!viewingReceiptPath || !!activeMaintJob;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (anyModalOpen || e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    // Don't intercept intentional horizontal scroll containers (e.g. History filter chips)
+    if (target?.closest('.overflow-x-auto, input, textarea, select')) return;
+
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      time: Date.now(),
+    };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartRef.current || anyModalOpen || e.changedTouches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+
+    const deltaX = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const deltaY = e.changedTouches[0].clientY - touchStartRef.current.y;
+    const deltaTime = Date.now() - touchStartRef.current.time;
+    touchStartRef.current = null;
+
+    // Detect definitive horizontal swipe:
+    // Min 45px distance, horizontal at least 1.4x greater than vertical, under 650ms
+    if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4 && deltaTime < 650) {
+      const tabs: NavTab[] = ['overview', 'maintenance', 'history'];
+      const currentIndex = tabs.indexOf(currentTab);
+
+      if (deltaX < 0) {
+        // Swiped Left -> Move to Next Tab
+        if (currentIndex < tabs.length - 1) {
+          setCurrentTab(tabs[currentIndex + 1]);
+        }
+      } else {
+        // Swiped Right -> Move to Previous Tab
+        if (currentIndex > 0) {
+          setCurrentTab(tabs[currentIndex - 1]);
+        }
+      }
+    }
+  };
+
   useEffect(() => {
     setTodayTurkey(getTodayTurkey());
   }, []);

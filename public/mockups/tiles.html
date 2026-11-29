@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MYBOYS · 10 Dashboard Tile Visual Mockups</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.25s, color 0.25s;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .dark {
+      --bg: #070d18;
+      --panel-bg: rgba(15, 23, 42, 0.85);
+      --card-bg: #111a2e;
+      --card-border: #1e2c48;
+      --sub-bg: #0c1424;
+      --text-main: #f8fafc;
+      --text-muted: #8899b0;
+      --accent-green: #10b981;
+      --accent-emerald: #34d399;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #38bdf8;
+      --glow-green: 0 0 14px rgba(16, 185, 129, 0.5);
+      --glow-emerald: 0 0 14px rgba(52, 211, 153, 0.5);
+    }
+    .light {
+      --bg: #d8e0ea;
+      --panel-bg: rgba(237, 242, 248, 0.92);
+      --card-bg: #edf2f8;
+      --card-border: #bcc8d6;
+      --sub-bg: #e2ebf4;
+      --text-main: #0c1626;
+      --text-muted: #435266;
+      --accent-green: #047857;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-orange: #ea580c;
+      --accent-red: #dc2626;
+      --accent-deep-red: #991b1b;
+      --accent-cyan: #0284c7;
+      --glow-green: 0 0 8px rgba(4, 120, 87, 0.25);
+      --glow-emerald: 0 0 8px rgba(5, 150, 105, 0.25);
+    }
+    .chart-grid {
+      background-size: 28px 28px;
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    }
+    .dark .chart-grid {
+      background-image: radial-gradient(circle, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+    }
+    /* Pulse glow */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.96); }
+    }
+    .animate-pulse-slow {
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+    /* Hatch bar pattern */
+    .bg-stripes-green {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.22) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+    /* Glass card style */
+    .marine-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+    .marine-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+  </style>
+</head>
+<body class="dark bg-[var(--bg)] text-[var(--text-main)] min-h-screen p-4 sm:p-8 chart-grid transition-colors">
+
+  <!-- Floating Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-emerald-500 text-slate-950 font-bold px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+    <span id="toast-text">Variant selected!</span>
+  </div>
+
+  <div class="max-w-5xl mx-auto">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 mb-8 border-b border-[var(--card-border)]">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-2.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          MYBOYS · 10 Design Explorations
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[var(--text-main)] flex items-center gap-3">
+          Dashboard Tile & Progress Bar Mockups
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--text-muted)] mt-1.5 max-w-2xl">
+          10 distinct visual aesthetics for the <strong>Engine Hours</strong> and <strong>Fuel Left</strong> tiles. Use the interactive controls below to simulate live values.
+        </p>
+      </div>
+
+      <!-- Theme & Tile Swap Toggles -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="toggle-order" onclick="toggleOrder()" class="px-4 py-2.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-amber-400 font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+          <span id="order-label">Swap: Fuel First</span>
+        </button>
+
+        <button id="toggle-theme" onclick="toggleTheme()" class="px-4 py-2.5 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-amber-400 font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+          <span id="theme-icon">☀️ Light Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- LIVE INTERACTIVE CONTROLS BAR (Sticky) -->
+    <div class="sticky top-4 z-40 mb-10 p-4 sm:p-5 rounded-2xl bg-[var(--panel-bg)] backdrop-blur-xl border-2 border-emerald-500/30 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--card-border)] mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+          <span class="text-xs sm:text-sm font-black uppercase tracking-wider text-[var(--text-main)]">Live Simulator Controls</span>
+        </div>
+        <span class="text-xs font-mono text-[var(--text-muted)]">Drag sliders to test all 10 variants in real-time</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Fuel Level Slider -->
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span class="flex items-center gap-1.5 text-emerald-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+              Fuel Left: <span id="ctrl-fuel-val" class="font-mono text-sm font-black text-[var(--text-main)] ml-1">150 L</span>
+            </span>
+            <span id="ctrl-fuel-pct" class="font-mono text-emerald-400">56% (Cap 270L)</span>
+          </div>
+          <input type="range" id="fuel-slider" min="10" max="270" step="5" value="150" oninput="updateSimulatedValues()" class="w-full accent-emerald-500 cursor-pointer h-2 bg-black/40 rounded-lg">
+        </div>
+
+        <!-- Engine Hours Slider -->
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span class="flex items-center gap-1.5 text-sky-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Engine Hours: <span id="ctrl-hours-val" class="font-mono text-sm font-black text-[var(--text-main)] ml-1">714.0 h</span>
+            </span>
+            <span id="ctrl-hours-left" class="font-mono text-sky-400">88.0h until 802h oil service</span>
+          </div>
+          <input type="range" id="hours-slider" min="702" max="815" step="1" value="714" oninput="updateSimulatedValues()" class="w-full accent-sky-400 cursor-pointer h-2 bg-black/40 rounded-lg">
+        </div>
+      </div>
+    </div>
+
+    <!-- MOCKUPS CONTAINER -->
+    <div id="mockups-list" class="space-y-12">
+
+      <!-- ========================================== -->
+      <!-- VARIANT 1: Segmented Marine LED Ladder -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-xs font-mono font-black">01</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Segmented Marine LED Ladder (Bridge Instrument)
+            </h2>
+          </div>
+          <button onclick="selectVariant(1, 'Segmented Marine LED Ladder')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">16 discrete illuminated phosphor cells with tactile borders. Reminiscent of Raymarine / Furuno helm consoles.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours Tile -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  ENGINE HOURS
+                </span>
+                <p class="text-xs text-[var(--text-muted)] font-medium mt-1">Log: Nov 29, 2026 · Oil Change: <strong class="text-[var(--text-main)]">802h</strong> <span class="hours-left-label text-emerald-400 font-semibold">(88h left)</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <!-- Segmented LED Bar -->
+            <div class="mt-4 pt-1">
+              <div id="v1-hours-segments" class="grid grid-cols-16 gap-1.5 h-2.5">
+                <!-- Injected dynamically via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left Tile -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                  FUEL LEFT
+                </span>
+                <p class="text-xs text-[var(--text-muted)] font-medium mt-1">Tank level: <strong class="fuel-pct-label text-[var(--text-main)]">56%</strong> · Cap: 270 L</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <!-- Segmented LED Bar -->
+            <div class="mt-4 pt-1">
+              <div id="v1-fuel-segments" class="grid grid-cols-16 gap-1.5 h-2.5">
+                <!-- Injected dynamically via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 2: Full-Bleed Waterline Underglow -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-teal-500/20 border border-teal-500/40 text-teal-400 flex items-center justify-center text-xs font-mono font-black">02</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Full-Bleed Waterline Underglow (Edge-to-Edge)
+            </h2>
+          </div>
+          <button onclick="selectVariant(2, 'Full-Bleed Waterline Underglow')" class="text-xs font-bold text-teal-400 hover:text-teal-300 px-3 py-1.5 rounded-lg bg-teal-500/10 border border-teal-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">The progress bar runs edge-to-edge along the very bottom card seam, projecting an ambient neon glow below the card.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative overflow-hidden">
+            <div class="flex items-start justify-between pb-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Log: Nov 29, 2026 · Oil: 802h <span class="hours-left-label text-emerald-400 font-semibold">(88h left)</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <!-- Full bleed bottom edge bar -->
+            <div class="absolute bottom-0 left-0 right-0 h-2 bg-black/40">
+              <div id="v2-hours-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-300 shadow-[0_-2px_12px_rgba(52,211,153,0.8)] transition-all duration-300" style="width: 88%"></div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative overflow-hidden">
+            <div class="flex items-start justify-between pb-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Tank level: <strong class="fuel-pct-label text-[var(--text-main)]">56%</strong> · Cap: 270 L</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <!-- Full bleed bottom edge bar -->
+            <div class="absolute bottom-0 left-0 right-0 h-2 bg-black/40">
+              <div id="v2-fuel-bar" class="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-teal-300 shadow-[0_-2px_12px_rgba(16,185,129,0.8)] transition-all duration-300" style="width: 56%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 3: Graduated Nautical Tick Marks -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-xs font-mono font-black">03</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Graduated Nautical Ticks (Chart Soundings Scale)
+            </h2>
+          </div>
+          <button onclick="selectVariant(3, 'Graduated Nautical Ticks')" class="text-xs font-bold text-amber-400 hover:text-amber-300 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">Clear nautical quarter-interval graduations (E, 1/4, 1/2, 3/4, F) matching marine fuel telemetry gauges.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Oil Change: <strong class="text-[var(--text-main)]">802h</strong> <span class="hours-left-label text-emerald-400 font-semibold">(88h left)</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div class="mt-4 pt-1">
+              <div class="relative w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                <div id="v3-hours-bar" class="h-full bg-emerald-400 rounded-full shadow-[0_0_8px_rgba(52,211,153,0.5)] transition-all duration-300" style="width: 88%"></div>
+              </div>
+              <div class="flex justify-between text-[9px] font-mono font-bold text-[var(--text-muted)] mt-1 px-1">
+                <span>702h</span>
+                <span>25h</span>
+                <span>50h</span>
+                <span>75h</span>
+                <span class="text-amber-400 font-black">802h</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Tank level: <strong class="fuel-pct-label text-[var(--text-main)]">56%</strong> · Cap: 270 L</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div class="mt-4 pt-1">
+              <div class="relative w-full h-2.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                <div id="v3-fuel-bar" class="h-full bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all duration-300" style="width: 56%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-mono font-extrabold text-[var(--text-muted)] mt-1 px-1">
+                <span class="text-rose-400">E</span>
+                <span>¼</span>
+                <span>½</span>
+                <span>¾</span>
+                <span class="text-emerald-400">F</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 4: Heavy Recessed Capsule with Bead -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-xs font-mono font-black">04</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Heavy Recessed Capsule with Luminous Beacon Bead
+            </h2>
+          </div>
+          <button onclick="selectVariant(4, 'Heavy Recessed Capsule with Beacon Bead')" class="text-xs font-bold text-purple-400 hover:text-purple-300 px-3 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">Substantial 10px recessed track with a glowing white bead rider indicating exact progress.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Oil Change: 802h <span class="hours-left-label text-emerald-400 font-semibold">(88h left)</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="relative w-full h-3.5 bg-black/50 rounded-full p-0.5 border border-white/10 shadow-inner">
+                <div id="v4-hours-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full relative transition-all duration-300" style="width: 88%">
+                  <div class="absolute right-0 top-1/2 -translate-y-1/2 w-4.5 h-4.5 bg-white rounded-full shadow-[0_0_10px_#34d399] border-2 border-teal-500 animate-pulse-slow"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Tank level: <strong class="fuel-pct-label text-[var(--text-main)]">56%</strong> · Cap: 270 L</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="relative w-full h-3.5 bg-black/50 rounded-full p-0.5 border border-white/10 shadow-inner">
+                <div id="v4-fuel-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full relative transition-all duration-300" style="width: 56%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 5: Integrated Radial Cockpit Dial -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-400 flex items-center justify-center text-xs font-mono font-black">05</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Integrated Radial Dial (Cockpit Tachometer Arc)
+            </h2>
+          </div>
+          <button onclick="selectVariant(5, 'Integrated Radial Cockpit Dial')" class="text-xs font-bold text-sky-400 hover:text-sky-300 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">A 270-degree round instrument ring encircling the hero metric. True marine cockpit aesthetic.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+              <p class="text-xs text-[var(--text-muted)] mt-1">Oil Change at 802h</p>
+              <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-bold font-mono">
+                <span class="hours-left-label">88.0h Left</span>
+              </div>
+            </div>
+            <!-- Radial SVG -->
+            <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="8" class="text-black/30" fill="transparent" />
+                <circle id="v5-hours-circle" cx="50" cy="50" r="38" stroke="#38bdf8" stroke-width="8" stroke-dasharray="238.7" stroke-dashoffset="28.6" stroke-linecap="round" fill="transparent" class="drop-shadow-[0_0_8px_rgba(56,189,248,0.7)] transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="val-hours text-2xl font-black text-[var(--text-main)] leading-none">714</span>
+                <span class="text-[8px] uppercase font-bold text-[var(--text-muted)] mt-0.5">HOURS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+              <p class="text-xs text-[var(--text-muted)] mt-1">Capacity: 270 L</p>
+              <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold font-mono">
+                <span class="fuel-pct-label">56% Available</span>
+              </div>
+            </div>
+            <!-- Radial SVG -->
+            <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="8" class="text-black/30" fill="transparent" />
+                <circle id="v5-fuel-circle" cx="50" cy="50" r="38" stroke="#10b981" stroke-width="8" stroke-dasharray="238.7" stroke-dashoffset="105" stroke-linecap="round" fill="transparent" class="drop-shadow-[0_0_8px_rgba(16,185,129,0.7)] transition-all duration-300" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="val-fuel text-2xl font-black text-emerald-500 leading-none">150</span>
+                <span class="text-[8px] uppercase font-bold text-[var(--text-muted)] mt-0.5">LITERS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 6: Multi-Zone Color Warning Bar -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center text-xs font-mono font-black">06</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Multi-Zone Threshold Scale (Reserve Danger Line)
+            </h2>
+          </div>
+          <button onclick="selectVariant(6, 'Multi-Zone Threshold Scale')" class="text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">Background track demarcates Red Reserve (<25%), Caution Yellow (25-50%), and Nominal Green (>50%).</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Interval: 100 hrs</p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div class="mt-4 pt-1">
+              <div class="relative w-full h-2.5 rounded-full bg-black/40 overflow-hidden">
+                <div id="v6-hours-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 88%"></div>
+                <div class="absolute right-0 top-0 bottom-0 w-1 bg-amber-400"></div>
+              </div>
+              <div class="flex justify-between text-[9px] font-mono text-[var(--text-muted)] mt-1">
+                <span>Last (702h)</span>
+                <span class="val-hours-inline text-emerald-400 font-bold">Current (714h)</span>
+                <span class="text-amber-400 font-bold">Target (802h)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Nominal cruise range · 270L Tank</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div class="mt-4 pt-1">
+              <div class="w-full h-2.5 rounded-full bg-black/40 p-0.5 flex items-center">
+                <div class="w-1/4 h-full bg-rose-900/50 rounded-l-full border-r border-rose-500/40"></div>
+                <div class="w-1/4 h-full bg-amber-900/50 border-r border-amber-500/40"></div>
+                <div class="w-2/4 h-full bg-emerald-900/50 rounded-r-full"></div>
+              </div>
+              <div class="relative w-full h-2.5 -mt-2.5 rounded-full overflow-hidden">
+                <div id="v6-fuel-bar" class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-300" style="width: 56%"></div>
+              </div>
+              <div class="flex justify-between text-[9px] font-mono text-[var(--text-muted)] mt-1">
+                <span class="text-rose-400 font-bold">Reserve (<65L)</span>
+                <span class="val-fuel-inline text-emerald-400 font-bold">Current (150L)</span>
+                <span>Full (270L)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 7: Nautical Compass-Ribbed Strip -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-lime-500/20 border border-lime-500/40 text-lime-400 flex items-center justify-center text-xs font-mono font-black">07</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Tactical Diagonal Hatched Strip (Ribbed Texture)
+            </h2>
+          </div>
+          <button onclick="selectVariant(7, 'Tactical Diagonal Hatched Strip')" class="text-xs font-bold text-lime-400 hover:text-lime-300 px-3 py-1.5 rounded-lg bg-lime-500/10 border border-lime-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">45-degree tactical diagonal hatched stripes. Gives a military-grade aerospace telemetry look.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Oil Change: 802h</p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="w-full h-3 rounded-full bg-black/40 overflow-hidden p-0.5 border border-white/5 shadow-inner">
+                <div id="v7-hours-bar" class="h-full rounded-full bg-stripes-green bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)] transition-all duration-300" style="width: 88%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Tank level: <strong class="fuel-pct-label text-[var(--text-main)]">56%</strong></p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="w-full h-3 rounded-full bg-black/40 overflow-hidden p-0.5 border border-white/5 shadow-inner">
+                <div id="v7-fuel-bar" class="h-full rounded-full bg-stripes-green bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all duration-300" style="width: 56%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 8: Digital 10-Decile Blocks -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-400 flex items-center justify-center text-xs font-mono font-black">08</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Digital 10-Decile Blocks (Garmin GPSMAP Style)
+            </h2>
+          </div>
+          <button onclick="selectVariant(8, 'Digital 10-Decile Blocks')" class="text-xs font-bold text-blue-400 hover:text-blue-300 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">10 clean 10% blocks. Instantly readable across the deck even in direct midday Mediterranean sunlight.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1"><span id="v8-hours-blocks-label">8.8 / 10 service elapsed</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div id="v8-hours-blocks" class="mt-4 grid grid-cols-10 gap-1.5 h-3">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1"><span id="v8-fuel-blocks-label">5.6 / 10 blocks full</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div id="v8-fuel-blocks" class="mt-4 grid grid-cols-10 gap-1.5 h-3">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 9: Embedded Value Pill on Track -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center text-xs font-mono font-black">09</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Embedded Value Pill Floating on Track
+            </h2>
+          </div>
+          <button onclick="selectVariant(9, 'Embedded Value Pill Floating on Track')" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">A numerical pill badge floats exactly atop the fill boundary, showing the exact percentage or hours delta.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Oil Change: 802h</p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div class="mt-6 relative">
+              <div class="w-full h-2.5 rounded-full bg-black/40 overflow-hidden">
+                <div id="v9-hours-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 88%"></div>
+              </div>
+              <div id="v9-hours-pill" class="absolute -top-3.5 transition-all duration-300" style="left: calc(88% - 24px)">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[10px] font-mono shadow-lg">
+                  88h
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Cap: 270 L</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div class="mt-6 relative">
+              <div class="w-full h-2.5 rounded-full bg-black/40 overflow-hidden">
+                <div id="v9-fuel-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 56%"></div>
+              </div>
+              <div id="v9-fuel-pill" class="absolute -top-3.5 transition-all duration-300" style="left: calc(56% - 20px)">
+                <span class="fuel-pct-label px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] font-mono shadow-lg">
+                  56%
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VARIANT 10: Smooth Dual-Tone Neon Pulse -->
+      <!-- ========================================== -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center text-xs font-mono font-black">10</span>
+            <h2 class="text-base sm:text-lg font-black text-[var(--text-main)]">
+              Smooth Dual-Tone Cyan-Emerald Gradient with Pulse Tip
+            </h2>
+          </div>
+          <button onclick="selectVariant(10, 'Smooth Dual-Tone Neon Pulse')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 transition-all cursor-pointer">
+            Select This Style
+          </button>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">Refined 3px neon bar with cyan-to-emerald gradient and a soft, ambient glow.</p>
+
+        <div class="tile-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Engine Hours -->
+          <div class="tile-engine marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">ENGINE HOURS</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Oil Change: <strong class="text-[var(--text-main)]">802h</strong> <span class="hours-left-label text-emerald-400 font-semibold">(88h left)</span></p>
+              </div>
+              <div class="text-right">
+                <div class="val-hours text-4xl sm:text-5xl font-black text-[var(--text-main)] tracking-tighter leading-none">714.0</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">HOURS</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="w-full h-1.5 rounded-full bg-black/40 overflow-hidden relative">
+                <div id="v10-hours-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-300 shadow-[0_0_10px_rgba(52,211,153,0.8)] transition-all duration-300" style="width: 88%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fuel Left -->
+          <div class="tile-fuel marine-card p-5 relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">FUEL LEFT</span>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Tank level: <strong class="fuel-pct-label text-[var(--text-main)]">56%</strong> · Cap: 270 L</p>
+              </div>
+              <div class="text-right">
+                <div class="val-fuel text-4xl sm:text-5xl font-black text-emerald-500 tracking-tighter leading-none">150</div>
+                <div class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-1">LITERS</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="w-full h-1.5 rounded-full bg-black/40 overflow-hidden relative">
+                <div id="v10-fuel-bar" class="h-full rounded-full bg-gradient-to-r from-teal-500 via-emerald-400 to-cyan-300 shadow-[0_0_10px_rgba(16,185,129,0.8)] transition-all duration-300" style="width: 56%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /mockups-list -->
+
+    <!-- Footer -->
+    <footer class="mt-16 pt-8 border-t border-[var(--card-border)] text-center text-xs text-[var(--text-muted)]">
+      MYBOYS Marine Log · Review file saved at <code class="font-mono text-emerald-400">/mockups/tiles.html</code>
+    </footer>
+  </div>
+
+  <script>
+    let isFuelFirst = false;
+
+    function toggleTheme() {
+      const isDark = document.body.classList.contains('dark');
+      if (isDark) {
+        document.body.classList.remove('dark');
+        document.body.classList.add('light');
+        document.getElementById('theme-icon').textContent = '🌙 Dark Mode';
+      } else {
+        document.body.classList.remove('light');
+        document.body.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️ Light Mode';
+      }
+    }
+
+    function toggleOrder() {
+      isFuelFirst = !isFuelFirst;
+      document.getElementById('order-label').textContent = isFuelFirst ? 'Swap: Engine First' : 'Swap: Fuel First';
+
+      const grids = document.querySelectorAll('.tile-grid');
+      grids.forEach(grid => {
+        const engine = grid.querySelector('.tile-engine');
+        const fuel = grid.querySelector('.tile-fuel');
+        if (isFuelFirst) {
+          grid.insertBefore(fuel, engine);
+        } else {
+          grid.insertBefore(engine, fuel);
+        }
+      });
+      showToast(isFuelFirst ? 'Order swapped: Fuel Left is now on top / first' : 'Order swapped: Engine Hours is now on top / first');
+    }
+
+    function selectVariant(num, name) {
+      showToast(`Selected Variant #${num}: ${name}`);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = text;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    function updateSimulatedValues() {
+      const fuelLiters = parseFloat(document.getElementById('fuel-slider').value);
+      const fuelCapacity = 270;
+      const fuelPct = Math.round((fuelLiters / fuelCapacity) * 100);
+
+      const engineHours = parseFloat(document.getElementById('hours-slider').value);
+      const oilTarget = 802.0;
+      const hoursLeft = Math.max(0, oilTarget - engineHours);
+      // Service cycle from 702 to 802 (100h interval)
+      const hoursElapsedInInterval = Math.max(0, Math.min(100, engineHours - 702));
+      const hoursPct = Math.round((hoursElapsedInInterval / 100) * 100);
+
+      // Update control labels
+      document.getElementById('ctrl-fuel-val').textContent = `${fuelLiters} L`;
+      document.getElementById('ctrl-fuel-pct').textContent = `${fuelPct}% (Cap 270L)`;
+      document.getElementById('ctrl-hours-val').textContent = `${engineHours.toFixed(1)} h`;
+      document.getElementById('ctrl-hours-left').textContent = `${hoursLeft.toFixed(1)}h until 802h oil service`;
+
+      // 5-tier fuel color scale:
+      // <20% dark red, 20-40% red, 40-60% orange, 60-80% yellow, 80-100% green
+      let fuelColor = '#10b981';
+      let fuelGlow = 'rgba(16, 185, 129, 0.8)';
+      if (fuelPct < 20) {
+        fuelColor = '#991b1b';
+        fuelGlow = 'rgba(153, 27, 27, 0.85)';
+      } else if (fuelPct < 40) {
+        fuelColor = '#ef4444';
+        fuelGlow = 'rgba(239, 68, 68, 0.85)';
+      } else if (fuelPct < 60) {
+        fuelColor = '#f97316';
+        fuelGlow = 'rgba(249, 115, 22, 0.85)';
+      } else if (fuelPct < 80) {
+        fuelColor = '#eab308';
+        fuelGlow = 'rgba(234, 179, 8, 0.85)';
+      }
+
+      // Update values in all cards
+      document.querySelectorAll('.val-fuel').forEach(el => {
+        el.textContent = fuelLiters.toString();
+        el.style.color = fuelColor;
+      });
+      document.querySelectorAll('.val-fuel-inline').forEach(el => el.textContent = `Current (${fuelLiters}L)`);
+      document.querySelectorAll('.fuel-pct-label').forEach(el => el.textContent = `${fuelPct}%`);
+
+      document.querySelectorAll('.val-hours').forEach(el => el.textContent = engineHours.toFixed(1));
+      document.querySelectorAll('.val-hours-inline').forEach(el => el.textContent = `Current (${engineHours.toFixed(1)}h)`);
+      document.querySelectorAll('.hours-left-label').forEach(el => el.textContent = `(${hoursLeft.toFixed(1)}h left)`);
+
+      // Update Variant 1: Segmented LEDs (16 cells)
+      const fuelSegmentsOn = Math.round((fuelPct / 100) * 16);
+      const hoursSegmentsOn = Math.round((hoursPct / 100) * 16);
+
+      const renderSegments = (containerId, onCount, colorClass, glowClass) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        let html = '';
+        for (let i = 0; i < 16; i++) {
+          if (i < onCount) {
+            html += `<div class="rounded-sm ${colorClass} ${glowClass}"></div>`;
+          } else {
+            html += `<div class="rounded-sm bg-black/30 border border-white/5"></div>`;
+          }
+        }
+        container.innerHTML = html;
+      };
+
+      renderSegments('v1-fuel-segments', fuelSegmentsOn, 'bg-emerald-500', 'shadow-[0_0_6px_rgba(16,185,129,0.8)]');
+      renderSegments('v1-hours-segments', hoursSegmentsOn, 'bg-emerald-400', 'shadow-[0_0_6px_rgba(52,211,153,0.8)]');
+
+      // Update Variant 2: Full-Bleed Waterline Underglow
+      const v2Fuel = document.getElementById('v2-fuel-bar');
+      if (v2Fuel) {
+        v2Fuel.style.width = `${fuelPct}%`;
+        v2Fuel.style.background = fuelColor;
+        v2Fuel.style.boxShadow = `0 -2px 12px ${fuelGlow}`;
+      }
+      document.getElementById('v2-hours-bar').style.width = `${hoursPct}%`;
+
+      // Update Variant 3
+      document.getElementById('v3-fuel-bar').style.width = `${fuelPct}%`;
+      document.getElementById('v3-hours-bar').style.width = `${hoursPct}%`;
+
+      // Update Variant 4
+      document.getElementById('v4-fuel-bar').style.width = `${fuelPct}%`;
+      document.getElementById('v4-hours-bar').style.width = `${hoursPct}%`;
+
+      // Update Variant 5: Circular Dials (Circumference = 2 * pi * 38 = 238.76)
+      const maxOffset = 238.76;
+      const fuelOffset = maxOffset - (fuelPct / 100) * maxOffset;
+      const hoursOffset = maxOffset - (hoursPct / 100) * maxOffset;
+      document.getElementById('v5-fuel-circle').style.strokeDashoffset = fuelOffset;
+      document.getElementById('v5-hours-circle').style.strokeDashoffset = hoursOffset;
+
+      // Update Variant 6
+      document.getElementById('v6-fuel-bar').style.width = `${fuelPct}%`;
+      document.getElementById('v6-hours-bar').style.width = `${hoursPct}%`;
+
+      // Update Variant 7
+      document.getElementById('v7-fuel-bar').style.width = `${fuelPct}%`;
+      document.getElementById('v7-hours-bar').style.width = `${hoursPct}%`;
+
+      // Update Variant 8: 10 Decile blocks
+      const fuelDeciles = Math.round((fuelPct / 100) * 10);
+      const hoursDeciles = Math.round((hoursPct / 100) * 10);
+      document.getElementById('v8-fuel-blocks-label').textContent = `${(fuelPct / 10).toFixed(1)} / 10 blocks full`;
+      document.getElementById('v8-hours-blocks-label').textContent = `${(hoursPct / 10).toFixed(1)} / 10 service elapsed`;
+
+      const renderBlocks = (containerId, onCount, activeBg) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        let html = '';
+        for (let i = 0; i < 10; i++) {
+          if (i < onCount) {
+            html += `<div class="rounded ${activeBg}"></div>`;
+          } else {
+            html += `<div class="rounded bg-black/25 dark:bg-black/50"></div>`;
+          }
+        }
+        container.innerHTML = html;
+      };
+      renderBlocks('v8-fuel-blocks', fuelDeciles, 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]');
+      renderBlocks('v8-hours-blocks', hoursDeciles, 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]');
+
+      // Update Variant 9
+      document.getElementById('v9-fuel-bar').style.width = `${fuelPct}%`;
+      document.getElementById('v9-fuel-pill').style.left = `calc(${fuelPct}% - 20px)`;
+      document.getElementById('v9-hours-bar').style.width = `${hoursPct}%`;
+      document.getElementById('v9-hours-pill').style.left = `calc(${hoursPct}% - 24px)`;
+
+      // Update Variant 10
+      document.getElementById('v10-fuel-bar').style.width = `${fuelPct}%`;
+      document.getElementById('v10-hours-bar').style.width = `${hoursPct}%`;
+    }
+
+    // Initialize segments & values on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSimulatedValues();
+    });
+  </script>
+</body>
+</html>

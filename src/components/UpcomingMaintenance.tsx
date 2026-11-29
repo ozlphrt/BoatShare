@@ -108,14 +108,14 @@ export function UpcomingMaintenance({
                   </button>
                 </div>
 
-                {/* Horizontal progress bar along bottom */}
-                <div className="w-full h-1 bg-black/25 dark:bg-black/50 overflow-hidden">
+                {/* Full-Bleed Waterline Underglow */}
+                <div className="w-full h-1.5 sm:h-2 bg-black/20 dark:bg-black/60 overflow-hidden">
                   <div
-                    className="h-full transition-all duration-500 ease-out"
+                    className="h-full rounded-r-full transition-all duration-700 ease-out"
                     style={{
                       width: `${job.progressPercent}%`,
                       backgroundColor: job.color.hex,
-                      boxShadow: `0 0 8px ${job.color.hex}60`,
+                      boxShadow: `0 -2px 10px ${job.color.hex}90, 0 2px 12px ${job.color.hex}70`,
                     }}
                   />
                 </div>
