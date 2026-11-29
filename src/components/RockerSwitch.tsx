@@ -41,24 +41,24 @@ export function RockerSwitch({
     <button
       type="button"
       onClick={onClick}
-      className="w-full min-h-[72px] sm:min-h-[76px] px-5 py-4 rounded-2xl bg-[#b8762e] hover:bg-[#a66824] active:bg-[#91581b] text-[#0d121c] shadow-lg transition-all flex items-center justify-between text-left group cursor-pointer active:scale-[0.98] border border-amber-600/40 select-none"
+      className="w-full h-[50px] px-4 rounded-xl bg-gradient-to-r from-[#b8762e] to-[#a36522] hover:from-[#a86a26] hover:to-[#91581b] active:scale-[0.98] text-[#0d121c] font-black shadow-md transition-all flex items-center justify-between text-left group cursor-pointer border border-amber-500/50 select-none relative overflow-hidden"
       aria-label={`${label}. Status: ${statusLabel}`}
     >
-      {/* Only the label: large, bold, clean */}
-      <span className="text-xl sm:text-2xl font-black text-[#0d121c] tracking-tight leading-none">
+      {/* Label: Crisp, punchy typography */}
+      <span className="text-base sm:text-lg font-black tracking-tight leading-none text-[#0d121c]">
         {label}
       </span>
 
-      {/* Vertical Status Light Bar */}
-      <div className="shrink-0 flex items-center pl-3">
-        <div className="w-2.5 h-11 sm:h-12 rounded-full bg-black/25 p-0.5 flex flex-col justify-center items-center shadow-inner">
+      {/* Slim Vertical Status Light Bar */}
+      <div className="shrink-0 flex items-center pl-2">
+        <div className="w-2 h-7 rounded-full bg-black/35 p-0.5 flex flex-col justify-center items-center shadow-inner">
           <div
             className={`w-full h-full rounded-full transition-all duration-300 ${
               isDue ? 'animate-pulse' : ''
             }`}
             style={{
               backgroundColor: statusColor,
-              boxShadow: `0 0 10px 2px ${statusColor}`,
+              boxShadow: `0 0 8px 1.5px ${statusColor}`,
             }}
           />
         </div>

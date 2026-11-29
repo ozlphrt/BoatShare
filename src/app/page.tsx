@@ -699,8 +699,8 @@ export default function AppHome() {
                         />
                       </section>
 
-                      {/* Engine Hours & Fuel Left Tiles Side-by-Side */}
-                      <section className="grid grid-cols-2 gap-3" aria-label="Engine and Fuel Meters">
+                      {/* Engine Hours Tile - Full Width Stacked */}
+                      <section aria-label="Engine Hours">
                         <EngineTile
                           currentHours={currentEngineHours}
                           readingDate={latestEngineEntry?.event_date ?? null}
@@ -709,7 +709,10 @@ export default function AppHome() {
                           gaugePercent={engineGaugePercent}
                           gaugeColor={engineGaugeColor}
                         />
+                      </section>
 
+                      {/* Fuel Left Tile - Full Width Stacked */}
+                      <section aria-label="Fuel Tank Level">
                         <FuelTile
                           litersLeft={currentFuelLeft}
                           readingDate={latestFuelEntry?.event_date ?? null}
