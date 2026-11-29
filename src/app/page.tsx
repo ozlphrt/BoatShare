@@ -79,7 +79,7 @@ export default function AppHome() {
       if (user) {
         setUserEmail(user.email ?? 'Co-owner');
       } else {
-        window.location.href = `${basePath}/login/`;
+        window.location.href = `${basePath}/login`;
         return;
       }
 
@@ -574,7 +574,7 @@ export default function AppHome() {
     const supabase = createClient();
     await supabase.auth.signOut();
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-    window.location.href = `${basePath}/login/`;
+    window.location.href = `${basePath}/login`;
   };
 
   // Open Log Completion from Upcoming section

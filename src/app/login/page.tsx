@@ -38,7 +38,7 @@ export default function LoginPage() {
     try {
       const supabase = createClient();
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-      const redirectUrl = `${window.location.origin}${basePath}/auth/callback/`;
+      const redirectUrl = `${window.location.origin}${basePath}/auth/callback`;
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim().toLowerCase(),
         options: {

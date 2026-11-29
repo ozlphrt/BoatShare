@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node -e \"require('fs').writeFileSync('out/.nojekyll', '')\"",
+    "build": "next build && node -e \"const fs = require('fs'); fs.writeFileSync('out/.nojekyll', ''); if (fs.existsSync('out/login.html')) { fs.mkdirSync('out/login', {recursive:true}); fs.copyFileSync('out/login.html', 'out/login/index.html'); } if (fs.existsSync('out/auth/callback.html')) { fs.mkdirSync('out/auth/callback', {recursive:true}); fs.copyFileSync('out/auth/callback.html', 'out/auth/callback/index.html'); }\"",
     "start": "next start",
     "lint": "eslint"
   },
