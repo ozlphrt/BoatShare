@@ -107,49 +107,6 @@ export function UpcomingMaintenance({
                     <span>Done</span>
                   </button>
                 </div>
-
-                {/* Full-Bleed Waterline Underglow with Full Spectrum (Dimmed vs Lit) */}
-                <div className="w-full h-2 bg-black/40 dark:bg-black/70 overflow-hidden relative">
-                  {/* Dimmed full spectrum background track */}
-                  <div
-                    className="absolute inset-0 opacity-20 dark:opacity-30"
-                    style={{
-                      background:
-                        'linear-gradient(to right, #991b1b 0%, #dc2626 20%, #ea580c 40%, #eab308 60%, #10b981 80%, #059669 100%)',
-                    }}
-                  />
-
-                  {/* Lit active spectrum up to progressPercent% */}
-                  <div
-                    className="absolute inset-0 transition-all duration-700 ease-out"
-                    style={{
-                      background:
-                        'linear-gradient(to right, #991b1b 0%, #dc2626 20%, #ea580c 40%, #eab308 60%, #10b981 80%, #059669 100%)',
-                      clipPath: `inset(0 calc(100% - ${job.progressPercent}%) 0 0)`,
-                    }}
-                  />
-
-                  {/* Ambient neon underglow projected from the lit section */}
-                  <div
-                    className="absolute inset-y-0 left-0 transition-all duration-700 ease-out pointer-events-none"
-                    style={{
-                      width: `${job.progressPercent}%`,
-                      boxShadow: `0 -2px 10px ${job.color.hex}90, 0 2px 12px ${job.color.hex}70`,
-                    }}
-                  />
-
-                  {/* Luminous indicator cursor */}
-                  {job.progressPercent > 0 && job.progressPercent < 100 && (
-                    <div
-                      className="absolute top-0 bottom-0 w-1 transition-all duration-700 ease-out z-10"
-                      style={{
-                        left: `calc(${job.progressPercent}% - 2px)`,
-                        backgroundColor: '#ffffff',
-                        boxShadow: `0 0 8px 1px ${job.color.hex}, 0 0 16px 2px ${job.color.hex}`,
-                      }}
-                    />
-                  )}
-                </div>
               </div>
             );
           })}
