@@ -94,18 +94,14 @@ export default function AppHome() {
         console.warn('Could not fetch boat from Supabase:', boatErr.message);
       }
 
-      let currentBoat = boatData;
-      if (!currentBoat) {
-        // Fallback default boat
-        currentBoat = {
-          id: '00000000-0000-0000-0000-000000000001',
-          name: 'MYBOYS',
-          fuel_capacity_liters: 270,
-          pumpout_interval_days: 20,
-          timezone: 'Europe/Istanbul',
-          created_at: new Date().toISOString(),
-        };
-      }
+      const currentBoat: Boat = boatData ?? {
+        id: '00000000-0000-0000-0000-000000000001',
+        name: 'MYBOYS',
+        fuel_capacity_liters: 270,
+        pumpout_interval_days: 20,
+        timezone: 'Europe/Istanbul',
+        created_at: new Date().toISOString(),
+      };
       setBoat(currentBoat);
 
       // 2. Fetch maintenance schedules
@@ -318,7 +314,7 @@ export default function AppHome() {
 
     const { data: saved, error } = await supabase
       .from('log_entries')
-      .insert(newEntry)
+      .insert(newEntry as any)
       .select('*, items:maintenance_items(*)')
       .single();
 
@@ -371,7 +367,7 @@ export default function AppHome() {
 
     const { data: saved, error } = await supabase
       .from('log_entries')
-      .insert(newEntry)
+      .insert(newEntry as any)
       .select('*, items:maintenance_items(*)')
       .single();
 
@@ -418,7 +414,7 @@ export default function AppHome() {
 
     const { data: saved, error } = await supabase
       .from('log_entries')
-      .insert(newEntry)
+      .insert(newEntry as any)
       .select('*, items:maintenance_items(*)')
       .single();
 
@@ -498,7 +494,7 @@ export default function AppHome() {
 
       const { data: savedEntry, error: entryErr } = await supabase
         .from('log_entries')
-        .insert(entryPayload)
+        .insert(entryPayload as any)
         .select()
         .single();
 
@@ -518,7 +514,7 @@ export default function AppHome() {
           sort_order: idx,
         }));
 
-        await supabase.from('maintenance_items').insert(itemsToInsert);
+        await supabase.from('maintenance_items').insert(itemsToInsert as any);
       }
 
       await loadBoatData();
@@ -547,7 +543,7 @@ export default function AppHome() {
 
     const { data: created, error } = await supabase
       .from('maintenance_schedules')
-      .insert(payload)
+      .insert(payload as any)
       .select()
       .single();
 

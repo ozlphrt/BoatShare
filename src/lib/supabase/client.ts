@@ -28,11 +28,16 @@ export function getSupabaseCredentials(): { url: string; key: string; isConfigur
   };
 }
 
+let cachedClient: ReturnType<typeof createSupabaseClient> | null = null;
+let lastUrl: string | null = null;
+let lastKey: string | null = null;
+
 export function saveLocalSupabaseCredentials(url: string, key: string) {
   if (typeof window !== 'undefined') {
     localStorage.setItem('MYBOYS_SUPABASE_URL', url.trim());
     localStorage.setItem('MYBOYS_SUPABASE_ANON_KEY', key.trim());
   }
+  cachedClient = null;
 }
 
 export function clearLocalSupabaseCredentials() {
@@ -40,17 +45,28 @@ export function clearLocalSupabaseCredentials() {
     localStorage.removeItem('MYBOYS_SUPABASE_URL');
     localStorage.removeItem('MYBOYS_SUPABASE_ANON_KEY');
   }
+  cachedClient = null;
 }
 
 export function createClient() {
   const { url, key } = getSupabaseCredentials();
-  return createSupabaseClient(url, key, {
+
+  // Return singleton client to avoid multiple GoTrueClient warnings in browser
+  if (cachedClient && lastUrl === url && lastKey === key) {
+    return cachedClient;
+  }
+
+  lastUrl = url;
+  lastKey = key;
+
+  cachedClient = createSupabaseClient(url, key, {
     auth: {
-      flowType: 'implicit', // Enables cross-browser & mobile email client compatibility
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
       storage: typeof window !== 'undefined' ? window.localStorage : undefined,
     },
   });
+
+  return cachedClient;
 }

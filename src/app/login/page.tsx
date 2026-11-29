@@ -47,6 +47,20 @@ export default function LoginPage() {
     }
   }, []);
 
+  const handleSuccessRedirect = async (cleanEmail: string) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('MYBOYS_LAST_EMAIL', cleanEmail);
+    }
+    try {
+      const supabase = createClient();
+      await supabase.rpc('claim_or_create_initial_boat');
+    } catch (err) {
+      console.warn('Boat claim check:', err);
+    }
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+    window.location.href = `${basePath}/`;
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
@@ -72,62 +86,110 @@ export default function LoginPage() {
 
     try {
       const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({
+      
+      // Step 1: Attempt to sign in
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: password,
       });
 
-      if (error) {
-        if (error.message.toLowerCase().includes('invalid login credentials')) {
-          setStatusMessage({
-            type: 'error',
-            text: 'Invalid email or password. If this is your first time, click "Create Account" above to set your password.',
-          });
-        } else if (error.message.toLowerCase().includes('email not confirmed')) {
-          setStatusMessage({
-            type: 'error',
-            text: 'Email not confirmed yet. To sign in without email confirmation, disable "Confirm email" in Supabase Dashboard -> Authentication -> Providers -> Email.',
-          });
-        } else {
-          setStatusMessage({ type: 'error', text: error.message });
+      if (!signInError && signInData?.session) {
+        // Check if MFA (TOTP / Google Authenticator) is required
+        const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (mfaData && mfaData.nextLevel === 'aal2' && mfaData.currentLevel !== 'aal2') {
+          const factors = await supabase.auth.mfa.listFactors();
+          const totpFactor = factors.data?.totp.find((f) => f.status === 'verified');
+          if (totpFactor) {
+            setMfaFactorId(totpFactor.id);
+            setMode('totp');
+            setIsLoading(false);
+            setStatusMessage({
+              type: 'info',
+              text: 'Enter the 6-digit verification code from your Google Authenticator app.',
+            });
+            return;
+          }
         }
-        setIsLoading(false);
+
+        // Successfully logged in
+        await handleSuccessRedirect(cleanEmail);
         return;
       }
 
-      // Check if MFA (TOTP / Google Authenticator) is required
-      const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (mfaData && mfaData.nextLevel === 'aal2' && mfaData.currentLevel !== 'aal2') {
-        const factors = await supabase.auth.mfa.listFactors();
-        const totpFactor = factors.data?.totp.find((f) => f.status === 'verified');
-        if (totpFactor) {
-          setMfaFactorId(totpFactor.id);
-          setMode('totp');
+      // Step 2: If sign-in failed with invalid credentials, it may be the user's first time.
+      // Auto-attempt sign-up so first-time users are stored in the DB seamlessly!
+      if (
+        signInError &&
+        (signInError.message.toLowerCase().includes('invalid login credentials') ||
+          signInError.status === 400)
+      ) {
+        if (password.length < 6) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Invalid credentials. If this is your first time, password must be at least 6 characters.',
+          });
           setIsLoading(false);
+          return;
+        }
+
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password: password,
+        });
+
+        if (!signUpError && signUpData?.session) {
+          // Created and logged in immediately!
+          await handleSuccessRedirect(cleanEmail);
+          return;
+        }
+
+        if (signUpError) {
+          if (
+            signUpError.message.toLowerCase().includes('user already registered') ||
+            signUpError.message.toLowerCase().includes('already exists')
+          ) {
+            // User definitely exists, so the password was wrong
+            setStatusMessage({
+              type: 'error',
+              text: 'Incorrect password for this email. Please check your password and try again.',
+            });
+          } else if (signUpError.message.toLowerCase().includes('rate limit')) {
+            setStatusMessage({
+              type: 'error',
+              text: 'Supabase email rate limit reached. In your Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" to enable instant registration without emails.',
+            });
+          } else {
+            setStatusMessage({ type: 'error', text: signUpError.message });
+          }
+          setIsLoading(false);
+          return;
+        }
+
+        if (signUpData?.user && !signUpData?.session) {
           setStatusMessage({
             type: 'info',
-            text: 'Enter the 6-digit verification code from your Google Authenticator app.',
+            text: 'Account registered! In Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" for instant zero-email logins.',
           });
+          setIsLoading(false);
           return;
         }
       }
 
-      // Success - remember email and redirect
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('MYBOYS_LAST_EMAIL', cleanEmail);
+      // Step 3: Handle other sign-in errors
+      if (signInError) {
+        if (signInError.message.toLowerCase().includes('email not confirmed')) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Email not confirmed yet. To sign in without email confirmation, turn OFF "Confirm email" in Supabase Dashboard -> Authentication -> Providers -> Email.',
+          });
+        } else {
+          setStatusMessage({ type: 'error', text: signInError.message });
+        }
       }
-
-      try {
-        await supabase.rpc('claim_or_create_initial_boat');
-      } catch (err) {
-        console.warn('Boat claim check:', err);
-      }
-
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-      window.location.href = `${basePath}/`;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'An unexpected error occurred';
       setStatusMessage({ type: 'error', text: msg });
+    } finally {
       setIsLoading(false);
     }
   };
@@ -172,7 +234,7 @@ export default function LoginPage() {
         } else if (error.message.toLowerCase().includes('rate limit')) {
           setStatusMessage({
             type: 'error',
-            text: 'Supabase email rate limit reached. In your Supabase Dashboard -> Authentication -> Providers -> Email, toggle OFF "Confirm email" to allow instant password login without emails.',
+            text: 'Supabase email rate limit reached. In your Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" to enable instant registration without emails.',
           });
         } else {
           setStatusMessage({ type: 'error', text: error.message });
@@ -181,25 +243,14 @@ export default function LoginPage() {
         return;
       }
 
-      // If session is returned directly (Confirm email is disabled)
       if (data.session) {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('MYBOYS_LAST_EMAIL', cleanEmail);
-        }
-        try {
-          await supabase.rpc('claim_or_create_initial_boat');
-        } catch (err) {
-          console.warn('Boat claim check:', err);
-        }
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-        window.location.href = `${basePath}/`;
+        await handleSuccessRedirect(cleanEmail);
         return;
       }
 
-      // If email confirmation is enabled in Supabase
       setStatusMessage({
         type: 'success',
-        text: 'Account created! Please check your email to confirm, or turn off "Confirm email" in Supabase -> Authentication -> Providers for instant access.',
+        text: 'Account created! (Tip: Turn off "Confirm email" in Supabase -> Authentication -> Providers -> Email to skip confirmation emails).',
       });
       setIsLoading(false);
     } catch (err: unknown) {
@@ -232,14 +283,7 @@ export default function LoginPage() {
 
       if (verify.error) throw verify.error;
 
-      try {
-        await supabase.rpc('claim_or_create_initial_boat');
-      } catch (err) {
-        console.warn('Boat claim check:', err);
-      }
-
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-      window.location.href = `${basePath}/`;
+      await handleSuccessRedirect(email.trim().toLowerCase());
     } catch (err: unknown) {
       setStatusMessage({
         type: 'error',
@@ -323,7 +367,7 @@ export default function LoginPage() {
                 }`}
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
+                <span>Sign In / Enter</span>
               </button>
               <button
                 type="button"
@@ -366,15 +410,15 @@ export default function LoginPage() {
               {mode === 'totp'
                 ? 'Google Authenticator'
                 : mode === 'signin'
-                ? 'Sign In'
+                ? 'Sign In / Register'
                 : 'Create Co-Owner Account'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-1">
               {mode === 'totp'
                 ? 'Enter the 6-digit code from Google Authenticator.'
                 : mode === 'signin'
-                ? 'Sign in with your email and password.'
-                : 'Set your password to register your account.'}
+                ? 'Enter email and password. First-time users are registered automatically.'
+                : 'Set your password to register your account in the database.'}
             </p>
           </div>
 
@@ -433,9 +477,7 @@ export default function LoginPage() {
                   >
                     Password
                   </label>
-                  {mode === 'signup' && (
-                    <span className="text-[11px] text-amber-400/80">Min 6 characters</span>
-                  )}
+                  <span className="text-[11px] text-amber-400/80">Min 6 characters</span>
                 </div>
                 <div className="relative">
                   <input
@@ -444,7 +486,7 @@ export default function LoginPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? 'Choose a secure password' : '••••••••'}
+                    placeholder={mode === 'signup' ? 'Choose a password' : '••••••••'}
                     autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                     className="w-full h-12 px-4 pl-11 pr-11 rounded-xl bg-[#090D1A] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 text-sm sm:text-base transition-all"
                   />
@@ -469,11 +511,11 @@ export default function LoginPage() {
                 {isLoading ? (
                   <span className="inline-flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                    {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
+                    Connecting...
                   </span>
                 ) : (
                   <>
-                    <span>{mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
+                    <span>{mode === 'signin' ? 'Sign In / Register' : 'Create Account'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -483,17 +525,8 @@ export default function LoginPage() {
               <div className="pt-2 text-center">
                 {mode === 'signin' ? (
                   <p className="text-xs text-slate-400">
-                    First time using the log?{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('signup');
-                        setStatusMessage(null);
-                      }}
-                      className="text-amber-400 font-semibold hover:underline"
-                    >
-                      Create an account
-                    </button>
+                    Entering for the first time? Just enter your desired password and click{' '}
+                    <span className="text-amber-400 font-semibold">Sign In / Register</span>.
                   </p>
                 ) : (
                   <p className="text-xs text-slate-400">
