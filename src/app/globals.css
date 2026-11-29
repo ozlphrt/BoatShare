@@ -3,7 +3,7 @@
 
 /* 
  * Calibrated Marine Theme Variables
- * Dark mode: Sophisticated charcoal slate (not pitch black)
+ * Dark mode: Sophisticated charcoal slate (not pitch black, not blue)
  * Light mode: High-contrast daylight maritime helm (pure white cards on grounded slate-deck background)
  */
 :root {
@@ -14,11 +14,27 @@
   --card-border: #353b49;
   --card-border-highlight: #4a5266;
   --text-muted: #9aa4b2;
+  --text-dim: #64748b;
   --brass: #c4863e;
-  --chart-dot: rgba(255, 255, 255, 0.07);
-  --chart-line: rgba(255, 255, 255, 0.035);
-  --header-bg: rgba(26, 29, 38, 0.95);
-  --header-border: #323846;
+  --header-bg: rgba(24, 27, 34, 0.95);
+  --header-border: #353b49;
+
+  /* Form & Modal Variables */
+  --modal-bg: #202430;
+  --modal-border: #384050;
+  --input-bg: #141720;
+  --input-border: #384050;
+  --subcard-bg: #171a23;
+  --subcard-border: #2e3543;
+  --filter-pill-bg: #1e222d;
+  --filter-pill-border: #353b49;
+  --filter-pill-active-bg: #353e50;
+  --filter-pill-active-text: #f0f3f8;
+
+  /* Marine Chart Grid */
+  --chart-dot: rgba(255, 255, 255, 0.08);
+  --chart-line: rgba(255, 255, 255, 0.04);
+  --chart-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22480%22%20height%3D%22480%22%20viewBox%3D%220%200%20480%20480%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%252338bdf8%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.26%22%3E%3C%21--%205m%20Shoal%20Contour%20--%3E%3Cpath%20d%3D%22M%200%2050%20Q%20110%2020%2C%20220%2060%20T%20480%2035%22%20stroke-width%3D%221.3%22%20stroke-dasharray%3D%225%2C4%22/%3E%3C%21--%2010m%20Isobar%20--%3E%3Cpath%20d%3D%22M%200%20130%20Q%20130%2090%2C%20250%20150%20T%20480%20120%22%20stroke-width%3D%221.6%22/%3E%3C%21--%2020m%20Isobar%20--%3E%3Cpath%20d%3D%22M%200%20240%20Q%20150%20300%2C%20290%20200%20T%20480%20260%22%20stroke-width%3D%222%22/%3E%3C%21--%2030m%20Isobar%20Shoal%20/%20Bank%20Loop%20--%3E%3Cpath%20d%3D%22M%2085%20340%20C%20155%20285%2C%20310%20295%2C%20395%20355%20C%20445%20390%2C%20395%20450%2C%20265%20440%20C%20145%20430%2C%2050%20390%2C%2085%20340%20Z%22%20stroke-width%3D%221.8%22/%3E%3C%21--%2050m%20Trench%20Isobar%20--%3E%3Cpath%20d%3D%22M%200%20420%20Q%20180%20370%2C%20340%20455%20T%20480%20430%22%20stroke-width%3D%222.2%22/%3E%3C/g%3E%3C%21--%20Bathymetric%20Depth%20Contour%20Labels%20--%3E%3Cg%20font-family%3D%22monospace%22%20font-size%3D%2210%22%20font-weight%3D%22bold%22%20fill%3D%22%252394a3b8%22%20opacity%3D%220.30%22%3E%3Ctext%20x%3D%2250%22%20y%3D%22125%22%20transform%3D%22rotate%28-6%2050%20125%29%22%3E10m%3C/text%3E%3Ctext%20x%3D%22300%22%20y%3D%22215%22%20transform%3D%22rotate%28-12%20300%20215%29%22%3E20m%3C/text%3E%3Ctext%20x%3D%22250%22%20y%3D%22325%22%3E30m%3C/text%3E%3Ctext%20x%3D%2270%22%20y%3D%22415%22%20transform%3D%22rotate%28-8%2070%20415%29%22%3E50m%3C/text%3E%3C/g%3E%3C%21--%20Soundings%20%28Bathymetric%20Water%20Depths%29%20--%3E%3Cg%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-style%3D%22italic%22%20fill%3D%22%252394a3b8%22%20opacity%3D%220.30%22%3E%3Ctext%20x%3D%2290%22%20y%3D%2285%22%3E6%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E4%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22185%22%20y%3D%22115%22%3E8%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E8%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22390%22%20y%3D%2280%22%3E12%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E1%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22145%22%20y%3D%22195%22%3E16%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E5%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22390%22%20y%3D%22205%22%3E18%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E2%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%2270%22%20y%3D%22295%22%3E24%3C/text%3E%3Ctext%20x%3D%22230%22%20y%3D%22390%22%3E31%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E4%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22440%22%20y%3D%22320%22%3E28%3C/text%3E%3Ctext%20x%3D%22180%22%20y%3D%22470%22%3E48%3C/text%3E%3Ctext%20x%3D%22445%22%20y%3D%22470%22%3E54%3C/text%3E%3C/g%3E%3C%21--%20Navigational%20Aids%2C%20Compass%20%26%20Landmarks%20--%3E%3Cg%20stroke%3D%22%25237dd3fc%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%220.28%22%3E%3C%21--%20Compass%20Rose%20/%20Navigation%20Crosshair%20at%20%28370%2C%2075%29%20--%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%2275%22%20r%3D%2222%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%223%2C3%22/%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%2275%22%20r%3D%225%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%22370%22%20y1%3D%2246%22%20x2%3D%22370%22%20y2%3D%22104%22%20stroke-width%3D%221.4%22/%3E%3Cline%20x1%3D%22341%22%20y1%3D%2275%22%20x2%3D%22399%22%20y2%3D%2275%22%20stroke-width%3D%221.4%22/%3E%3Cpolygon%20points%3D%22370%2C44%20366%2C56%20374%2C56%22%20fill%3D%22%25237dd3fc%22/%3E%3Ctext%20x%3D%22367%22%20y%3D%2240%22%20font-family%3D%22sans-serif%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%20fill%3D%22%252394a3b8%22%20stroke%3D%22none%22%3EN%3C/text%3E%3C%21--%20Submerged%20Danger%20Rock%20at%20%28105%2C%20170%29%20--%3E%3Cline%20x1%3D%22100%22%20y1%3D%22170%22%20x2%3D%22110%22%20y2%3D%22170%22%20stroke-width%3D%221.4%22/%3E%3Cline%20x1%3D%22105%22%20y1%3D%22165%22%20x2%3D%22105%22%20y2%3D%22175%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%22170%22%20r%3D%226%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%222%2C2%22/%3E%3C%21--%20Lighted%20Cardinal%20Buoy%20at%20%28215%2C%20265%29%20--%3E%3Cline%20x1%3D%22215%22%20y1%3D%22255%22%20x2%3D%22215%22%20y2%3D%22275%22%20stroke-width%3D%221.4%22/%3E%3Cpolygon%20points%3D%22215%2C253%20210%2C260%20220%2C260%22%20fill%3D%22%25237dd3fc%22%20stroke-width%3D%221%22/%3E%3Cpolygon%20points%3D%22215%2C267%20210%2C260%20220%2C260%22%20fill%3D%22%25237dd3fc%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%22224%22%20y%3D%22263%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%20fill%3D%22%252394a3b8%22%20stroke%3D%22none%22%3EQ.Fl%3C/text%3E%3C%21--%20Anchorage%20Anchor%20Symbol%20at%20%28325%2C%20400%29%20--%3E%3Ccircle%20cx%3D%22325%22%20cy%3D%22391%22%20r%3D%222.5%22%20stroke-width%3D%221.2%22/%3E%3Cline%20x1%3D%22325%22%20y1%3D%22394%22%20x2%3D%22325%22%20y2%3D%22407%22%20stroke-width%3D%221.4%22/%3E%3Cline%20x1%3D%22319%22%20y1%3D%22397%22%20x2%3D%22331%22%20y2%3D%22397%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M%20318%20403%20Q%20325%20410%20332%20403%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%22337%22%20y%3D%22403%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%20fill%3D%22%252394a3b8%22%20stroke%3D%22none%22%3E%E2%9A%93%3C/text%3E%3C%21--%20Latitude%20/%20Longitude%20ticks%20--%3E%3Ctext%20x%3D%2212%22%20y%3D%22470%22%20font-family%3D%22monospace%22%20font-size%3D%229%22%20fill%3D%22%252394a3b8%22%20stroke%3D%22none%22%20opacity%3D%220.8%22%3E36%C2%B038.4%27N%3C/text%3E%3Ctext%20x%3D%22390%22%20y%3D%2220%22%20font-family%3D%22monospace%22%20font-size%3D%229%22%20fill%3D%22%252394a3b8%22%20stroke%3D%22none%22%20opacity%3D%220.8%22%3E028%C2%B058.2%27E%3C/text%3E%3C/g%3E%3C/svg%3E");
 }
 
 [data-theme="light"] {
@@ -29,11 +45,27 @@
   --card-border: #929fb0;
   --card-border-highlight: #64748b;
   --text-muted: #334155;
+  --text-dim: #64748b;
   --brass: #9a5f1a;
-  --chart-dot: rgba(15, 23, 42, 0.16);
-  --chart-line: rgba(15, 23, 42, 0.09);
   --header-bg: rgba(214, 221, 230, 0.97);
   --header-border: #9caab9;
+
+  /* Form & Modal Variables */
+  --modal-bg: #ffffff;
+  --modal-border: #929fb0;
+  --input-bg: #edf2f7;
+  --input-border: #929fb0;
+  --subcard-bg: #f1f5f9;
+  --subcard-border: #cbd5e1;
+  --filter-pill-bg: #ffffff;
+  --filter-pill-border: #929fb0;
+  --filter-pill-active-bg: #090e17;
+  --filter-pill-active-text: #ffffff;
+
+  /* Marine Chart Grid */
+  --chart-dot: rgba(15, 23, 42, 0.18);
+  --chart-line: rgba(15, 23, 42, 0.10);
+  --chart-svg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22480%22%20height%3D%22480%22%20viewBox%3D%220%200%20480%20480%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%25230369a1%22%20stroke-linecap%3D%22round%22%20opacity%3D%220.38%22%3E%3C%21--%205m%20Shoal%20Contour%20--%3E%3Cpath%20d%3D%22M%200%2050%20Q%20110%2020%2C%20220%2060%20T%20480%2035%22%20stroke-width%3D%221.3%22%20stroke-dasharray%3D%225%2C4%22/%3E%3C%21--%2010m%20Isobar%20--%3E%3Cpath%20d%3D%22M%200%20130%20Q%20130%2090%2C%20250%20150%20T%20480%20120%22%20stroke-width%3D%221.6%22/%3E%3C%21--%2020m%20Isobar%20--%3E%3Cpath%20d%3D%22M%200%20240%20Q%20150%20300%2C%20290%20200%20T%20480%20260%22%20stroke-width%3D%222%22/%3E%3C%21--%2030m%20Isobar%20Shoal%20/%20Bank%20Loop%20--%3E%3Cpath%20d%3D%22M%2085%20340%20C%20155%20285%2C%20310%20295%2C%20395%20355%20C%20445%20390%2C%20395%20450%2C%20265%20440%20C%20145%20430%2C%2050%20390%2C%2085%20340%20Z%22%20stroke-width%3D%221.8%22/%3E%3C%21--%2050m%20Trench%20Isobar%20--%3E%3Cpath%20d%3D%22M%200%20420%20Q%20180%20370%2C%20340%20455%20T%20480%20430%22%20stroke-width%3D%222.2%22/%3E%3C/g%3E%3C%21--%20Bathymetric%20Depth%20Contour%20Labels%20--%3E%3Cg%20font-family%3D%22monospace%22%20font-size%3D%2210%22%20font-weight%3D%22bold%22%20fill%3D%22%25231e293b%22%20opacity%3D%220.45%22%3E%3Ctext%20x%3D%2250%22%20y%3D%22125%22%20transform%3D%22rotate%28-6%2050%20125%29%22%3E10m%3C/text%3E%3Ctext%20x%3D%22300%22%20y%3D%22215%22%20transform%3D%22rotate%28-12%20300%20215%29%22%3E20m%3C/text%3E%3Ctext%20x%3D%22250%22%20y%3D%22325%22%3E30m%3C/text%3E%3Ctext%20x%3D%2270%22%20y%3D%22415%22%20transform%3D%22rotate%28-8%2070%20415%29%22%3E50m%3C/text%3E%3C/g%3E%3C%21--%20Soundings%20%28Bathymetric%20Water%20Depths%29%20--%3E%3Cg%20font-family%3D%22sans-serif%22%20font-size%3D%2211%22%20font-style%3D%22italic%22%20fill%3D%22%25231e293b%22%20opacity%3D%220.45%22%3E%3Ctext%20x%3D%2290%22%20y%3D%2285%22%3E6%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E4%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22185%22%20y%3D%22115%22%3E8%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E8%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22390%22%20y%3D%2280%22%3E12%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E1%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22145%22%20y%3D%22195%22%3E16%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E5%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22390%22%20y%3D%22205%22%3E18%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E2%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%2270%22%20y%3D%22295%22%3E24%3C/text%3E%3Ctext%20x%3D%22230%22%20y%3D%22390%22%3E31%3Ctspan%20font-size%3D%228%22%20dy%3D%222%22%3E4%3C/tspan%3E%3C/text%3E%3Ctext%20x%3D%22440%22%20y%3D%22320%22%3E28%3C/text%3E%3Ctext%20x%3D%22180%22%20y%3D%22470%22%3E48%3C/text%3E%3Ctext%20x%3D%22445%22%20y%3D%22470%22%3E54%3C/text%3E%3C/g%3E%3C%21--%20Navigational%20Aids%2C%20Compass%20%26%20Landmarks%20--%3E%3Cg%20stroke%3D%22%25230f172a%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20opacity%3D%220.42%22%3E%3C%21--%20Compass%20Rose%20/%20Navigation%20Crosshair%20at%20%28370%2C%2075%29%20--%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%2275%22%20r%3D%2222%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%223%2C3%22/%3E%3Ccircle%20cx%3D%22370%22%20cy%3D%2275%22%20r%3D%225%22%20stroke-width%3D%221%22/%3E%3Cline%20x1%3D%22370%22%20y1%3D%2246%22%20x2%3D%22370%22%20y2%3D%22104%22%20stroke-width%3D%221.4%22/%3E%3Cline%20x1%3D%22341%22%20y1%3D%2275%22%20x2%3D%22399%22%20y2%3D%2275%22%20stroke-width%3D%221.4%22/%3E%3Cpolygon%20points%3D%22370%2C44%20366%2C56%20374%2C56%22%20fill%3D%22%25230f172a%22/%3E%3Ctext%20x%3D%22367%22%20y%3D%2240%22%20font-family%3D%22sans-serif%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%20fill%3D%22%25231e293b%22%20stroke%3D%22none%22%3EN%3C/text%3E%3C%21--%20Submerged%20Danger%20Rock%20at%20%28105%2C%20170%29%20--%3E%3Cline%20x1%3D%22100%22%20y1%3D%22170%22%20x2%3D%22110%22%20y2%3D%22170%22%20stroke-width%3D%221.4%22/%3E%3Cline%20x1%3D%22105%22%20y1%3D%22165%22%20x2%3D%22105%22%20y2%3D%22175%22%20stroke-width%3D%221.4%22/%3E%3Ccircle%20cx%3D%22105%22%20cy%3D%22170%22%20r%3D%226%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%222%2C2%22/%3E%3C%21--%20Lighted%20Cardinal%20Buoy%20at%20%28215%2C%20265%29%20--%3E%3Cline%20x1%3D%22215%22%20y1%3D%22255%22%20x2%3D%22215%22%20y2%3D%22275%22%20stroke-width%3D%221.4%22/%3E%3Cpolygon%20points%3D%22215%2C253%20210%2C260%20220%2C260%22%20fill%3D%22%25230f172a%22%20stroke-width%3D%221%22/%3E%3Cpolygon%20points%3D%22215%2C267%20210%2C260%20220%2C260%22%20fill%3D%22%25230f172a%22%20stroke-width%3D%221%22/%3E%3Ctext%20x%3D%22224%22%20y%3D%22263%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%20fill%3D%22%25231e293b%22%20stroke%3D%22none%22%3EQ.Fl%3C/text%3E%3C%21--%20Anchorage%20Anchor%20Symbol%20at%20%28325%2C%20400%29%20--%3E%3Ccircle%20cx%3D%22325%22%20cy%3D%22391%22%20r%3D%222.5%22%20stroke-width%3D%221.2%22/%3E%3Cline%20x1%3D%22325%22%20y1%3D%22394%22%20x2%3D%22325%22%20y2%3D%22407%22%20stroke-width%3D%221.4%22/%3E%3Cline%20x1%3D%22319%22%20y1%3D%22397%22%20x2%3D%22331%22%20y2%3D%22397%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M%20318%20403%20Q%20325%20410%20332%20403%22%20stroke-width%3D%221.4%22/%3E%3Ctext%20x%3D%22337%22%20y%3D%22403%22%20font-family%3D%22monospace%22%20font-size%3D%228%22%20font-weight%3D%22bold%22%20fill%3D%22%25231e293b%22%20stroke%3D%22none%22%3E%E2%9A%93%3C/text%3E%3C%21--%20Latitude%20/%20Longitude%20ticks%20--%3E%3Ctext%20x%3D%2212%22%20y%3D%22470%22%20font-family%3D%22monospace%22%20font-size%3D%229%22%20fill%3D%22%25231e293b%22%20stroke%3D%22none%22%20opacity%3D%220.8%22%3E36%C2%B038.4%27N%3C/text%3E%3Ctext%20x%3D%22390%22%20y%3D%2220%22%20font-family%3D%22monospace%22%20font-size%3D%229%22%20fill%3D%22%25231e293b%22%20stroke%3D%22none%22%20opacity%3D%220.8%22%3E028%C2%B058.2%27E%3C/text%3E%3C/g%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -49,24 +81,16 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Nautical Helm Coordinate Matrix Pattern */
-.marine-chart-pattern {
+/* Nautical Helm Coordinate Matrix & Depth Isobar Chart Pattern */
+.marine-chart-pattern, .chart-grid {
   background-color: var(--background);
   background-image: 
+    var(--chart-svg),
     radial-gradient(circle at 1px 1px, var(--chart-dot) 1.2px, transparent 0),
     linear-gradient(to right, var(--chart-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--chart-line) 1px, transparent 1px);
-  background-size: 20px 20px, 60px 60px, 60px 60px;
-}
-
-/* Legacy chart-grid alias for compatibility */
-.chart-grid {
-  background-color: var(--background);
-  background-image: 
-    radial-gradient(circle at 1px 1px, var(--chart-dot) 1.2px, transparent 0),
-    linear-gradient(to right, var(--chart-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--chart-line) 1px, transparent 1px);
-  background-size: 20px 20px, 60px 60px, 60px 60px;
+  background-size: 480px 480px, 20px 20px, 60px 60px, 60px 60px;
+  background-position: center top, 0 0, 0 0, 0 0;
 }
 
 /* LED Glow Styles */
@@ -100,11 +124,21 @@ body {
   box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.75), 0 0 2px 0 #ffffff;
 }
 
-/* Safe Area Paddings for Mobile devices */
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 16px);
+/* Custom Scrollbar for Marine Panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-.pt-safe {
-  padding-top: env(safe-area-inset-top, 16px);
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--card-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--card-border-highlight);
 }

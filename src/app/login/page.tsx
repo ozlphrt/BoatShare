@@ -11,11 +11,10 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowRight,
-  Settings,
-  Database,
+  Sun,
+  Moon,
   KeyRound,
 } from 'lucide-react';
-import { SupabaseConfigModal } from '@/components/SupabaseConfigModal';
 
 type AuthMode = 'signin' | 'signup' | 'totp';
 
@@ -29,19 +28,30 @@ export default function LoginPage() {
 
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
-  const [isConfigured, setIsConfigured] = useState(true);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   useEffect(() => {
-    const creds = getSupabaseCredentials();
-    setIsConfigured(creds.isConfigured);
     if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('myboys_theme') as 'dark' | 'light' | null;
+      if (savedTheme) {
+        setTheme(savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
       const savedEmail = localStorage.getItem('MYBOYS_LAST_EMAIL');
       if (savedEmail) {
         setEmail(savedEmail);
       }
     }
   }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('myboys_theme', next);
+      document.documentElement.setAttribute('data-theme', next);
+    }
+  };
 
   const handleSuccessRedirect = async (cleanEmail: string) => {
     if (typeof window !== 'undefined') {
@@ -73,8 +83,7 @@ export default function LoginPage() {
 
     const creds = getSupabaseCredentials();
     if (!creds.isConfigured) {
-      setIsConfigModalOpen(true);
-      setStatusMessage({ type: 'error', text: 'Please connect your Supabase project before signing in.' });
+      setStatusMessage({ type: 'error', text: 'Supabase configuration is missing from environment.' });
       return;
     }
 
@@ -147,8 +156,7 @@ export default function LoginPage() {
 
     const creds = getSupabaseCredentials();
     if (!creds.isConfigured) {
-      setIsConfigModalOpen(true);
-      setStatusMessage({ type: 'error', text: 'Please connect your Supabase project before signing in.' });
+      setStatusMessage({ type: 'error', text: 'Supabase configuration is missing from environment.' });
       return;
     }
 
@@ -229,129 +237,119 @@ export default function LoginPage() {
   };
 
   return (
-        <div className="min-h-screen flex flex-col justify-between bg-[#0d121c] text-slate-100 px-4 py-8 chart-grid">
-          {/* Header */}
-          <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
-            <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
-                  <Anchor className="w-5 h-5" />
-                </div>
-                    <div className="flex items-center gap-2">
-                      <h1 className="text-xl font-bold tracking-wider uppercase text-slate-100">
-                        MYBOYS
-                      </h1>
-                      <span className="text-xs font-mono font-medium text-[#c4863e] px-1.5 py-0.5 rounded bg-[#c4863e]/10 border border-[#c4863e]/25">
-                        LOG
-                      </span>
-                    </div>
-                </div>
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--background)] text-[var(--foreground)] px-4 py-8 marine-chart-pattern transition-colors duration-200">
+      {/* Header */}
+      <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--surface-card)] border border-[var(--card-border)] flex items-center justify-center text-[#c4863e] shadow-sm">
+            <Anchor className="w-5 h-5" />
+          </div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-black tracking-wider uppercase text-[var(--foreground)]">
+              MYBOYS
+            </h1>
+            <span className="text-xs font-mono font-bold text-[#c4863e] px-1.5 py-0.5 rounded bg-[#c4863e]/10 border border-[#c4863e]/25">
+              LOG
+            </span>
+          </div>
+        </div>
 
-                <button
-                  type="button"
-                  onClick={() => setIsConfigModalOpen(true)}
-                  className="p-2.5 rounded-xl bg-[#17202d] hover:bg-[#1f2b3d] text-slate-400 hover:text-slate-200 border border-slate-700/60 transition-colors"
-                  title="Supabase Settings"
-                  aria-label="Database Settings"
-                >
-                  <Settings className="w-5 h-5" />
-                </button>
-              </header>
+        {/* Day / Night Theme Toggle */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="p-2.5 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] text-[var(--text-muted)] hover:text-amber-500 border border-[var(--card-border)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer shadow-sm"
+          title={theme === 'dark' ? 'Day Mode' : 'Night Mode'}
+          aria-label="Toggle Theme"
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-5 h-5 text-amber-400" />
+          ) : (
+            <Moon className="w-5 h-5 text-indigo-600" />
+          )}
+        </button>
+      </header>
 
-              {/* Main Card */}
-                <main className="w-full max-w-md mx-auto my-auto z-10 py-4">
-                  {!isConfigured && (
-                      <div className="mb-4 p-3 rounded-xl bg-amber-950/30 border border-amber-600/30 text-sm text-amber-200 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <Database className="w-4 h-4 text-[#c4863e] shrink-0" />
-                          <span>Database not connected.</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setIsConfigModalOpen(true)}
-                          className="px-3 py-1 rounded-lg bg-[#b87c3a] text-slate-950 font-semibold hover:bg-[#a66f33] shrink-0 transition-colors text-xs"
-                        >
-                          Connect
-                        </button>
-                      </div>
-        )}
-
-                        <div className="bg-[#151b26] border border-[#232d3d] rounded-2xl p-6 sm:p-7 shadow-xl relative">
-                          {/* Tabs */}
-                          {mode !== 'totp' ? (
-                              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#0e131d] rounded-xl border border-[#202938] mb-6">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setMode('signin');
-                                    setStatusMessage(null);
-                                  }}
-                                  className={`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
-                                    mode === 'signin'
-                                      ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                                      : 'text-slate-400 hover:text-slate-200'
-                                  }`}
-                                >
-                                  Sign In
-                                </button>
+      {/* Main Card */}
+      <main className="w-full max-w-md mx-auto my-auto z-10 py-4">
+        <div className="bg-[var(--surface-card)] border border-[var(--card-border)] rounded-3xl p-6 sm:p-7 shadow-2xl relative text-[var(--foreground)]">
+          {/* Tabs */}
+          {mode !== 'totp' ? (
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-black/10 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setStatusMessage(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                  mode === 'signin'
+                    ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                    : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
+                }`}
+              >
+                Sign In
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   setMode('signup');
                   setStatusMessage(null);
                 }}
-                                  className = {`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${mode === 'signup'
-                                        ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                                        : 'text-slate-400 hover:text-slate-200'
-                                    }`}
+                className={`py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                  mode === 'signup'
+                    ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                    : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
+                }`}
               >
-                                Create Account
-                              </button>
-                            </div>
-                          ) : (
-                                <div className="mb-5 flex items-center justify-between">
-                                  <span className="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
-                                    <KeyRound className="w-4 h-4 text-[#c4863e]" />
-                                    Two-Factor Code
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setMode('signin');
-                                      setStatusMessage(null);
-                                    }}
-                                    className="text-sm text-slate-400 hover:text-slate-200"
-                                  >
-                                    Back
-                                  </button>
-                                </div>
+                Create Account
+              </button>
+            </div>
+          ) : (
+            <div className="mb-5 flex items-center justify-between">
+              <span className="text-sm font-bold text-[var(--foreground)] flex items-center gap-1.5">
+                <KeyRound className="w-4 h-4 text-amber-500" />
+                Two-Factor Code
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setStatusMessage(null);
+                }}
+                className="text-sm text-[var(--text-muted)] hover:text-[var(--foreground)]"
+              >
+                Back
+              </button>
+            </div>
           )}
 
-                                {/* Title */}
-                                <h2 className="text-2xl font-bold text-slate-100 mb-5">
-                                  {mode === 'totp'
-                                    ? 'Google Authenticator'
-                                    : mode === 'signin'
-                                      ? 'Sign In'
-                                      : 'Create Account'}
-                                </h2>
+          {/* Title */}
+          <h2 className="text-2xl font-black text-[var(--foreground)] mb-5">
+            {mode === 'totp'
+              ? 'Google Authenticator'
+              : mode === 'signin'
+                ? 'Sign In'
+                : 'Create Account'}
+          </h2>
 
-                                {/* Alert Message */}
-                                {statusMessage && (
-                                  <div
-                                    className={`p-3.5 rounded-xl border text-sm flex items-start gap-2.5 mb-5 ${
-                                      statusMessage.type === 'error'
-                                        ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
-                                        : statusMessage.type === 'success'
-                                          ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
-                                          : 'bg-slate-800/50 border-slate-700 text-slate-200'
-                                    }`}
-                                  >
+          {/* Alert Message */}
+          {statusMessage && (
+            <div
+              className={`p-3.5 rounded-2xl border text-sm flex items-start gap-2.5 mb-5 ${
+                statusMessage.type === 'error'
+                  ? 'bg-rose-950/30 border-rose-500/40 text-rose-300'
+                  : statusMessage.type === 'success'
+                    ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-300'
+                    : 'bg-[var(--subcard-bg)] border-[var(--card-border)] text-[var(--foreground)]'
+              }`}
+            >
               {statusMessage.type === 'error' ? (
                 <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
               ) : (
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               )}
-              <span className="leading-relaxed">{statusMessage.text}</span>
+              <span className="leading-relaxed font-medium">{statusMessage.text}</span>
             </div>
           )}
 
@@ -361,7 +359,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-sm font-medium text-slate-200 mb-1.5"
+                  className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5"
                 >
                   Email
                 </label>
@@ -374,9 +372,9 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
                     autoComplete="email"
-                    className="w-full h-13 px-4 pl-11 rounded-xl bg-[#0e131d] border border-[#263345] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#425570] text-base transition-colors"
+                    className="w-full h-13 px-4 pl-11 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-base transition-colors"
                   />
-                  <Mail className="w-5 h-5 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
+                  <Mail className="w-5 h-5 text-[var(--text-muted)] absolute left-3.5 top-4 pointer-events-none" />
                 </div>
               </div>
 
@@ -384,12 +382,12 @@ export default function LoginPage() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="password"
-                    className="block text-sm font-medium text-slate-200"
+                    className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)]"
                   >
                     Password
                   </label>
                   {mode === 'signup' && (
-                    <span className="text-xs text-slate-400">Min 6 characters</span>
+                    <span className="text-xs text-[var(--text-muted)]">Min 6 characters</span>
                   )}
                 </div>
                 <div className="relative">
@@ -401,13 +399,13 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    className="w-full h-13 px-4 pl-11 pr-11 rounded-xl bg-[#0e131d] border border-[#263345] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#425570] text-base transition-colors"
+                    className="w-full h-13 px-4 pl-11 pr-11 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-base transition-colors"
                   />
-                  <Lock className="w-5 h-5 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
+                  <Lock className="w-5 h-5 text-[var(--text-muted)] absolute left-3.5 top-4 pointer-events-none" />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300 p-1"
+                    className="absolute right-3.5 top-3.5 text-[var(--text-muted)] hover:text-[var(--foreground)] p-1 cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -418,17 +416,17 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-13 mt-2 rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
+                className="w-full h-14 mt-2 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] active:scale-[0.98] text-[#05080e] font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px] cursor-pointer"
               >
                 {isLoading ? (
                   <span className="inline-flex items-center gap-2">
-                    <span className="w-5 h-5 border-2 border-[#0d121c] border-t-transparent rounded-full animate-spin" />
+                    <span className="w-5 h-5 border-2 border-[#05080e] border-t-transparent rounded-full animate-spin" />
                     Please wait...
                   </span>
                 ) : (
                   <>
                     <span>{mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight className="w-5 h-5 stroke-[2.5]" />
                   </>
                 )}
               </button>
@@ -441,7 +439,7 @@ export default function LoginPage() {
                       setMode('signup');
                       setStatusMessage(null);
                     }}
-                    className="text-sm text-slate-400 hover:text-[#c4863e] transition-colors"
+                    className="text-sm font-semibold text-[var(--text-muted)] hover:text-amber-500 transition-colors cursor-pointer"
                   >
                     Need an account? Create one
                   </button>
@@ -452,7 +450,7 @@ export default function LoginPage() {
                       setMode('signin');
                       setStatusMessage(null);
                     }}
-                    className="text-sm text-slate-400 hover:text-[#c4863e] transition-colors"
+                    className="text-sm font-semibold text-[var(--text-muted)] hover:text-amber-500 transition-colors cursor-pointer"
                   >
                     Already have an account? Sign in
                   </button>
@@ -465,7 +463,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="totp"
-                  className="block text-sm font-medium text-slate-200 mb-1.5"
+                  className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5"
                 >
                   6-Digit Authenticator Code
                 </label>
@@ -478,14 +476,14 @@ export default function LoginPage() {
                   placeholder="000000"
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
-                  className="w-full h-14 px-4 rounded-xl bg-[#0e131d] border border-[#263345] text-slate-100 placeholder-slate-600 focus:outline-none focus:border-[#425570] text-2xl font-mono tracking-widest text-center"
+                  className="w-full h-14 px-4 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-2xl font-mono tracking-widest text-center"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-13 rounded-xl bg-[#2e7d5b] hover:bg-[#25694c] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
+                className="w-full h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px] cursor-pointer"
               >
                 {isLoading ? (
                   <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -499,16 +497,9 @@ export default function LoginPage() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full max-w-md mx-auto text-center text-xs text-slate-500 z-10 py-1">
+      <footer className="w-full max-w-md mx-auto text-center text-xs text-[var(--text-muted)] z-10 py-1">
         <p>MYBOYS</p>
       </footer>
-
-      {/* Supabase Connection Modal */}
-      <SupabaseConfigModal
-        isOpen={isConfigModalOpen}
-        onClose={() => setIsConfigModalOpen(false)}
-        onConfigured={() => setIsConfigured(true)}
-      />
     </div>
   );
 }

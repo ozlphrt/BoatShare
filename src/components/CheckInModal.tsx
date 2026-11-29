@@ -28,55 +28,47 @@ export function CheckInModal({
   latestFuelLeft,
   onSave,
 }: CheckInModalProps) {
-  const [departureDate, setDepartureDate] = useState<string>(getTodayTurkey());
-  const [engineHours, setEngineHours] = useState<string>(
-    latestEngineHours !== null ? latestEngineHours.toString() : ''
-  );
-  const [fuelLeft, setFuelLeft] = useState<string>(
-    latestFuelLeft !== null ? latestFuelLeft.toString() : ''
-  );
+  const [departureDate, setDepartureDate] = useState(getTodayTurkey());
+  const [engineHours, setEngineHours] = useState('');
+  const [fuelLeft, setFuelLeft] = useState('');
   const [tankStatus, setTankStatus] = useState<TankStatus>('ok');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  // Calculate sanitation countdown dynamically for the selected departure date
-  const sanitationPreview = calculateSanitationStatus(lastPumpoutDate, tankStatus, departureDate);
+  const sanitation = calculateSanitationStatus(lastPumpoutDate, tankStatus, departureDate);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
-    // Validations
-    if (!departureDate) {
-      setErrorMessage('Please select a departure date.');
+    const hoursNum = parseFloat(engineHours);
+    const fuelNum = parseFloat(fuelLeft);
+
+    if (isNaN(hoursNum) || hoursNum < 0) {
+      setErrorMessage('Please enter a valid engine hours reading');
       return;
     }
 
-    const parsedHours = parseFloat(engineHours);
-    if (isNaN(parsedHours) || parsedHours < 0) {
-      setErrorMessage('Please enter a valid engine meter reading (>= 0).');
+    if (isNaN(fuelNum) || fuelNum < 0 || fuelNum > FUEL_CAPACITY_LITERS) {
+      setErrorMessage(`Fuel left must be between 0 and ${FUEL_CAPACITY_LITERS} liters`);
       return;
     }
 
-    if (fuelLeft === '' || fuelLeft === null || fuelLeft === undefined) {
-      setErrorMessage('Fuel reading is required.');
+    if (latestEngineHours !== null && hoursNum < latestEngineHours) {
+      setErrorMessage(
+        `Engine hours (${hoursNum}) cannot be lower than the previous reading (${latestEngineHours.toFixed(1)} h)`
+      );
       return;
     }
 
-    const parsedFuel = parseFloat(fuelLeft);
-    if (isNaN(parsedFuel) || parsedFuel < 0 || parsedFuel > FUEL_CAPACITY_LITERS) {
-      setErrorMessage(`Fuel must be between 0 and ${FUEL_CAPACITY_LITERS} liters.`);
-      return;
-    }
-
-    setIsSubmitting(true);
     try {
+      setIsSubmitting(true);
       await onSave({
         eventDate: departureDate,
-        engineHours: parsedHours,
-        fuelLeft: parsedFuel,
+        engineHours: hoursNum,
+        fuelLeft: fuelNum,
         tankStatus,
       });
       onClose();
@@ -89,44 +81,46 @@ export function CheckInModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 sm:bg-black/75 sm:backdrop-blur-md sm:flex sm:items-center sm:justify-center sm:p-4 animate-fade-in">
       <div
-        className="w-full max-w-lg bg-[#151b26] border border-[#232d3d] sm:rounded-2xl rounded-t-2xl shadow-2xl p-6 overflow-y-auto max-h-[90vh] text-slate-100"
+        className="w-full sm:max-w-xl flex-1 sm:flex-initial flex flex-col bg-[var(--modal-bg)] sm:border sm:border-[var(--modal-border)] sm:rounded-3xl sm:shadow-2xl overflow-hidden text-[var(--foreground)] sm:max-h-[92vh]"
         role="dialog"
         aria-labelledby="checkin-title"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        {/* Sticky Header */}
+        <div className="flex items-center justify-between px-5 sm:px-7 py-4.5 border-b border-[var(--card-border)] bg-[var(--header-bg)] shrink-0">
           <div>
-            <h2 id="checkin-title" className="text-xl font-bold text-white flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            <h2 id="checkin-title" className="text-xl sm:text-2xl font-black text-[var(--foreground)] flex items-center gap-2.5">
+              <span className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
               Departure Check In
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Confirm vessel readiness before departure
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
+              Confirm vessel readiness and log readings before departure
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2.5 rounded-xl bg-black/10 dark:bg-white/10 text-[var(--text-muted)] hover:text-[var(--foreground)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        {/* Scrollable Form Body */}
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5">
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{errorMessage}</span>
+            <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-sm flex items-start gap-2.5 shadow-md">
+              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+              <span className="font-semibold leading-relaxed">{errorMessage}</span>
             </div>
           )}
 
-          {/* Departure Date with Pop-up Calendar */}
+          {/* Departure Date */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-amber-400" />
+            <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-amber-500" />
               Departure Date (Turkey)
             </label>
             <DatePicker
@@ -138,62 +132,60 @@ export function CheckInModal({
 
           {/* Total Engine Hours */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Gauge className="w-4 h-4 text-amber-400" />
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
+                <Gauge className="w-4 h-4 text-amber-500" />
                 Total Engine Hours
               </label>
               {latestEngineHours !== null && (
-                <span className="text-[11px] text-slate-400">
-                  Last: {latestEngineHours.toFixed(1)} h
+                <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
+                  Last: <strong className="text-[var(--foreground)]">{latestEngineHours.toFixed(1)} h</strong>
                 </span>
               )}
             </div>
             <input
               type="number"
               step="0.1"
-              min="0"
               required
               placeholder="e.g. 750.5"
               value={engineHours}
               onChange={(e) => setEngineHours(e.target.value)}
-              className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-mono"
+              className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
             />
           </div>
 
           {/* Fuel Left */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <Fuel className="w-4 h-4 text-amber-400" />
-                Fuel Left (0 - 270 Liters)
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
+                <Fuel className="w-4 h-4 text-amber-500" />
+                Fuel Left (0 – 270 L)
               </label>
               {latestFuelLeft !== null && (
-                <span className="text-[11px] text-slate-400">
-                  Last: {latestFuelLeft.toFixed(1)} L
+                <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
+                  Last: <strong className="text-[var(--foreground)]">{Math.round(latestFuelLeft)} L</strong>
                 </span>
               )}
             </div>
             <input
               type="number"
-              step="0.5"
               min="0"
               max={FUEL_CAPACITY_LITERS}
               required
-              placeholder="e.g. 150"
+              placeholder="e.g. 180"
               value={fuelLeft}
               onChange={(e) => setFuelLeft(e.target.value)}
-              className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-mono"
+              className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
             />
           </div>
 
-          {/* Sanitation Tank */}
+          {/* Sanitation Tank Status */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Waves className="w-4 h-4 text-amber-400" />
+            <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+              <Waves className="w-4 h-4 text-amber-500" />
               Sanitation Tank Status
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
               {(
                 [
                   { id: 'ok', label: 'OK' },
@@ -205,63 +197,64 @@ export function CheckInModal({
                   key={option.id}
                   type="button"
                   onClick={() => setTankStatus(option.id)}
-                  className={`min-h-[44px] py-2 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center justify-center ${tankStatus === option.id
+                  className={`h-13 rounded-2xl font-bold text-xs sm:text-sm transition-all border-2 flex items-center justify-center cursor-pointer ${
+                    tankStatus === option.id
                       ? option.id === 'ok'
-                        ? 'bg-[#11875D]/25 border-[#11875D] text-emerald-300'
+                        ? 'bg-emerald-600/20 border-emerald-500 text-emerald-500 dark:text-emerald-400 font-extrabold shadow-sm'
                         : option.id === 'soon'
-                          ? 'bg-[#FF9B54]/25 border-[#FF9B54] text-orange-300'
-                          : 'bg-[#F65C66]/25 border-[#F65C66] text-rose-300'
-                      : 'bg-[#090D1A] border-slate-700 text-slate-400 hover:text-slate-200'
-                    }`}
+                          ? 'bg-amber-600/20 border-amber-500 text-amber-500 dark:text-amber-400 font-extrabold shadow-sm'
+                          : 'bg-rose-600/20 border-rose-500 text-rose-500 dark:text-rose-400 font-extrabold shadow-sm'
+                      : 'bg-[var(--input-bg)] border-[var(--input-border)] text-[var(--text-muted)] hover:text-[var(--foreground)]'
+                  }`}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
 
-            {/* Live countdown preview under tank field for selected departure date */}
-            <div className="mt-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs flex items-center justify-between">
-              <span className="text-slate-400">
-                Last pump-out:{' '}
-                <strong className="text-slate-200">
-                  {lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}
-                </strong>
+            {/* Countdown Info Card */}
+            <div className="mt-3 p-3.5 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--subcard-border)] text-xs sm:text-sm flex items-center justify-between">
+              <span className="text-[var(--text-muted)]">
+                Last pump-out: <strong className="text-[var(--foreground)]">{lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'Never'}</strong>
               </span>
               <span
                 className="font-bold tracking-tight text-sm"
-                style={{ color: sanitationPreview.color.hex }}
+                style={{ color: sanitation.color.hex }}
               >
-                {sanitationPreview.statusText}
+                {sanitation.daysLeft !== null
+                  ? `${sanitation.daysLeft} days left`
+                  : 'Due for pump-out'}
               </span>
             </div>
           </div>
-
-          {/* Actions */}
-          <div className="pt-2 flex gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="flex-1 min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 min-h-[48px] rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Save Check In</span>
-                </>
-              )}
-            </button>
-          </div>
         </form>
+
+        {/* Action Buttons Sticky Footer */}
+        <div className="p-4 sm:p-5 border-t border-[var(--card-border)] bg-[var(--header-bg)] flex gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm sm:text-base shadow-xl shadow-emerald-950/40 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+          >
+            {isSubmitting ? (
+              <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <>
+                <CheckCircle2 className="w-5 h-5" />
+                <span>Save Check In</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

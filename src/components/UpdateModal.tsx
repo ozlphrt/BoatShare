@@ -261,26 +261,27 @@ export function UpdateModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 sm:bg-black/75 sm:backdrop-blur-md sm:flex sm:items-center sm:justify-center sm:p-4 animate-fade-in">
       <div
-        className="w-full max-w-lg bg-[#151b26] border border-[#232d3d] sm:rounded-2xl rounded-t-2xl shadow-2xl p-6 overflow-y-auto max-h-[90vh] text-slate-100"
+        className="w-full sm:max-w-xl flex-1 sm:flex-initial flex flex-col bg-[var(--modal-bg)] sm:border sm:border-[var(--modal-border)] sm:rounded-3xl sm:shadow-2xl overflow-hidden text-[var(--foreground)] sm:max-h-[92vh]"
         role="dialog"
         aria-labelledby="update-title"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        {/* Sticky Header */}
+        <div className="flex items-center justify-between px-5 sm:px-7 py-4.5 border-b border-[var(--card-border)] bg-[var(--header-bg)] shrink-0">
           <div>
-            <h2 id="update-title" className="text-xl font-bold text-white flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+            <h2 id="update-title" className="text-xl sm:text-2xl font-black text-[var(--foreground)] flex items-center gap-2.5">
+              <span className="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b]" />
               Update Boat Log
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
               Refill fuel, record pump-out, or log maintenance
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="p-2.5 rounded-xl bg-black/10 dark:bg-white/10 text-[var(--text-muted)] hover:text-[var(--foreground)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -288,45 +289,51 @@ export function UpdateModal({
         </div>
 
         {/* Tab Navigation Menu */}
-          <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 bg-[#0e131d] rounded-xl border border-[#202938]">
+        <div className="px-5 sm:px-7 pt-4 pb-2 bg-[var(--header-bg)] shrink-0">
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-black/10 dark:bg-white/5 rounded-2xl border border-[var(--card-border)]">
             <button
               type="button"
               onClick={() => setActiveTab('refill')}
-              className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              className={`h-11 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'refill'
-                  ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                  : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
               }`}
             >
-            <Fuel className="w-4 h-4" />
-            <span>Refill</span>
-          </button>
+              <Fuel className="w-4 h-4" />
+              <span>Refill</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('pumpout')}
-              className = {`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${activeTab === 'pumpout'
-                    ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Waves className="w-4 h-4" />
-            <span>Pump-out</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('pumpout')}
+              className={`h-11 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeTab === 'pumpout'
+                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                  : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
+              }`}
+            >
+              <Waves className="w-4 h-4" />
+              <span>Pump-out</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('maintenance')}
-            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-              activeTab === 'maintenance'
-                ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Wrench className="w-4 h-4" />
-            <span>Maintenance</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('maintenance')}
+              className={`h-11 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeTab === 'maintenance'
+                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                  : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
+              }`}
+            >
+              <Wrench className="w-4 h-4" />
+              <span>Maintenance</span>
+            </button>
+          </div>
         </div>
+
+        {/* Scrollable Content Body */}
+        <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-3 space-y-4">
 
         {errorMessage && (
           <div className="mt-4 p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start gap-2">
@@ -339,8 +346,8 @@ export function UpdateModal({
         {activeTab === 'refill' && (
           <form onSubmit={handleRefillSubmit} className="mt-4 space-y-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-amber-400" />
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-amber-500" />
                 Refill Date (Turkey)
               </label>
               <DatePicker
@@ -351,14 +358,14 @@ export function UpdateModal({
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <Plus className="w-4 h-4 text-amber-400" />
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-amber-500" />
                   Liters Added
                 </label>
                 {latestFuelLeft !== null && (
-                  <span className="text-[11px] text-slate-400">
-                    Before: {latestFuelLeft.toFixed(1)} L
+                  <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
+                    Before: <strong className="text-[var(--foreground)]">{latestFuelLeft.toFixed(1)} L</strong>
                   </span>
                 )}
               </div>
@@ -371,13 +378,13 @@ export function UpdateModal({
                 placeholder="e.g. 80"
                 value={litersAdded}
                 onChange={(e) => handleLitersAddedChange(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-mono"
+                className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Fuel className="w-4 h-4 text-amber-400" />
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <Fuel className="w-4 h-4 text-amber-500" />
                 Total Fuel Left After Refill (L)
               </label>
               <input
@@ -389,9 +396,9 @@ export function UpdateModal({
                 placeholder="e.g. 230"
                 value={fuelLeftAfter}
                 onChange={(e) => setFuelLeftAfter(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-mono"
+                className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-xs text-[var(--text-muted)] mt-1.5">
                 Updates fuel tile and marks last refill date. Maximum {FUEL_CAPACITY_LITERS} L.
               </p>
             </div>
@@ -401,14 +408,14 @@ export function UpdateModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-colors"
+                className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
@@ -426,13 +433,13 @@ export function UpdateModal({
         {/* PUMP-OUT TAB */}
         {activeTab === 'pumpout' && (
           <form onSubmit={handlePumpoutSubmit} className="mt-4 space-y-4">
-            <div className="p-3.5 rounded-xl bg-blue-950/40 border border-blue-800/50 text-xs text-blue-200">
+            <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-xs sm:text-sm text-[var(--foreground)]">
               Recording a pump-out marks the sanitation tank as <strong>OK</strong> and restarts the 20-day countdown from the chosen event date.
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-amber-400" />
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-amber-500" />
                 Pump-out Date (Turkey)
               </label>
               <DatePicker
@@ -440,8 +447,8 @@ export function UpdateModal({
                 onChange={setPumpoutDate}
                 required
               />
-              <p className="text-[11px] text-slate-400 mt-1">
-                You can select an earlier date if setting up historical service.
+              <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                The pump-out cycle will reset to 20 days remaining starting from this date.
               </p>
             </div>
 
@@ -450,17 +457,17 @@ export function UpdateModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-colors"
+                className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-900/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
-                  <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
@@ -476,8 +483,8 @@ export function UpdateModal({
         {activeTab === 'maintenance' && (
           <form onSubmit={handleMaintenanceSubmit} className="mt-4 space-y-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-amber-400" />
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-amber-500" />
                 Service Date (Turkey)
               </label>
               <DatePicker
@@ -489,8 +496,8 @@ export function UpdateModal({
 
             {/* Scheduled vs Custom Job */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Wrench className="w-4 h-4 text-amber-400" />
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-amber-500" />
                 Select Job or Schedule
               </label>
               <select
@@ -502,7 +509,7 @@ export function UpdateModal({
                     if (sch) setCustomJobName(sch.name);
                   }
                 }}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-semibold"
               >
                 <option value="">-- One-off Custom Service --</option>
                 {schedules.map((sch) => (
@@ -515,7 +522,7 @@ export function UpdateModal({
 
             {!selectedScheduleId && (
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2">
                   One-off Job Name
                 </label>
                 <input
@@ -524,21 +531,21 @@ export function UpdateModal({
                   placeholder="e.g. Bilge pump replacement"
                   value={customJobName}
                   onChange={(e) => setCustomJobName(e.target.value)}
-                  className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                  className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-semibold"
                 />
               </div>
             )}
 
             {/* Engine Hours */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <Gauge className="w-4 h-4 text-amber-400" />
-                  Engine Hours at Service {isHourSchedule && <span className="text-rose-400">*</span>}
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
+                  <Gauge className="w-4 h-4 text-amber-500" />
+                  Engine Hours at Service {isHourSchedule && <span className="text-rose-500">*</span>}
                 </label>
                 {latestEngineHours !== null && (
-                  <span className="text-[11px] text-slate-400">
-                    Latest: {latestEngineHours.toFixed(1)} h
+                  <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
+                    Latest: <strong className="text-[var(--foreground)]">{latestEngineHours.toFixed(1)} h</strong>
                   </span>
                 )}
               </div>
@@ -550,23 +557,23 @@ export function UpdateModal({
                 placeholder={isHourSchedule ? 'Required for hour schedules' : 'Optional'}
                 value={maintHours}
                 onChange={(e) => setMaintHours(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base font-mono"
+                className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
               />
             </div>
 
             {/* Itemized Work Items */}
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-amber-400" />
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-amber-500" />
                   Work Items (Optional)
                 </label>
                 <button
                   type="button"
                   onClick={addWorkItem}
-                  className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                  className="text-xs sm:text-sm font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4" />
                   Add item
                 </button>
               </div>
@@ -585,13 +592,13 @@ export function UpdateModal({
                       }
                       value={item}
                       onChange={(e) => updateWorkItem(idx, e.target.value)}
-                      className="flex-1 h-10 px-3 rounded-lg bg-[#090D1A] border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      className="flex-1 h-12 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-sm sm:text-base text-[var(--foreground)] focus:outline-none focus:border-amber-500"
                     />
                     {workItems.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeWorkItem(idx)}
-                        className="p-2 text-slate-400 hover:text-rose-400 transition-colors"
+                        className="p-2 text-[var(--text-muted)] hover:text-rose-500 transition-colors cursor-pointer"
                         aria-label="Remove item"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -604,14 +611,14 @@ export function UpdateModal({
 
             {/* Optional Receipt Photo */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Camera className="w-4 h-4 text-amber-400" />
+              <label className="block text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-2 flex items-center gap-2">
+                <Camera className="w-4 h-4 text-amber-500" />
                 Receipt Photo (Optional, max 8 MB)
               </label>
 
               <div className="flex items-center gap-3">
-                <label className="cursor-pointer min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-2 transition-all">
-                  <Camera className="w-4 h-4 text-amber-400" />
+                <label className="cursor-pointer min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--subcard-bg)] hover:bg-[var(--surface-card-hover)] border border-[var(--card-border)] text-xs sm:text-sm font-bold text-[var(--foreground)] flex items-center gap-2 transition-all">
+                  <Camera className="w-4 h-4 text-amber-500" />
                   <span>{receiptFile ? 'Change Photo' : 'Take or Upload Photo'}</span>
                   <input
                     type="file"
@@ -627,7 +634,7 @@ export function UpdateModal({
                       setReceiptFile(null);
                       setReceiptPreview(null);
                     }}
-                    className="text-xs text-rose-400 hover:underline"
+                    className="text-xs text-rose-500 hover:underline cursor-pointer"
                   >
                     Remove
                   </button>
@@ -635,7 +642,7 @@ export function UpdateModal({
               </div>
 
               {receiptPreview && (
-                <div className="mt-3 relative w-24 h-24 rounded-lg overflow-hidden border border-slate-700 shadow-md">
+                <div className="mt-3 relative w-24 h-24 rounded-xl overflow-hidden border border-[var(--card-border)] shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={receiptPreview}
@@ -651,14 +658,14 @@ export function UpdateModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-colors"
+                className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
@@ -672,6 +679,7 @@ export function UpdateModal({
             </div>
           </form>
         )}
+        </div>
       </div>
     </div>
   );

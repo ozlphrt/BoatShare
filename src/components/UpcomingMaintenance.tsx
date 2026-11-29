@@ -20,7 +20,7 @@ export function UpcomingMaintenance({
     <div className="w-full">
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <div className="p-1.5 rounded-lg bg-amber-500/15 text-amber-500 border border-amber-500/40">
             <Wrench className="w-4 h-4" />
           </div>
           <h3 className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
@@ -30,10 +30,10 @@ export function UpcomingMaintenance({
         <button
           type="button"
           onClick={onNavigateToMaintenanceTab}
-          className="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1 transition-colors min-h-[32px] px-1"
+          className="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 transition-colors min-h-[32px] px-1"
         >
           <span>All Schedules</span>
-          <ArrowRight className="w-3 h-3" />
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -100,10 +100,10 @@ export function UpcomingMaintenance({
                   <button
                     type="button"
                     onClick={() => onLogCompletion(job)}
-                    className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 text-xs font-bold active:scale-[0.97] transition-all flex items-center gap-1.5 shadow-sm"
+                    className="shrink-0 min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] text-xs sm:text-sm font-black active:scale-[0.97] transition-all flex items-center gap-1.5 shadow-md shadow-black/20 border border-amber-300/40 cursor-pointer"
                     aria-label={`Log completion for ${job.schedule.name}`}
                   >
-                    <CheckCircle2 className="w-4 h-4 text-amber-400" />
+                    <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
                     <span>Done</span>
                   </button>
                 </div>
