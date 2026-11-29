@@ -169,49 +169,52 @@ export function HistoryTab({
 
               {/* 1. CHECK-IN */}
               {entry.kind === 'checkin' && (
-                <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
-                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
-                      Engine Hours
+                <div className="grid grid-cols-3 divide-x divide-[var(--card-border)] rounded-xl bg-[#f3f7fb] dark:bg-black/25 border border-[var(--card-border)] overflow-hidden">
+                  {/* Engine */}
+                  <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
+                    <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
+                      Engine
                     </span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                    <div className="flex items-baseline gap-1 mt-auto">
+                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-[var(--foreground)]">
                         {entry.engine_hours !== null ? entry.engine_hours.toFixed(1) : '—'}
                       </span>
                       <span className="text-xs font-bold text-[var(--text-muted)]">h</span>
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                  {/* Fuel Left */}
+                  <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
+                    <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
                       Fuel Left
                     </span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                    <div className="flex items-baseline gap-1 mt-auto">
+                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-[var(--foreground)]">
                         {entry.fuel_left_liters !== null ? Math.round(entry.fuel_left_liters) : '—'}
                       </span>
                       <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)] flex flex-col justify-between">
-                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
-                      Tank Status
+                  {/* Sanitation */}
+                  <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
+                    <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
+                      Sanitation
                     </span>
-                    <div className="mt-1">
+                    <div className="flex items-center mt-auto h-7">
                       <span
-                        className={`inline-block text-xs sm:text-sm font-black px-2 py-0.5 rounded-md ${
+                        className={`inline-flex items-center justify-center h-6.5 text-xs sm:text-sm font-black px-2.5 rounded-lg ${
                           entry.tank_status === 'needed'
-                            ? 'bg-rose-500/20 text-rose-500'
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                             : entry.tank_status === 'soon'
-                            ? 'bg-amber-500/20 text-amber-500'
-                            : 'bg-emerald-500/20 text-emerald-500'
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+                            : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                         }`}
                       >
                         {entry.tank_status === 'needed'
-                          ? 'Pump Needed'
+                          ? 'Needed'
                           : entry.tank_status === 'soon'
-                          ? 'Pump Soon'
+                          ? 'Soon'
                           : 'OK'}
                       </span>
                     </div>
@@ -221,25 +224,25 @@ export function HistoryTab({
 
               {/* 2. REFILL */}
               {entry.kind === 'refill' && (
-                <div className={`grid ${entry.cost ? 'grid-cols-3' : 'grid-cols-2'} gap-2 sm:gap-3 pt-1`}>
-                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
-                      Fuel Added
+                <div className={`grid ${entry.cost ? 'grid-cols-3' : 'grid-cols-2'} divide-x divide-[var(--card-border)] rounded-xl bg-[#f3f7fb] dark:bg-black/25 border border-[var(--card-border)] overflow-hidden`}>
+                  <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
+                    <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
+                      Added
                     </span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-emerald-500">
+                    <div className="flex items-baseline gap-1 mt-auto">
+                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-600 dark:text-emerald-400">
                         +{entry.fuel_added_liters !== null ? entry.fuel_added_liters.toFixed(1) : '—'}
                       </span>
                       <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                  <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
+                    <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
                       Total in Tank
                     </span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                    <div className="flex items-baseline gap-1 mt-auto">
+                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-[var(--foreground)]">
                         {entry.fuel_left_liters !== null ? Math.round(entry.fuel_left_liters) : '—'}
                       </span>
                       <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
@@ -247,12 +250,12 @@ export function HistoryTab({
                   </div>
 
                   {entry.cost ? (
-                    <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                      <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                    <div className="p-3 sm:p-3.5 flex flex-col justify-between min-h-[76px]">
+                      <span className="text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider truncate">
                         Expense
                       </span>
-                      <div className="mt-1">
-                        <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-500">
+                      <div className="flex items-baseline mt-auto">
+                        <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-600 dark:text-amber-500">
                           ₺{Number(entry.cost).toLocaleString('tr-TR')}
                         </span>
                       </div>
@@ -263,29 +266,24 @@ export function HistoryTab({
 
               {/* 3. PUMP-OUT */}
               {entry.kind === 'pumpout' && (
-                <div className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)] flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-sky-500/15 text-sky-500 border border-sky-500/30">
-                      <Waves className="w-5 h-5" />
+                <div className="p-3 sm:p-3.5 rounded-xl bg-[#f3f7fb] dark:bg-black/25 border border-[var(--card-border)] flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                      <Waves className="w-4 h-4" />
                     </div>
                     <div>
                       <h4 className="text-sm sm:text-base font-black text-[var(--foreground)]">
                         Waste Tank Pump-out
                       </h4>
                       <p className="text-xs text-[var(--text-muted)] font-medium">
-                        Discharged & emptied in port
+                        Emptied in port
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-500 leading-none block">
-                      OK
-                    </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">
-                      CLEARED
-                    </span>
-                  </div>
+                  <span className="text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                    OK / Cleared
+                  </span>
                 </div>
               )}
 
@@ -302,7 +300,7 @@ export function HistoryTab({
                       </h4>
                     </div>
 
-                    <div className="flex items-center gap-4 text-right">
+                    <div className="flex items-center gap-3 text-right shrink-0">
                       {entry.engine_hours !== null && (
                         <div>
                           <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">

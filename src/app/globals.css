@@ -34,37 +34,57 @@
   /* Marine Chart Grid */
   --chart-dot: rgba(255, 255, 255, 0.08);
   --chart-line: rgba(255, 255, 255, 0.04);
+
+  /* High-Contrast Status Metric Colors (Dark Mode) */
+  --status-green: #10b981;
+  --status-yellow: #f4cf4f;
+  --status-orange: #ff9b54;
+  --status-red: #f65c66;
+  --status-deep-red: #c5324b;
+  --status-deep_red: #c5324b;
 }
 
 [data-theme="light"] {
-  /* Calibrated daylight helm: matte oyster pearl tiles on soft nautical mist canvas */
-  --background: #d8e0ea;
-  --foreground: #0c1626;
-  --surface-card: #edf2f8;
-  --surface-card-hover: #e5edf5;
-  --card-border: #bcc8d6;
-  --card-border-highlight: #8ea0b5;
-  --text-muted: #435266;
-  --text-dim: #607185;
+  /* High-Contrast Daylight Helm: Brilliant pure white cards with crisp depth on cool nautical mist canvas */
+  --background: #dce4ed;
+  --foreground: #091322;
+  --surface-card: #ffffff;
+  --surface-card-hover: #f8fafc;
+  --card-border: #cbd7e4;
+  --card-border-highlight: #94a3b8;
+  --text-muted: #475569;
+  --text-dim: #64748b;
   --brass: #9a5f1a;
-  --header-bg: rgba(216, 224, 234, 0.95);
-  --header-border: #bcc8d6;
+  --header-bg: rgba(220, 228, 237, 0.95);
+  --header-border: #cbd7e4;
 
   /* Form & Modal Variables */
-  --modal-bg: #edf2f8;
-  --modal-border: #bcc8d6;
+  --modal-bg: #ffffff;
+  --modal-border: #cbd7e4;
   --input-bg: #f8fafc;
-  --input-border: #a8b9cb;
-  --subcard-bg: #e2ebf4;
-  --subcard-border: #cbd7e4;
-  --filter-pill-bg: #edf2f8;
-  --filter-pill-border: #bcc8d6;
-  --filter-pill-active-bg: #0c1626;
-  --filter-pill-active-text: #f8fafc;
+  --input-border: #cbd7e4;
+  --subcard-bg: #f1f5f9;
+  --subcard-border: #e2e8f0;
+  --filter-pill-bg: #ffffff;
+  --filter-pill-border: #cbd7e4;
+  --filter-pill-active-bg: #091322;
+  --filter-pill-active-text: #ffffff;
 
   /* Marine Chart Grid */
-  --chart-dot: rgba(15, 23, 42, 0.14);
-  --chart-line: rgba(15, 23, 42, 0.06);
+  --chart-dot: rgba(15, 23, 42, 0.16);
+  --chart-line: rgba(15, 23, 42, 0.08);
+
+  /* High-Contrast Status Metric Colors (Daylight Mode) */
+  --status-green: #047857;
+  --status-yellow: #b45309;
+  --status-orange: #c2410c;
+  --status-red: #b91c1c;
+  --status-deep-red: #991b1b;
+  --status-deep_red: #991b1b;
+}
+
+[data-theme="light"] .shadow-xl {
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05), 0 12px 24px -4px rgba(15, 23, 42, 0.09);
 }
 
 @theme inline {

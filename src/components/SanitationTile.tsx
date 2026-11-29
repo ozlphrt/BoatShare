@@ -44,12 +44,15 @@ export function SanitationTile({
   };
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl shadow-black/20 dark:shadow-black/40 relative overflow-hidden transition-colors duration-200">
+    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl shadow-slate-900/10 dark:shadow-black/50 relative overflow-hidden transition-colors duration-200">
       <div className="flex items-stretch justify-between min-h-[96px]">
         {/* Left side: Prominent title and subtext */}
         <div className="flex-1 flex flex-col justify-center min-w-0 p-4 sm:p-5 pr-3 pb-5 sm:pb-6">
           <div className="flex items-center gap-2.5 mb-1.5">
-            <div className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 text-[var(--foreground)] border border-[var(--card-border)] shrink-0">
+            <div
+              className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 border border-[var(--card-border)] shrink-0 transition-colors"
+              style={{ color: `var(--status-${color.level}, ${color.hex})` }}
+            >
               <Waves className="w-4 h-4" />
             </div>
             <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
@@ -63,15 +66,15 @@ export function SanitationTile({
           </div>
         </div>
 
-        {/* Right side: Large number over a slightly different shade */}
-        <div className="shrink-0 flex flex-col items-end justify-center px-4 sm:px-6 py-3.5 pb-5 sm:pb-6 bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)] min-w-[115px] sm:min-w-[135px] transition-colors">
+        {/* Right side: Large number over a slightly different shade with shadow */}
+        <div className="shrink-0 flex flex-col items-end justify-center px-4 sm:px-6 py-3.5 pb-5 sm:pb-6 bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)] min-w-[115px] sm:min-w-[135px] shadow-[inset_2px_0_6px_rgba(0,0,0,0.06)] dark:shadow-[inset_2px_0_8px_rgba(0,0,0,0.35)] transition-colors">
           <span
-            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors"
-            style={{ color: color.hex }}
+            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+            style={{ color: `var(--status-${color.level}, ${color.hex})` }}
           >
             {displayDays}
           </span>
-          <span className="text-[11px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
+          <span className="text-[11px] sm:text-xs font-black uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
             days left
           </span>
         </div>

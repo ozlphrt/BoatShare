@@ -305,7 +305,7 @@ export function MaintenanceTab({
 
                           <span
                             className="font-bold tracking-tight"
-                            style={{ color: job.color.hex }}
+                            style={{ color: `var(--status-${job.color.level}, ${job.color.hex})` }}
                           >
                             {job.statusText}
                           </span>
