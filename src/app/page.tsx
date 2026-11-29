@@ -665,21 +665,18 @@ export default function AppHome() {
                   {/* OVERVIEW TAB */}
                   {currentTab === 'overview' && (
                     <>
-                      {/* Top Action Buttons with Indicator Lights */}
+                      {/* Top Action Buttons with Status Light Bars */}
                       <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
                         <RockerSwitch
                           label="Check In"
-                          sublabel="Pre-departure"
                           ledColorHex={checkInLed.color}
                           ledGlowClass={getLedGlowClass(checkInLed.color)}
                           ledTextLabel={checkInLed.label}
                           onClick={() => setIsCheckInOpen(true)}
-                          icon={<Compass className="w-5 h-5 stroke-[2.2]" />}
                         />
 
                         <RockerSwitch
                           label="Update"
-                          sublabel="Refill · Pump · Jobs"
                           ledColorHex={updateLed.color}
                           ledGlowClass={getLedGlowClass(updateLed.color)}
                           ledTextLabel={updateLed.label}
@@ -688,7 +685,6 @@ export default function AppHome() {
                             setUpdateDefaultTab('refill');
                             setIsUpdateOpen(true);
                           }}
-                          icon={<Anchor className="w-5 h-5 stroke-[2.2]" />}
                         />
                       </section>
 

@@ -14,12 +14,9 @@ interface RockerSwitchProps {
 
 export function RockerSwitch({
   label,
-  sublabel,
   ledColorHex,
-  ledGlowClass,
   ledTextLabel,
   onClick,
-  icon,
 }: RockerSwitchProps) {
   const isDue =
     ledTextLabel.toLowerCase().includes('overdue') ||
@@ -37,68 +34,34 @@ export function RockerSwitch({
     ledColorHex === '#FFB020' ||
     ledColorHex === '#F59E0B';
 
-  const getStatusText = () => {
-    if (isDue) return 'DUE';
-    if (isNear) return 'NEAR';
-    return 'OK';
-  };
-
-  const getDisplayColor = () => {
-    if (isDue) return '#EF4444';
-    if (isNear) return '#F59E0B';
-    return '#10B981';
-  };
-
-  const displayColor = getDisplayColor();
+  const statusColor = isDue ? '#EF4444' : isNear ? '#F59E0B' : '#10B981';
+  const statusLabel = isDue ? 'DUE' : isNear ? 'NEAR' : 'OK';
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full min-h-[86px] p-3.5 sm:p-4 rounded-2xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] shadow-md transition-all flex items-center justify-between text-left group cursor-pointer active:scale-[0.98] border border-amber-700/40 relative overflow-hidden"
-      aria-label={`${label}. Indicator: ${getStatusText()} - ${ledTextLabel}`}
+      className="w-full min-h-[72px] sm:min-h-[76px] px-5 py-4 rounded-2xl bg-[#b8762e] hover:bg-[#a66824] active:bg-[#91581b] text-[#0d121c] shadow-lg transition-all flex items-center justify-between text-left group cursor-pointer active:scale-[0.98] border border-amber-600/40 select-none"
+      aria-label={`${label}. Status: ${statusLabel}`}
     >
-      {/* Left: Icon and Labels */}
-      <div className="flex items-center gap-3 min-w-0 pr-2">
-        <div className="w-10 h-10 rounded-xl bg-black/15 flex items-center justify-center text-[#0d121c] shrink-0">
-          {icon}
-        </div>
-        <div className="min-w-0">
-          <div className="text-lg sm:text-xl font-black text-[#0d121c] tracking-tight leading-tight">
-            {label}
-          </div>
-          {sublabel && (
-            <div className="text-xs text-[#0d121c]/80 font-bold mt-0.5 truncate">
-              {sublabel}
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Only the label: large, bold, clean */}
+      <span className="text-xl sm:text-2xl font-black text-[#0d121c] tracking-tight leading-none">
+        {label}
+      </span>
 
-      {/* Right: Vertical Indicator Light Dock */}
-      <div className="shrink-0 w-11 py-2 px-1 rounded-xl bg-black/20 border border-black/15 flex flex-col items-center justify-center gap-1.5 self-stretch shadow-inner">
-        {/* Illuminated Jewel LED */}
-        <div className="relative flex items-center justify-center w-3.5 h-3.5">
-          {/* Soft pulsing halo */}
-          <span
-            className={`absolute w-3.5 h-3.5 rounded-full opacity-70 ${isDue ? 'animate-ping' : ''}`}
-            style={{ backgroundColor: displayColor }}
-          />
-          {/* Glowing core lens */}
-          <span
-            className="relative w-2.5 h-2.5 rounded-full"
+      {/* Vertical Status Light Bar */}
+      <div className="shrink-0 flex items-center pl-3">
+        <div className="w-2.5 h-11 sm:h-12 rounded-full bg-black/25 p-0.5 flex flex-col justify-center items-center shadow-inner">
+          <div
+            className={`w-full h-full rounded-full transition-all duration-300 ${
+              isDue ? 'animate-pulse' : ''
+            }`}
             style={{
-              backgroundColor: displayColor,
-              boxShadow: `0 0 8px 1.5px ${displayColor}`,
+              backgroundColor: statusColor,
+              boxShadow: `0 0 10px 2px ${statusColor}`,
             }}
-            aria-hidden="true"
           />
         </div>
-
-        {/* Vertical Status Label */}
-        <span className="text-[10px] font-black font-mono tracking-wider text-[#0d121c] uppercase text-center leading-none">
-          {getStatusText()}
-        </span>
       </div>
     </button>
   );
