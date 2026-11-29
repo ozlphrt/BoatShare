@@ -66,8 +66,13 @@ export default function AppHome() {
         data: { user },
       } = await supabase.auth.getUser();
 
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+
       if (user) {
         setUserEmail(user.email ?? 'Co-owner');
+      } else if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+        window.location.href = `${basePath}/login/`;
+        return;
       }
 
       // 1. Fetch boat
@@ -560,7 +565,8 @@ export default function AppHome() {
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    window.location.href = '/login';
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+    window.location.href = `${basePath}/login/`;
   };
 
   // Open Log Completion from Upcoming section

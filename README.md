@@ -7,7 +7,7 @@
 
 A private, mobile-first web app designed for two co-owners of the vessel **MYBOYS**. Either owner can sign in via passwordless email magic links, see shared boat logs, record departures in seconds, track fuel and waste pump-out countdowns, and schedule recurring engine & calendar maintenance with itemized work logs and private receipt photos.
 
-**Live Application URL:** [https://myboys.vercel.app](https://myboys.vercel.app) *(or your deployed Vercel URL)*
+**Live Application URL:** [https://ozlphrt.github.io/MYBOYS/](https://ozlphrt.github.io/MYBOYS/)
 
 ---
 
@@ -55,12 +55,12 @@ A private, mobile-first web app designed for two co-owners of the vessel **MYBOY
 
 | Layer | Choice |
 | :--- | :--- |
-| **Framework** | Next.js 16 (App Router) + TypeScript |
+| **Framework** | Next.js 16 (App Router Static Export) + TypeScript |
 | **Styling** | Tailwind CSS + Lucide Icons + Manrope typography |
 | **Authentication** | Supabase Auth (Email Magic Links) |
 | **Database** | Supabase Postgres with Row Level Security (RLS) |
 | **Storage** | Private Supabase Storage bucket (`receipts`) |
-| **Hosting** | Vercel |
+| **Hosting** | GitHub Pages (Automated via GitHub Actions) |
 
 ---
 
@@ -113,16 +113,15 @@ The complete database schema and security rules are in `supabase/migrations/2026
 
 ---
 
-## Vercel Deployment
+## GitHub Pages Deployment
 
-1. Push code to the repository:
-   ```bash
-   git add .
-   git commit -m "feat: complete MYBOYS Boat Log implementation"
-   git push origin main
-   ```
-2. Import the `ozlphrt/MYBOYS` repository in [Vercel](https://vercel.com).
-3. Set the Environment Variables in the Vercel project settings:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Deploy the project and update the production URL in Supabase Auth -> URL Configuration (Site URL & Redirect URLs: `https://<your-vercel-domain>/auth/callback`).
+The repository includes an automated GitHub Actions deployment workflow (`.github/workflows/deploy.yml`):
+
+1. **Automatic Build & Deploy:**
+   Every push to the `main` branch automatically triggers the GitHub Actions workflow, building the static Next.js PWA export and deploying it directly to GitHub Pages at:
+   **[https://ozlphrt.github.io/MYBOYS/](https://ozlphrt.github.io/MYBOYS/)**
+
+2. **Supabase Authentication Settings:**
+   In your Supabase project dashboard (**Authentication &rarr; URL Configuration**):
+   - **Site URL:** `https://ozlphrt.github.io/MYBOYS/`
+   - **Redirect URLs:** Add `https://ozlphrt.github.io/MYBOYS/auth/callback/` and `http://localhost:3000/auth/callback/`

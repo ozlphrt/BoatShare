@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "MYBOYS · Boat Log",
   description: "Shared vessel log and maintenance tracking for MYBOYS co-owners",
   applicationName: "MYBOYS",
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
