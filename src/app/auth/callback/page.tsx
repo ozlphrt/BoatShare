@@ -1,61 +1,92 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Anchor } from 'lucide-react';
 
 export default function AuthCallbackPage() {
-  const router = useRouter();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     async function handleAuth() {
       try {
         const supabase = createClient();
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
 
-        // 1. Check if there's a code in search params
+        // 1. Check if hash has access_token (implicit flow)
+        if (typeof window !== 'undefined' && window.location.hash.includes('access_token')) {
+          const { data, error } = await supabase.auth.getSession();
+          if (data?.session && !error) {
+            try {
+              await supabase.rpc('claim_or_create_initial_boat');
+            } catch (e) {
+              console.warn('Boat claim warning:', e);
+            }
+            window.location.replace(`${basePath}/`);
+            return;
+          }
+        }
+
+        // 2. Check if code in query parameters (PKCE code exchange)
         const params = new URLSearchParams(window.location.search);
         const code = params.get('code');
 
         if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
-          if (error) {
-            throw error;
-          }
-        }
-
-        // 2. Also check if session is already present or from hash fragment
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (session) {
-          // Claim or create boat membership
           try {
-            await supabase.rpc('claim_or_create_initial_boat');
-          } catch (e) {
-            console.warn('Boat claim warning:', e);
-          }
-          router.replace('/');
-          return;
-        }
-
-        // If neither code nor session, listen for auth state change
-        const { data: authListener } = supabase.auth.onAuthStateChange(
-          async (event, currentSession) => {
-            if (event === 'SIGNED_IN' && currentSession) {
+            const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+            if (data?.session && !error) {
               try {
                 await supabase.rpc('claim_or_create_initial_boat');
               } catch (e) {
                 console.warn('Boat claim warning:', e);
               }
-              router.replace('/');
+              window.location.replace(`${basePath}/`);
+              return;
+            }
+          } catch (codeErr: unknown) {
+            console.warn('PKCE exchange error, trying session fallback:', codeErr);
+          }
+        }
+
+        // 3. Check if session was already picked up by Supabase client
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData?.session) {
+          try {
+            await supabase.rpc('claim_or_create_initial_boat');
+          } catch (e) {
+            console.warn('Boat claim warning:', e);
+          }
+          window.location.replace(`${basePath}/`);
+          return;
+        }
+
+        // 4. Listen for auth state change
+        const { data: authListener } = supabase.auth.onAuthStateChange(
+          async (event, currentSession) => {
+            if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && currentSession) {
+              try {
+                await supabase.rpc('claim_or_create_initial_boat');
+              } catch (e) {
+                console.warn('Boat claim warning:', e);
+              }
+              window.location.replace(`${basePath}/`);
             }
           }
         );
 
+        // Fallback timeout after 3 seconds: if no session, send to login with prompt
+        const timer = setTimeout(() => {
+          supabase.auth.getSession().then(({ data }) => {
+            if (data?.session) {
+              window.location.replace(`${basePath}/`);
+            } else {
+              setErrorMsg('Sign-in link opened in a new browser session. Please enter the 6-digit code sent to your email on the login page.');
+            }
+          });
+        }, 3000);
+
         return () => {
+          clearTimeout(timer);
           authListener.subscription.unsubscribe();
         };
       } catch (err: unknown) {
@@ -65,7 +96,9 @@ export default function AuthCallbackPage() {
     }
 
     handleAuth();
-  }, [router]);
+  }, []);
+
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
 
   return (
     <div className="min-h-screen bg-[#080E1E] text-slate-100 flex flex-col items-center justify-center p-4">
@@ -73,19 +106,19 @@ export default function AuthCallbackPage() {
         <Anchor className="w-6 h-6 animate-pulse" />
       </div>
       {errorMsg ? (
-        <div className="text-center space-y-2 max-w-sm">
-          <p className="text-rose-400 font-bold text-sm">{errorMsg}</p>
+        <div className="text-center space-y-3 max-w-sm">
+          <p className="text-rose-400 font-semibold text-xs leading-relaxed">{errorMsg}</p>
           <a
-            href="./login"
-            className="text-xs text-amber-400 hover:underline block pt-2"
+            href={`${basePath}/login`}
+            className="inline-block px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs"
           >
-            Return to Sign In
+            Go to Sign In & Enter Code
           </a>
         </div>
       ) : (
         <div className="text-center space-y-1">
-          <p className="text-base font-bold text-white">Verifying sign in...</p>
-          <p className="text-xs text-slate-400">Opening MYBOYS boat log</p>
+          <p className="text-base font-bold text-white">Opening MYBOYS boat log...</p>
+          <p className="text-xs text-slate-400">Verifying session</p>
         </div>
       )}
     </div>

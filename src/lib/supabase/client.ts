@@ -1,4 +1,4 @@
-import { createBrowserClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 const FALLBACK_URL = 'https://placeholder.supabase.co';
 const FALLBACK_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.placeholder_key';
@@ -44,5 +44,13 @@ export function clearLocalSupabaseCredentials() {
 
 export function createClient() {
   const { url, key } = getSupabaseCredentials();
-  return createBrowserClient(url, key);
+  return createSupabaseClient(url, key, {
+    auth: {
+      flowType: 'implicit', // Enables cross-browser & mobile email client compatibility
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+    },
+  });
 }

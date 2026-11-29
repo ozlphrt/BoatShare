@@ -50,7 +50,7 @@ jobs:
 
       - name: Build Next.js static export
         run: |
-          ${{ steps.detect-package-manager.outputs.runner }} next build
+          npm run build
           touch ./out/.nojekyll
         env:
           NEXT_PUBLIC_BASE_PATH: "/MYBOYS"

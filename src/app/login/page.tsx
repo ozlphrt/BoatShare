@@ -2,59 +2,249 @@
 
 import { useState, useEffect } from 'react';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
-import { Anchor, Compass, Mail, CheckCircle2, AlertCircle, ArrowRight, Settings, Database } from 'lucide-react';
+import {
+  Anchor,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  Settings,
+  Database,
+  ShieldCheck,
+  UserPlus,
+  LogIn,
+  KeyRound,
+} from 'lucide-react';
 import { SupabaseConfigModal } from '@/components/SupabaseConfigModal';
 
+type AuthMode = 'signin' | 'signup' | 'totp';
+
 export default function LoginPage() {
+  const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+
   const [isLoading, setIsLoading] = useState(false);
-  const [isSent, setIsSent] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   const [isConfigured, setIsConfigured] = useState(true);
 
+  // Load remembered email on mount
   useEffect(() => {
     const creds = getSupabaseCredentials();
     setIsConfigured(creds.isConfigured);
+    if (typeof window !== 'undefined') {
+      const savedEmail = localStorage.getItem('MYBOYS_LAST_EMAIL');
+      if (savedEmail) {
+        setEmail(savedEmail);
+      }
+    }
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) {
-      setErrorMessage('Please enter a valid email address.');
+    setStatusMessage(null);
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setStatusMessage({ type: 'error', text: 'Please enter a valid email address.' });
+      return;
+    }
+    if (!password) {
+      setStatusMessage({ type: 'error', text: 'Please enter your password.' });
       return;
     }
 
     const creds = getSupabaseCredentials();
     if (!creds.isConfigured) {
       setIsConfigModalOpen(true);
-      setErrorMessage('Please connect your Supabase project before signing in.');
+      setStatusMessage({ type: 'error', text: 'Please connect your Supabase project before signing in.' });
       return;
     }
 
     setIsLoading(true);
-    setErrorMessage(null);
 
     try {
       const supabase = createClient();
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-      const redirectUrl = `${window.location.origin}${basePath}/auth/callback`;
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim().toLowerCase(),
-        options: {
-          emailRedirectTo: redirectUrl,
-        },
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: password,
       });
 
       if (error) {
-        setErrorMessage(error.message);
-      } else {
-        setIsSent(true);
+        if (error.message.toLowerCase().includes('invalid login credentials')) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Invalid email or password. If this is your first time, click "Create Account" above to set your password.',
+          });
+        } else if (error.message.toLowerCase().includes('email not confirmed')) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Email not confirmed yet. To sign in without email confirmation, disable "Confirm email" in Supabase Dashboard -> Authentication -> Providers -> Email.',
+          });
+        } else {
+          setStatusMessage({ type: 'error', text: error.message });
+        }
+        setIsLoading(false);
+        return;
       }
+
+      // Check if MFA (TOTP / Google Authenticator) is required
+      const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (mfaData && mfaData.nextLevel === 'aal2' && mfaData.currentLevel !== 'aal2') {
+        const factors = await supabase.auth.mfa.listFactors();
+        const totpFactor = factors.data?.totp.find((f) => f.status === 'verified');
+        if (totpFactor) {
+          setMfaFactorId(totpFactor.id);
+          setMode('totp');
+          setIsLoading(false);
+          setStatusMessage({
+            type: 'info',
+            text: 'Enter the 6-digit verification code from your Google Authenticator app.',
+          });
+          return;
+        }
+      }
+
+      // Success - remember email and redirect
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('MYBOYS_LAST_EMAIL', cleanEmail);
+      }
+
+      try {
+        await supabase.rpc('claim_or_create_initial_boat');
+      } catch (err) {
+        console.warn('Boat claim check:', err);
+      }
+
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+      window.location.href = `${basePath}/`;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'An unexpected error occurred';
-      setErrorMessage(msg);
-    } finally {
+      setStatusMessage({ type: 'error', text: msg });
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatusMessage(null);
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setStatusMessage({ type: 'error', text: 'Please enter a valid email address.' });
+      return;
+    }
+    if (!password || password.length < 6) {
+      setStatusMessage({ type: 'error', text: 'Password must be at least 6 characters long.' });
+      return;
+    }
+
+    const creds = getSupabaseCredentials();
+    if (!creds.isConfigured) {
+      setIsConfigModalOpen(true);
+      setStatusMessage({ type: 'error', text: 'Please connect your Supabase project before signing in.' });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password: password,
+      });
+
+      if (error) {
+        if (error.message.toLowerCase().includes('user already registered')) {
+          setStatusMessage({
+            type: 'info',
+            text: 'This email is already registered! Switch to "Sign In" to enter your password.',
+          });
+          setMode('signin');
+        } else if (error.message.toLowerCase().includes('rate limit')) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Supabase email rate limit reached. In your Supabase Dashboard -> Authentication -> Providers -> Email, toggle OFF "Confirm email" to allow instant password login without emails.',
+          });
+        } else {
+          setStatusMessage({ type: 'error', text: error.message });
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      // If session is returned directly (Confirm email is disabled)
+      if (data.session) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('MYBOYS_LAST_EMAIL', cleanEmail);
+        }
+        try {
+          await supabase.rpc('claim_or_create_initial_boat');
+        } catch (err) {
+          console.warn('Boat claim check:', err);
+        }
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+        window.location.href = `${basePath}/`;
+        return;
+      }
+
+      // If email confirmation is enabled in Supabase
+      setStatusMessage({
+        type: 'success',
+        text: 'Account created! Please check your email to confirm, or turn off "Confirm email" in Supabase -> Authentication -> Providers for instant access.',
+      });
+      setIsLoading(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'An error occurred during account creation';
+      setStatusMessage({ type: 'error', text: msg });
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerifyTotp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!totpCode.trim() || !mfaFactorId) {
+      setStatusMessage({ type: 'error', text: 'Please enter the 6-digit code.' });
+      return;
+    }
+
+    setIsLoading(true);
+    setStatusMessage(null);
+
+    try {
+      const supabase = createClient();
+      const challenge = await supabase.auth.mfa.challenge({ factorId: mfaFactorId });
+      if (challenge.error) throw challenge.error;
+
+      const verify = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: challenge.data.id,
+        code: totpCode.trim(),
+      });
+
+      if (verify.error) throw verify.error;
+
+      try {
+        await supabase.rpc('claim_or_create_initial_boat');
+      } catch (err) {
+        console.warn('Boat claim check:', err);
+      }
+
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+      window.location.href = `${basePath}/`;
+    } catch (err: unknown) {
+      setStatusMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Invalid 2FA code. Please check Google Authenticator.',
+      });
       setIsLoading(false);
     }
   };
@@ -95,7 +285,7 @@ export default function LoginPage() {
       </header>
 
       {/* Main Card */}
-      <main className="w-full max-w-md mx-auto my-auto z-10">
+      <main className="w-full max-w-md mx-auto my-auto z-10 py-6">
         {!isConfigured && (
           <div className="mb-4 p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-between gap-3 shadow-lg">
             <div className="flex items-center gap-2">
@@ -113,49 +303,111 @@ export default function LoginPage() {
         )}
 
         <div className="bg-[#0F172E] border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/60 backdrop-blur-sm relative">
-          {/* Subtle brass anchor accent corner */}
-          <div className="absolute top-4 right-4 text-amber-500/20 pointer-events-none">
+          <div className="absolute top-4 right-4 text-amber-500/15 pointer-events-none">
             <Anchor className="w-8 h-8 rotate-12" />
           </div>
 
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-white tracking-tight">Sign In</h2>
-            <p className="text-sm text-slate-300 mt-1">
-              Enter your email to receive a secure sign-in magic link.
-            </p>
-          </div>
-
-          {isSent ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#11875D]/15 border border-[#11875D]/40 text-emerald-200 flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-[#11875D] shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <p className="font-semibold text-white">Magic link sent!</p>
-                  <p className="mt-1 text-slate-300">
-                    We sent a sign-in link to <span className="font-mono text-amber-300">{email}</span>. Click the link in your email to open the boat log.
-                  </p>
-                </div>
-              </div>
+          {/* Mode Tabs */}
+          {mode !== 'totp' ? (
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#090D1A] rounded-xl border border-slate-800 mb-6">
               <button
                 type="button"
-                onClick={() => setIsSent(false)}
-                className="w-full py-3 text-sm text-slate-400 hover:text-slate-200 transition-colors"
+                onClick={() => {
+                  setMode('signin');
+                  setStatusMessage(null);
+                }}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                  mode === 'signin'
+                    ? 'bg-amber-500 text-slate-950 shadow-md'
+                    : 'text-slate-400 hover:text-white'
+                }`}
               >
-                Use a different email
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setStatusMessage(null);
+                }}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                  mode === 'signup'
+                    ? 'bg-amber-500 text-slate-950 shadow-md'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Create Account</span>
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {errorMessage && (
-                <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-sm flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
+            <div className="mb-6 flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wider">
+                <ShieldCheck className="w-4 h-4" />
+                Two-Factor Authentication
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setStatusMessage(null);
+                }}
+                className="text-xs text-slate-400 hover:text-white"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
 
+          {/* Title and Description */}
+          <div className="mb-5">
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              {mode === 'totp'
+                ? 'Google Authenticator'
+                : mode === 'signin'
+                ? 'Sign In'
+                : 'Create Co-Owner Account'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              {mode === 'totp'
+                ? 'Enter the 6-digit code from Google Authenticator.'
+                : mode === 'signin'
+                ? 'Sign in with your email and password.'
+                : 'Set your password to register your account.'}
+            </p>
+          </div>
+
+          {/* Alert / Notification Banner */}
+          {statusMessage && (
+            <div
+              className={`mb-4 p-3.5 rounded-xl border text-xs sm:text-sm flex items-start gap-2.5 ${
+                statusMessage.type === 'error'
+                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                  : statusMessage.type === 'success'
+                  ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                  : 'bg-blue-950/40 border-blue-500/40 text-blue-200'
+              }`}
+            >
+              {statusMessage.type === 'error' ? (
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              )}
+              <span className="leading-relaxed">{statusMessage.text}</span>
+            </div>
+          )}
+
+          {/* Form: Sign In or Sign Up */}
+          {mode !== 'totp' ? (
+            <form onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} className="space-y-4">
+              {/* Email */}
               <div>
-                <label htmlFor="email" className="block text-xs font-medium uppercase tracking-wider text-slate-300 mb-1.5">
-                  Co-Owner Email
+                <label
+                  htmlFor="email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
+                >
+                  Email Address
                 </label>
                 <div className="relative">
                   <input
@@ -164,43 +416,151 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="owner@example.com"
+                    placeholder="captain@example.com"
                     autoComplete="email"
-                    className="w-full h-12 px-4 pl-11 rounded-xl bg-[#090D1A] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 text-base transition-all"
+                    className="w-full h-12 px-4 pl-11 rounded-xl bg-[#090D1A] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 text-sm sm:text-base transition-all"
                   />
                   <Mail className="w-5 h-5 text-slate-500 absolute left-3.5 top-3.5 pointer-events-none" />
                 </div>
               </div>
 
+              {/* Password */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  >
+                    Password
+                  </label>
+                  {mode === 'signup' && (
+                    <span className="text-[11px] text-amber-400/80">Min 6 characters</span>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'signup' ? 'Choose a secure password' : '••••••••'}
+                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    className="w-full h-12 px-4 pl-11 pr-11 rounded-xl bg-[#090D1A] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 text-sm sm:text-base transition-all"
+                  />
+                  <Lock className="w-5 h-5 text-slate-500 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300 p-0.5 focus:outline-none"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+                className="w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
               >
                 {isLoading ? (
                   <span className="inline-flex items-center gap-2">
                     <span className="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                    Sending link...
+                    {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
                   </span>
                 ) : (
                   <>
-                    <span>Send Magic Link</span>
+                    <span>{mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
 
-              <p className="text-xs text-center text-slate-400 pt-2">
-                Authorized for registered boat co-owners. All entries and receipts are private.
-              </p>
+              {/* Helper Links */}
+              <div className="pt-2 text-center">
+                {mode === 'signin' ? (
+                  <p className="text-xs text-slate-400">
+                    First time using the log?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('signup');
+                        setStatusMessage(null);
+                      }}
+                      className="text-amber-400 font-semibold hover:underline"
+                    >
+                      Create an account
+                    </button>
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    Already created your password?{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('signin');
+                        setStatusMessage(null);
+                      }}
+                      className="text-amber-400 font-semibold hover:underline"
+                    >
+                      Sign In here
+                    </button>
+                  </p>
+                )}
+              </div>
+            </form>
+          ) : (
+            /* Form: Google Authenticator TOTP Verification */
+            <form onSubmit={handleVerifyTotp} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="totp"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5"
+                >
+                  <KeyRound className="w-4 h-4 text-amber-400" />
+                  6-Digit Authenticator Code
+                </label>
+                <input
+                  id="totp"
+                  type="text"
+                  required
+                  maxLength={6}
+                  autoComplete="one-time-code"
+                  placeholder="000 000"
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                  className="w-full h-14 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500 text-2xl font-mono tracking-widest text-center"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+              >
+                {isLoading ? (
+                  <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>Verify & Sign In</span>
+                )}
+              </button>
             </form>
           )}
+
+          {/* Security Badge */}
+          <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-center gap-2 text-[11px] text-slate-400">
+            <ShieldCheck className="w-4 h-4 text-emerald-400/80" />
+            <span>Encrypted passwords &amp; private boat log security</span>
+          </div>
         </div>
       </main>
 
       {/* Footer */}
       <footer className="w-full max-w-md mx-auto text-center text-xs text-slate-400 z-10 py-2">
-        <p>MYBOYS · Vessel Operations & Maintenance Log</p>
+        <p>MYBOYS · Vessel Operations &amp; Maintenance Log</p>
         <p className="text-[11px] mt-0.5 text-slate-400">Timezone: Europe/Istanbul</p>
       </footer>
 
