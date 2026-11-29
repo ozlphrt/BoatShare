@@ -22,7 +22,11 @@ export const metadata: Metadata = {
     title: "MYBOYS",
   },
   icons: {
-    icon: `${basePath}/icons/icon-192.png`,
+    icon: [
+      { url: `${basePath}/favicon.ico` },
+      { url: `${basePath}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: `${basePath}/favicon.ico`,
     apple: `${basePath}/icons/apple-icon.png`,
   },
 };
