@@ -41,17 +41,17 @@ export function RockerSwitch({
     <button
       type="button"
       onClick={onClick}
-      className="w-full h-[50px] px-3.5 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] active:scale-[0.98] border border-[var(--card-border)] hover:border-[var(--card-border-highlight)] shadow-md flex items-center justify-between text-left transition-all group select-none relative overflow-hidden cursor-pointer"
+      className="w-full h-[50px] px-4 rounded-xl bg-[#141822] hover:bg-[#1a202e] active:scale-[0.98] border border-[#2b3345] hover:border-[#3d4760] shadow-md flex items-center justify-between text-left transition-all group select-none relative overflow-hidden cursor-pointer"
       aria-label={`${label}. Status: ${statusLabel}`}
     >
-      {/* Label: Crisp typography adapting to theme */}
-      <span className="text-base font-extrabold text-[var(--foreground)] tracking-tight leading-none">
+      {/* Label: Crisp white typography with high contrast */}
+      <span className="text-base font-extrabold text-white tracking-tight leading-none group-hover:text-amber-200 transition-colors">
         {label}
       </span>
 
       {/* Precision micro-neon indicator bar */}
       <div className="shrink-0 pl-2">
-        <div className="w-1.5 h-6 rounded-full bg-black/40 dark:bg-black/60 p-[1px] flex flex-col justify-center items-center shadow-inner">
+        <div className="w-1.5 h-6 rounded-full bg-black/60 p-[1px] flex flex-col justify-center items-center shadow-inner">
           <div
             className={`w-full h-full rounded-full transition-all duration-300 ${
               isDue ? 'animate-pulse' : ''

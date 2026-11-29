@@ -4,7 +4,7 @@
 /* 
  * Calibrated Marine Theme Variables
  * Dark mode: Sophisticated charcoal slate (not pitch black)
- * Light mode: Soft matte pearl/deck grey (not glaring white)
+ * Light mode: High-contrast daylight maritime helm (pure white cards on grounded slate-deck background)
  */
 :root {
   --background: #181b22;
@@ -22,18 +22,18 @@
 }
 
 [data-theme="light"] {
-  --background: #dbe0e7;
-  --foreground: #1c222e;
-  --surface-card: #edf0f5;
-  --surface-card-hover: #f3f5f8;
-  --card-border: #bcc3cf;
-  --card-border-highlight: #9ca6b6;
-  --text-muted: #5e6878;
-  --brass: #b8762e;
-  --chart-dot: rgba(28, 34, 46, 0.09);
-  --chart-line: rgba(28, 34, 46, 0.045);
-  --header-bg: rgba(228, 232, 239, 0.96);
-  --header-border: #c6cdd8;
+  --background: #c5ccd6;
+  --foreground: #090e17;
+  --surface-card: #ffffff;
+  --surface-card-hover: #f8fafc;
+  --card-border: #929fb0;
+  --card-border-highlight: #64748b;
+  --text-muted: #334155;
+  --brass: #9a5f1a;
+  --chart-dot: rgba(15, 23, 42, 0.16);
+  --chart-line: rgba(15, 23, 42, 0.09);
+  --header-bg: rgba(214, 221, 230, 0.97);
+  --header-border: #9caab9;
 }
 
 @theme inline {

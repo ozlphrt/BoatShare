@@ -23,16 +23,16 @@ export function FuelTile({
       <div className="flex items-center justify-between">
         {/* Left side: Fuel info */}
         <div className="flex flex-col justify-center min-w-0 pr-4">
-          <div className="flex items-center gap-2 mb-1.5">
-            <div className="p-1 rounded-md bg-black/15 dark:bg-white/5 text-emerald-400 border border-slate-700/40">
-              <Fuel className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <div className="p-1.5 rounded-lg bg-black/15 dark:bg-white/5 text-emerald-400 border border-slate-700/40 shrink-0">
+              <Fuel className="w-4 h-4" />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
               Fuel Left
             </span>
           </div>
 
-          <div className="text-xs text-[var(--text-muted)] font-medium">
+          <div className="text-xs sm:text-sm text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
             Tank level: <strong className="text-[var(--foreground)]">{litersLeft !== null ? `${percent}%` : 'Standby'}</strong>
             <span className="text-[var(--text-muted)] ml-2">· Cap: {FUEL_CAPACITY_LITERS} L</span>
           </div>

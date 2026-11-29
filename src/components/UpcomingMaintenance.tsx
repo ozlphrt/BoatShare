@@ -19,11 +19,11 @@ export function UpcomingMaintenance({
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-3 px-1">
-        <div className="flex items-center gap-2">
-          <div className="p-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/30">
-            <Wrench className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2.5">
+          <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30">
+            <Wrench className="w-4 h-4" />
           </div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <h3 className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
             Upcoming Maintenance
           </h3>
         </div>

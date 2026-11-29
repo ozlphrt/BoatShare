@@ -23,20 +23,20 @@ export function SanitationTile({
   const getStatusBadge = () => {
     if (tankStatus === 'needed' || (daysLeft !== null && daysLeft <= 0)) {
       return (
-        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-950/60 text-rose-300 border border-rose-800/60">
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-950/60 text-rose-300 border border-rose-800/60">
           Due
         </span>
       );
     }
     if (tankStatus === 'soon' || (daysLeft !== null && daysLeft <= 4)) {
       return (
-        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-800/60">
+        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-800/60">
           Soon
         </span>
       );
     }
     return (
-      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-800/60">
+      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-800/60">
         OK
       </span>
     );
@@ -44,19 +44,19 @@ export function SanitationTile({
 
   return (
     <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl shadow-black/30 flex items-center justify-between relative transition-colors duration-200">
-      {/* Left side: Sanitation info and subtext */}
+      {/* Left side: Prominent title and subtext */}
       <div className="flex flex-col justify-center min-w-0 pr-4">
-        <div className="flex items-center gap-2 mb-1.5">
-          <div className="p-1 rounded-md bg-black/15 dark:bg-white/5 text-slate-300 border border-slate-700/40">
-            <Waves className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2.5 mb-1.5">
+          <div className="p-1.5 rounded-lg bg-black/15 dark:bg-white/5 text-slate-300 border border-slate-700/40 shrink-0">
+            <Waves className="w-4 h-4" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
             Sanitation Tank
           </span>
           {getStatusBadge()}
         </div>
 
-        <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
+        <div className="text-xs sm:text-sm text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
           Last pump-out: <span className="font-semibold text-[var(--foreground)]">{lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}</span>
         </div>
       </div>
