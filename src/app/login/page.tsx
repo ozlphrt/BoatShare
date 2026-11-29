@@ -146,12 +146,22 @@ export default function LoginPage() {
         if (signUpError) {
           if (
             signUpError.message.toLowerCase().includes('user already registered') ||
-            signUpError.message.toLowerCase().includes('already exists')
+            signUpError.message.toLowerCase().includes('already exists') ||
+            (signUpError as { code?: string }).code === 'user_already_exists'
           ) {
             // User definitely exists, so the password was wrong
             setStatusMessage({
               type: 'error',
-              text: 'Incorrect password for this email. Please check your password and try again.',
+              text: 'This email is already registered, but the password entered was incorrect. If you forgot the password, you can reset or delete the user in Supabase Dashboard -> Authentication -> Users to start fresh.',
+            });
+          } else if (
+            (signUpError as { code?: string }).code === 'weak_password' ||
+            signUpError.message.toLowerCase().includes('weak') ||
+            signUpError.message.toLowerCase().includes('6 characters')
+          ) {
+            setStatusMessage({
+              type: 'error',
+              text: 'Password must be at least 6 characters long.',
             });
           } else if (signUpError.message.toLowerCase().includes('rate limit')) {
             setStatusMessage({
@@ -225,12 +235,25 @@ export default function LoginPage() {
       });
 
       if (error) {
-        if (error.message.toLowerCase().includes('user already registered')) {
+        if (
+          error.message.toLowerCase().includes('user already registered') ||
+          error.message.toLowerCase().includes('already exists') ||
+          (error as { code?: string }).code === 'user_already_exists'
+        ) {
           setStatusMessage({
-            type: 'info',
-            text: 'This email is already registered! Switch to "Sign In" to enter your password.',
+            type: 'error',
+            text: 'This email is already registered! Please switch to "Sign In" and enter your existing password, or reset it in Supabase Dashboard -> Authentication -> Users.',
           });
           setMode('signin');
+        } else if (
+          (error as { code?: string }).code === 'weak_password' ||
+          error.message.toLowerCase().includes('weak') ||
+          error.message.toLowerCase().includes('6 characters')
+        ) {
+          setStatusMessage({
+            type: 'error',
+            text: 'Password must be at least 6 characters long.',
+          });
         } else if (error.message.toLowerCase().includes('rate limit')) {
           setStatusMessage({
             type: 'error',
