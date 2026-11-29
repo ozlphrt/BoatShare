@@ -87,7 +87,6 @@ export default function LoginPage() {
     try {
       const supabase = createClient();
       
-      // Step 1: Attempt to sign in
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: password,
@@ -116,84 +115,17 @@ export default function LoginPage() {
         return;
       }
 
-      // Step 2: If sign-in failed with invalid credentials, it may be the user's first time.
-      // Auto-attempt sign-up so first-time users are stored in the DB seamlessly!
-      if (
-        signInError &&
-        (signInError.message.toLowerCase().includes('invalid login credentials') ||
-          signInError.status === 400)
-      ) {
-        if (password.length < 6) {
-          setStatusMessage({
-            type: 'error',
-            text: 'Invalid credentials. If this is your first time, password must be at least 6 characters.',
-          });
-          setIsLoading(false);
-          return;
-        }
-
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password: password,
-        });
-
-        if (!signUpError && signUpData?.session) {
-          // Created and logged in immediately!
-          await handleSuccessRedirect(cleanEmail);
-          return;
-        }
-
-        if (signUpError) {
-          if (
-            signUpError.message.toLowerCase().includes('user already registered') ||
-            signUpError.message.toLowerCase().includes('already exists') ||
-            (signUpError as { code?: string }).code === 'user_already_exists'
-          ) {
-            // User definitely exists, so the password was wrong
-            setStatusMessage({
-              type: 'error',
-              text: 'This email is already registered, but the password entered was incorrect. If you forgot the password, you can reset or delete the user in Supabase Dashboard -> Authentication -> Users to start fresh.',
-            });
-          } else if (
-            (signUpError as { code?: string }).code === 'weak_password' ||
-            signUpError.message.toLowerCase().includes('weak') ||
-            signUpError.message.toLowerCase().includes('6 characters')
-          ) {
-            setStatusMessage({
-              type: 'error',
-              text: 'Password must be at least 6 characters long.',
-            });
-          } else if (signUpError.message.toLowerCase().includes('rate limit')) {
-            setStatusMessage({
-              type: 'error',
-              text: 'Supabase email rate limit reached. In your Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" to enable instant registration without emails.',
-            });
-          } else {
-            setStatusMessage({ type: 'error', text: signUpError.message });
-          }
-          setIsLoading(false);
-          return;
-        }
-
-        if (signUpData?.user && !signUpData?.session) {
-          setStatusMessage({
-            type: 'info',
-            text: 'Account registered! In Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" for instant zero-email logins.',
-          });
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      // Step 3: Handle other sign-in errors
       if (signInError) {
         if (signInError.message.toLowerCase().includes('email not confirmed')) {
           setStatusMessage({
             type: 'error',
-            text: 'Email not confirmed yet. To sign in without email confirmation, turn OFF "Confirm email" in Supabase Dashboard -> Authentication -> Providers -> Email.',
+            text: 'Email not confirmed yet. In Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" for instant password login.',
           });
         } else {
-          setStatusMessage({ type: 'error', text: signInError.message });
+          setStatusMessage({
+            type: 'error',
+            text: 'Invalid email or password. Note: If your email was registered earlier via magic link, it has no password set yet. Please delete the user in Supabase Dashboard -> Authentication -> Users so you can register fresh with your password.',
+          });
         }
       }
     } catch (err: unknown) {
