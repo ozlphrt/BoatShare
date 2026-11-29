@@ -99,19 +99,23 @@ export function MaintenanceTab({
     <div className="space-y-6 pb-20">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] flex items-center gap-2">
-            <Wrench className="w-5 h-5 text-amber-500" />
-            Maintenance & Schedules
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
-            Track engine intervals, calendar service, and completion logs
-          </p>
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30">
+            <Wrench className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
+              Maintenance & Schedules
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5 font-medium">
+              Track engine intervals, calendar service, and completion logs
+            </p>
+          </div>
         </div>
         <button
           type="button"
           onClick={() => setShowAddSchedule((prev) => !prev)}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-md active:scale-[0.98] cursor-pointer"
+          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-md shadow-black/20 active:scale-[0.98] border border-amber-300/40 cursor-pointer"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>New Schedule</span>
@@ -124,126 +128,126 @@ export function MaintenanceTab({
           onSubmit={handleCreateSubmit}
           className="rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-5 sm:p-6 shadow-xl space-y-4 animate-fade-in text-[var(--foreground)]"
         >
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-500 flex items-center gap-2">
-              <Plus className="w-4 h-4" />
-              Add Recurring Maintenance Schedule
-            </h3>
+          <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-500 flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            Add Recurring Maintenance Schedule
+          </h3>
 
-            {errorMsg && (
-              <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+          {errorMsg && (
+            <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5">
+              Schedule Name
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Engine Oil & Filter Change"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-semibold"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5">
+                Interval Type
+              </label>
+              <select
+                value={intervalType}
+                onChange={(e) => {
+                  const type = e.target.value as 'hours' | 'months';
+                  setIntervalType(type);
+                  setIntervalValue(type === 'hours' ? '100' : '12');
+                }}
+                className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-semibold"
+              >
+                <option value="hours">Engine Hours</option>
+                <option value="months">Calendar Months</option>
+              </select>
+            </div>
 
             <div>
               <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5">
-                Schedule Name
+                Interval Value
               </label>
               <input
-                type="text"
+                type="number"
+                min="1"
                 required
-                placeholder="e.g. Engine Oil & Filter Change"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-semibold"
+                value={intervalValue}
+                onChange={(e) => setIntervalValue(e.target.value)}
+                className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-mono font-bold"
               />
             </div>
+          </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5">
-                  Interval Type
-                </label>
-                <select
-                  value={intervalType}
-                  onChange={(e) => {
-                    const type = e.target.value as 'hours' | 'months';
-                    setIntervalType(type);
-                    setIntervalValue(type === 'hours' ? '100' : '12');
-                  }}
-                  className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-semibold"
-                >
-                  <option value="hours">Engine Hours</option>
-                  <option value="months">Calendar Months</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5">
-                  Interval Value
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  required
-                  value={intervalValue}
-                  onChange={(e) => setIntervalValue(e.target.value)}
-                  className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-mono font-bold"
-                />
-              </div>
+          {/* Initial service reference */}
+          {intervalType === 'hours' ? (
+            <div>
+              <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5 flex items-center gap-1.5">
+                <Gauge className="w-4 h-4 text-amber-500" />
+                Initial / Last Service Meter Reading (Hours)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                required
+                value={initialReading}
+                onChange={(e) => setInitialReading(e.target.value)}
+                className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-mono font-bold"
+              />
+              <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                The schedule target will start from this baseline reading.
+              </p>
             </div>
-
-            {/* Initial service reference */}
-            {intervalType === 'hours' ? (
-              <div>
-                <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5 flex items-center gap-1.5">
-                  <Gauge className="w-4 h-4 text-amber-500" />
-                  Initial / Last Service Meter Reading (Hours)
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  required
-                  value={initialReading}
-                  onChange={(e) => setInitialReading(e.target.value)}
-                  className="w-full h-13 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-sm sm:text-base font-mono font-bold"
-                />
-                <p className="text-xs text-[var(--text-muted)] mt-1.5">
-                  The schedule target will start from this baseline reading.
-                </p>
-              </div>
-            ) : (
-              <div>
-                <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-amber-500" />
-                  Initial / Last Service Date
-                </label>
-                <DatePicker
-                  value={initialDate}
-                  onChange={setInitialDate}
-                  required
-                />
-                <p className="text-xs text-[var(--text-muted)] mt-1.5">
-                  The next due date will be calculated by adding the interval months.
-                </p>
-              </div>
-            )}
-
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAddSchedule(false)}
-                className="flex-1 min-h-[44px] rounded-xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-xs sm:text-sm cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex-1 min-h-[44px] rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
-                    <span>Save Schedule</span>
-                  </>
-                )}
-              </button>
+          ) : (
+            <div>
+              <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5 flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-amber-500" />
+                Initial / Last Service Date
+              </label>
+              <DatePicker
+                value={initialDate}
+                onChange={setInitialDate}
+                required
+              />
+              <p className="text-xs text-[var(--text-muted)] mt-1.5">
+                The next due date will be calculated by adding the interval months.
+              </p>
             </div>
+          )}
+
+          <div className="flex gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAddSchedule(false)}
+              className="flex-1 min-h-[44px] rounded-xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-xs sm:text-sm cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 min-h-[44px] rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] border border-amber-300/40 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
+                  <span>Save Schedule</span>
+                </>
+              )}
+            </button>
+          </div>
         </form>
       )}
 
@@ -264,66 +268,127 @@ export function MaintenanceTab({
           <div className="space-y-3">
             {upcomingJobs.map((job) => {
               const isHours = job.schedule.interval_type === 'hours';
+              const progress = Math.min(100, Math.max(0, job.progressPercent));
+
               return (
                 <div
                   key={job.schedule.id}
-                  className="rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-md flex flex-col justify-between gap-3 relative overflow-hidden transition-colors"
+                  className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/15 dark:bg-white/10 text-[var(--foreground)] border border-slate-700/40">
-                          {isHours ? `${job.schedule.interval_value} hrs` : `${job.schedule.interval_value} mo`}
-                        </span>
-                        <h4 className="text-base font-bold text-[var(--foreground)]">
-                          {job.schedule.name}
-                        </h4>
-                      </div>
-
-                      <div className="mt-2 text-sm text-[var(--text-muted)] space-y-1">
+                  {/* Split body: left info, right shaded action bay */}
+                  <div className="flex items-stretch justify-between">
+                    <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between min-w-0">
+                      <div>
                         <div className="flex items-center gap-2">
-                          <span>Target:</span>
-                          <strong className="text-[var(--foreground)] font-bold">
-                            {isHours
-                              ? `${Math.round(job.targetReading ?? 0)} h`
-                              : formatTurkishDate(job.targetDate)}
-                          </strong>
-                          <span>•</span>
+                          <span className="text-xs font-mono px-2 py-0.5 rounded-lg bg-black/15 dark:bg-white/10 text-[var(--foreground)] border border-slate-700/40 font-bold shrink-0">
+                            {isHours ? `${job.schedule.interval_value}h` : `${job.schedule.interval_value}mo`}
+                          </span>
+                          <h4 className="text-base font-bold text-[var(--foreground)] truncate">
+                            {job.schedule.name}
+                          </h4>
+                        </div>
+
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                          <span className="text-[var(--text-muted)] flex items-center gap-1 font-medium">
+                            {isHours ? (
+                              <Gauge className="w-3.5 h-3.5 opacity-60 text-amber-500" />
+                            ) : (
+                              <Clock className="w-3.5 h-3.5 opacity-60 text-amber-500" />
+                            )}
+                            <span>Target:</span>
+                            <strong className="text-[var(--foreground)]">
+                              {isHours
+                                ? `${job.targetReading !== null && job.targetReading !== undefined ? Math.round(job.targetReading) : '—'} h`
+                                : formatTurkishDate(job.targetDate)}
+                            </strong>
+                          </span>
+
                           <span
-                            className="font-bold"
+                            className="font-bold tracking-tight"
                             style={{ color: job.color.hex }}
                           >
                             {job.statusText}
                           </span>
                         </div>
-                        <div className="text-xs text-[var(--text-muted)]">
-                          Last completed:{' '}
-                          {isHours
-                            ? `${Math.round(job.lastReading ?? 0)} h`
-                            : formatTurkishDate(job.lastDate)}
-                        </div>
+                      </div>
+
+                      <div className="text-[11px] text-[var(--text-muted)] mt-2">
+                        Last completed:{' '}
+                        {isHours
+                          ? `${Math.round(job.lastReading ?? 0)} h`
+                          : formatTurkishDate(job.lastDate)}
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onOpenUpdateWithJob(job)}
-                      className="min-h-[44px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-md active:scale-[0.98] cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
-                      <span>Log Done</span>
-                    </button>
+                    {/* Right Shaded Bay: Action Button */}
+                    <div className="w-[115px] sm:w-[130px] shrink-0 p-3 sm:p-4 flex flex-col items-center justify-center bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)]">
+                      <button
+                        type="button"
+                        onClick={() => onOpenUpdateWithJob(job)}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-[0.98] border border-amber-300/40 cursor-pointer"
+                        aria-label={`Log completion for ${job.schedule.name}`}
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
+                        <span>Done</span>
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Progress bar */}
-                  <div className="w-full h-1.5 bg-black/20 dark:bg-black/50 rounded-full overflow-hidden">
+                  {/* Garmin Marine Micro-Bar Waterline Underglow */}
+                  <div className="h-2.5 bg-black/35 dark:bg-black/60 overflow-hidden relative">
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className="absolute inset-0"
                       style={{
-                        width: `${job.progressPercent}%`,
-                        backgroundColor: job.color.hex,
+                        WebkitMaskImage:
+                          'repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 5px)',
+                        maskImage:
+                          'repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 5px)',
+                      }}
+                    >
+                      {/* Dimmed full spectrum background micro-bars */}
+                      <div
+                        className="absolute inset-0 opacity-20 dark:opacity-30"
+                        style={{
+                          background:
+                            'linear-gradient(to right, #991b1b 0%, #dc2626 20%, #ea580c 40%, #eab308 60%, #10b981 80%, #059669 100%)',
+                        }}
+                      />
+
+                      {/* Lit active spectrum micro-bars up to progress% */}
+                      <div
+                        className="absolute inset-0 transition-all duration-700 ease-out"
+                        style={{
+                          background:
+                            'linear-gradient(to right, #991b1b 0%, #dc2626 20%, #ea580c 40%, #eab308 60%, #10b981 80%, #059669 100%)',
+                          clipPath: `inset(0 calc(100% - ${progress}%) 0 0)`,
+                        }}
+                        role="progressbar"
+                        aria-valuenow={progress}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Service life remaining: ${progress}%`}
+                      />
+                    </div>
+
+                    {/* Ambient glow */}
+                    <div
+                      className="absolute inset-y-0 left-0 transition-all duration-700 ease-out pointer-events-none"
+                      style={{
+                        width: `${progress}%`,
+                        boxShadow: `0 -2px 10px ${job.color.hex}90, 0 2px 12px ${job.color.hex}70`,
                       }}
                     />
+
+                    {/* Downward triangle pointer tick */}
+                    {progress > 0 && progress < 100 && (
+                      <div
+                        className="absolute -top-2 bottom-0 flex flex-col items-center pointer-events-none z-20 transition-all duration-700 ease-out"
+                        style={{ left: `calc(${progress}% - 4px)` }}
+                      >
+                        <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[5px] border-t-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />
+                        <div className="w-[1.5px] h-full bg-white shadow-[0_0_4px_rgba(255,255,255,0.9)]" />
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -347,62 +412,94 @@ export function MaintenanceTab({
             {completedMaintenance.map((entry) => (
               <div
                 key={entry.id}
-                className="rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-md space-y-2.5 transition-colors"
+                className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h4 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                      {entry.job_name || 'Maintenance Service'}
-                    </h4>
-                    <div className="mt-1.5 flex items-center gap-2 text-xs sm:text-sm text-[var(--text-muted)] font-medium">
-                      <span>{formatTurkishDate(entry.event_date)}</span>
-                      {entry.engine_hours !== null && (
-                        <>
+                <div className="flex items-stretch justify-between">
+                  {/* Left Info Area */}
+                  <div className="flex-1 p-4 sm:p-5 space-y-2.5 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h4 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                          <span className="truncate">{entry.job_name || 'Maintenance Service'}</span>
+                        </h4>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-[var(--text-muted)] font-medium">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 text-amber-500" />
+                            {formatTurkishDate(entry.event_date)}
+                          </span>
+                          {entry.engine_hours !== null && (
+                            <>
+                              <span>•</span>
+                              <span className="font-mono font-bold text-[var(--foreground)]">
+                                {Math.round(entry.engine_hours)} h
+                              </span>
+                            </>
+                          )}
                           <span>•</span>
-                          <span className="font-mono font-bold text-[var(--foreground)]">{Math.round(entry.engine_hours)} h</span>
-                        </>
-                      )}
-                      <span>•</span>
-                      <span className="font-semibold text-[var(--foreground)]">{formatOwnerName(entry.author_name)}</span>
+                          <span className="font-semibold text-[var(--foreground)]">
+                            {formatOwnerName(entry.author_name)}
+                          </span>
+                        </div>
+                      </div>
                     </div>
+
+                    {/* Itemized Work Items */}
+                    {entry.items && entry.items.length > 0 && (
+                      <div className="pt-2 border-t border-[var(--card-border)]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5 flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+                          Work performed:
+                        </p>
+                        <ul className="space-y-1">
+                          {entry.items.map((item) => (
+                            <li
+                              key={item.id}
+                              className="text-xs text-[var(--foreground)] flex items-start gap-2"
+                            >
+                              <span className="text-amber-500 font-bold">•</span>
+                              <span>{item.description}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Receipt Photo button */}
-                  {entry.receipt_path && (
-                    <button
-                      type="button"
-                      onClick={() => onViewReceipt(entry.receipt_path!)}
-                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--subcard-bg)] hover:bg-[var(--surface-card-hover)] text-xs sm:text-sm font-bold text-amber-500 flex items-center gap-1.5 border border-[var(--card-border)] cursor-pointer"
-                      aria-label="View receipt photo"
-                    >
-                      <ImageIcon className="w-4 h-4" />
-                      <span>Receipt</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                    </button>
-                  )}
+                  {/* Right Shaded Bay: Cost / Status & Receipt */}
+                  <div className="w-[120px] sm:w-[135px] shrink-0 p-4 sm:p-5 flex flex-col items-end justify-center bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)]">
+                    {entry.cost ? (
+                      <>
+                        <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-500 leading-none">
+                          ₺{Number(entry.cost).toLocaleString('tr-TR')}
+                        </span>
+                        <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
+                          COST
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                        <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
+                          DONE
+                        </span>
+                      </>
+                    )}
+
+                    {entry.receipt_path && (
+                      <button
+                        type="button"
+                        onClick={() => onViewReceipt(entry.receipt_path!)}
+                        className="mt-2 px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-amber-500/20 text-[11px] font-bold text-amber-500 flex items-center gap-1 border border-amber-500/30 cursor-pointer transition-colors"
+                        aria-label="View receipt photo"
+                      >
+                        <ImageIcon className="w-3.5 h-3.5" />
+                        <span>Receipt</span>
+                        <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
+                      </button>
+                    )}
+                  </div>
                 </div>
-
-                {/* Itemized Work Items */}
-                {entry.items && entry.items.length > 0 && (
-                  <div className="pt-2.5 border-t border-[var(--card-border)]">
-                    <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5 flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                      Work performed:
-                    </p>
-                    <ul className="space-y-1.5">
-                      {entry.items.map((item) => (
-                        <li
-                          key={item.id}
-                          className="text-xs sm:text-sm text-[var(--foreground)] flex items-start gap-2"
-                        >
-                          <span className="text-amber-500 font-bold">•</span>
-                          <span>{item.description}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </div>
             ))}
           </div>
