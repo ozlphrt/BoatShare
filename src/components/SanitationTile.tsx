@@ -62,14 +62,14 @@ export function SanitationTile({
       </div>
 
       {/* Right side: Large number with days left under it */}
-      <div className="shrink-0 flex flex-col items-end justify-center">
+      <div className="shrink-0 flex flex-col items-end justify-center pl-2">
         <span
-          className="text-4xl sm:text-5xl font-black tracking-tight leading-none"
+          className="text-5xl sm:text-6xl font-black tracking-tighter leading-none"
           style={{ color: color.hex }}
         >
           {displayDays}
         </span>
-        <span className="text-[11px] font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
+        <span className="text-[11px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
           days left
         </span>
       </div>

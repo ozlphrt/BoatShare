@@ -82,7 +82,7 @@ export function UpcomingMaintenance({
                         {isHours ? <Gauge className="w-3.5 h-3.5 opacity-60" /> : <Clock className="w-3.5 h-3.5 opacity-60" />}
                         <span>Target:</span>
                         <strong className="text-[var(--foreground)]">
-                          {isHours ? `${job.targetReading?.toFixed(1)} h` : formatTurkishDate(job.targetDate)}
+                          {isHours ? `${job.targetReading !== null && job.targetReading !== undefined ? Math.round(job.targetReading) : '—'} h` : formatTurkishDate(job.targetDate)}
                         </strong>
                       </span>
 

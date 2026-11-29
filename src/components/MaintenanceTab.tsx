@@ -14,7 +14,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { MaintenanceSchedule, LogEntry, UpcomingMaintenanceJob } from '@/lib/types';
-import { formatTurkishDate, getTodayTurkey } from '@/lib/calculations';
+import { formatTurkishDate, getTodayTurkey, formatOwnerName } from '@/lib/calculations';
 import { DatePicker } from './DatePicker';
 
 interface MaintenanceTabProps {
@@ -280,12 +280,12 @@ export function MaintenanceTab({
                         </h4>
                       </div>
 
-                      <div className="mt-2 text-xs text-[var(--text-muted)] space-y-0.5">
+                      <div className="mt-2 text-sm text-[var(--text-muted)] space-y-1">
                         <div className="flex items-center gap-2">
                           <span>Target:</span>
-                          <strong className="text-[var(--foreground)]">
+                          <strong className="text-[var(--foreground)] font-bold">
                             {isHours
-                              ? `${job.targetReading?.toFixed(1)} h`
+                              ? `${Math.round(job.targetReading ?? 0)} h`
                               : formatTurkishDate(job.targetDate)}
                           </strong>
                           <span>•</span>
@@ -296,10 +296,10 @@ export function MaintenanceTab({
                             {job.statusText}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[var(--text-muted)]">
+                        <div className="text-xs text-[var(--text-muted)]">
                           Last completed:{' '}
                           {isHours
-                            ? `${job.lastReading?.toFixed(1)} h`
+                            ? `${Math.round(job.lastReading ?? 0)} h`
                             : formatTurkishDate(job.lastDate)}
                         </div>
                       </div>
@@ -351,20 +351,20 @@ export function MaintenanceTab({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h4 className="text-sm sm:text-base font-bold text-[var(--foreground)] flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <h4 className="text-base sm:text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                       {entry.job_name || 'Maintenance Service'}
                     </h4>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                    <div className="mt-1.5 flex items-center gap-2 text-xs sm:text-sm text-[var(--text-muted)] font-medium">
                       <span>{formatTurkishDate(entry.event_date)}</span>
                       {entry.engine_hours !== null && (
                         <>
                           <span>•</span>
-                          <span>{entry.engine_hours.toFixed(1)} h</span>
+                          <span className="font-mono font-bold text-[var(--foreground)]">{Math.round(entry.engine_hours)} h</span>
                         </>
                       )}
                       <span>•</span>
-                      <span>{entry.author_name || 'Co-owner'}</span>
+                      <span className="font-semibold text-[var(--foreground)]">{formatOwnerName(entry.author_name)}</span>
                     </div>
                   </div>
 
@@ -373,28 +373,28 @@ export function MaintenanceTab({
                     <button
                       type="button"
                       onClick={() => onViewReceipt(entry.receipt_path!)}
-                      className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--subcard-bg)] hover:bg-[var(--surface-card-hover)] text-xs font-bold text-amber-500 flex items-center gap-1.5 border border-[var(--card-border)] cursor-pointer"
+                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--subcard-bg)] hover:bg-[var(--surface-card-hover)] text-xs sm:text-sm font-bold text-amber-500 flex items-center gap-1.5 border border-[var(--card-border)] cursor-pointer"
                       aria-label="View receipt photo"
                     >
-                      <ImageIcon className="w-3.5 h-3.5" />
+                      <ImageIcon className="w-4 h-4" />
                       <span>Receipt</span>
-                      <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                     </button>
                   )}
                 </div>
 
                 {/* Itemized Work Items */}
                 {entry.items && entry.items.length > 0 && (
-                  <div className="pt-2 border-t border-[var(--card-border)]">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1 flex items-center gap-1">
-                      <FileText className="w-3 h-3 text-[var(--text-muted)]" />
+                  <div className="pt-2.5 border-t border-[var(--card-border)]">
+                    <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5 flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-[var(--text-muted)]" />
                       Work performed:
                     </p>
-                    <ul className="space-y-1">
+                    <ul className="space-y-1.5">
                       {entry.items.map((item) => (
                         <li
                           key={item.id}
-                          className="text-xs text-[var(--foreground)] flex items-start gap-1.5"
+                          className="text-xs sm:text-sm text-[var(--foreground)] flex items-start gap-2"
                         >
                           <span className="text-amber-500 font-bold">•</span>
                           <span>{item.description}</span>

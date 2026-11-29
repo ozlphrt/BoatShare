@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
+import { GullukChartBackground } from '@/components/GullukChartBackground';
 import {
-  Anchor,
   Mail,
   Lock,
   Eye,
@@ -237,13 +237,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--background)] text-[var(--foreground)] px-4 py-8 marine-chart-pattern transition-colors duration-200">
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--background)] text-[var(--foreground)] px-4 py-8 relative overflow-x-hidden transition-colors duration-200">
+      <GullukChartBackground />
       {/* Header */}
       <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--surface-card)] border border-[var(--card-border)] flex items-center justify-center text-[#c4863e] shadow-sm">
-            <Anchor className="w-5 h-5" />
-          </div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-black tracking-wider uppercase text-[var(--foreground)]">
               MYBOYS

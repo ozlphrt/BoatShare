@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Anchor, Compass, LogOut, RefreshCw, Sun, Moon } from 'lucide-react';
+import { Compass, LogOut, RefreshCw, Sun, Moon } from 'lucide-react';
 import { RockerSwitch } from '@/components/RockerSwitch';
 import { SanitationTile } from '@/components/SanitationTile';
 import { EngineTile } from '@/components/EngineTile';
@@ -13,6 +13,7 @@ import { UpdateModal, UpdateTab } from '@/components/UpdateModal';
 import { MaintenanceTab } from '@/components/MaintenanceTab';
 import { HistoryTab } from '@/components/HistoryTab';
 import { ReceiptModal } from '@/components/ReceiptModal';
+import { GullukChartBackground } from '@/components/GullukChartBackground';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
 import {
   calculateSanitationStatus,
@@ -23,6 +24,7 @@ import {
   calculateHourServiceStatus,
   getTodayTurkey,
   getLatestLogEntry,
+  formatOwnerName,
 } from '@/lib/calculations';
 import {
   Boat,
@@ -360,7 +362,7 @@ export default function AppHome() {
         schedule_id: null,
         job_name: null,
         receipt_path: null,
-        author_name: userEmail?.split('@')[0] || 'Co-owner',
+        author_name: formatOwnerName(userEmail),
       };
       setEntries((prev) => [mockSaved, ...prev]);
     } else if (saved) {
@@ -388,6 +390,7 @@ export default function AppHome() {
       created_at: new Date().toISOString(),
       fuel_added_liters: data.litersAdded,
       fuel_left_liters: data.fuelLeftAfter,
+      author_name: formatOwnerName(userEmail),
     };
 
     const { data: saved, error } = await supabase
@@ -412,7 +415,7 @@ export default function AppHome() {
         schedule_id: null,
         job_name: null,
         receipt_path: null,
-        author_name: userEmail?.split('@')[0] || 'Co-owner',
+        author_name: formatOwnerName(userEmail),
       };
       setEntries((prev) => [mockSaved, ...prev]);
     } else if (saved) {
@@ -435,6 +438,7 @@ export default function AppHome() {
       event_date: data.eventDate,
       created_at: new Date().toISOString(),
       tank_status: 'ok',
+      author_name: formatOwnerName(userEmail),
     };
 
     const { data: saved, error } = await supabase
@@ -459,7 +463,7 @@ export default function AppHome() {
         schedule_id: null,
         job_name: null,
         receipt_path: null,
-        author_name: userEmail?.split('@')[0] || 'Co-owner',
+        author_name: formatOwnerName(userEmail),
       };
       setEntries((prev) => [mockSaved, ...prev]);
     } else if (saved) {
@@ -623,14 +627,14 @@ export default function AppHome() {
   };
 
   return (
-      <div className="min-h-screen text-[var(--foreground)] pb-24 marine-chart-pattern transition-colors duration-200">
+      <div className="min-h-screen text-[var(--foreground)] pb-28 relative overflow-x-hidden transition-colors duration-200">
+        {/* Authentic Güllük Gulf Depth Isobars & Marine Chart Background */}
+        <GullukChartBackground />
+
         {/* Top Header */}
           <header className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--header-border)] px-4 py-3 transition-colors duration-200">
             <div className="max-w-md mx-auto flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[var(--surface-card)] border border-[var(--card-border)] flex items-center justify-center text-[#c4863e] shadow-sm">
-                    <Anchor className="w-5 h-5" />
-                  </div>
                   <div>
                     <div className="flex items-center gap-1.5">
                         <h1 className="text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
@@ -640,7 +644,7 @@ export default function AppHome() {
                             LOG
                           </span>
                         </div>
-                          <p className="text-xs text-[var(--text-muted)] truncate max-w-[170px]">
+                          <p className="text-xs text-[var(--text-muted)] truncate max-w-[200px]">
                             {userEmail}
                           </p>
                         </div>
@@ -722,7 +726,17 @@ export default function AppHome() {
                         />
                       </section>
 
-                      {/* Engine Hours Tile - Full Width Stacked */}
+                      {/* Fuel Left Tile - Swapped above Engine Hours */}
+                      <section aria-label="Fuel Tank Level">
+                        <FuelTile
+                          litersLeft={currentFuelLeft}
+                          readingDate={latestFuelEntry?.event_date ?? null}
+                          percent={fuelStatus.percent}
+                          color={fuelStatus.color}
+                        />
+                      </section>
+
+                      {/* Engine Hours Tile */}
                       <section aria-label="Engine Hours">
                         <EngineTile
                           currentHours={currentEngineHours}
@@ -731,16 +745,6 @@ export default function AppHome() {
                           targetJobName={nearestHourJob?.schedule.name ?? null}
                           gaugePercent={engineGaugePercent}
                           gaugeColor={engineGaugeColor}
-                        />
-                      </section>
-
-                      {/* Fuel Left Tile - Full Width Stacked */}
-                      <section aria-label="Fuel Tank Level">
-                        <FuelTile
-                          litersLeft={currentFuelLeft}
-                          readingDate={latestFuelEntry?.event_date ?? null}
-                          percent={fuelStatus.percent}
-                          color={fuelStatus.color}
                         />
                       </section>
 

@@ -30,8 +30,8 @@ export function BottomNav({ currentTab, onSelectTab }: BottomNavProps) {
   ];
 
   return (
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--header-bg)] backdrop-blur-md border-t border-[var(--header-border)] pb-safe transition-colors duration-200">
-        <div className="max-w-md mx-auto px-4 flex items-center justify-around h-16">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--header-bg)] backdrop-blur-md border-t border-[var(--header-border)] pb-safe transition-colors duration-200 shadow-2xl">
+        <div className="max-w-md mx-auto px-6 flex items-center justify-around h-[76px]">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = currentTab === tab.id;
@@ -40,20 +40,20 @@ export function BottomNav({ currentTab, onSelectTab }: BottomNavProps) {
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`flex-1 min-h-[44px] flex flex-col items-center justify-center py-1 transition-all rounded-xl focus:outline-none ${isActive
-                      ? 'text-[#c4863e] font-bold'
-                      : 'text-[var(--text-muted)] hover:text-[var(--foreground)] font-medium'
+                className={`flex-1 min-h-[56px] flex flex-col items-center justify-center py-1.5 transition-all rounded-2xl focus:outline-none ${isActive
+                      ? 'text-[#d48b38] dark:text-[#f59e0b] font-bold'
+                      : 'text-[var(--text-muted)] hover:text-[var(--foreground)] font-semibold'
               }`}
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <div className="relative">
-                  <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110 stroke-[2.2]' : 'stroke-[1.8]'}`} />
+                <div className="relative mb-1">
+                  <Icon className={`w-7 h-7 sm:w-8 sm:h-8 transition-transform ${isActive ? 'scale-110 stroke-[2.4]' : 'stroke-[1.9]'}`} />
                   {isActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-amber-400 rounded-full shadow-[0_0_4px_#f59e0b]" />
+                    <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#d48b38] dark:bg-amber-400 rounded-full shadow-[0_0_6px_#f59e0b]" />
                   )}
                 </div>
-                <span className="text-[11px] mt-1 tracking-tight leading-none">
+                <span className="text-xs sm:text-sm tracking-tight leading-tight">
                   {tab.label}
                 </span>
               </button>

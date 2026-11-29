@@ -9,6 +9,20 @@ export const BOAT_TIMEZONE = 'Europe/Istanbul';
 export const FUEL_CAPACITY_LITERS = 270;
 export const PUMPOUT_INTERVAL_DAYS = 20;
 
+/**
+ * Format co-owner display name from email or stored author string
+ * Returns either 'Erhan' or 'Ozalp'
+ */
+export function formatOwnerName(nameOrEmail?: string | null): string {
+  if (!nameOrEmail) return 'Ozalp';
+  const clean = nameOrEmail.trim().toLowerCase();
+  if (clean.includes('erhan')) return 'Erhan';
+  if (clean.includes('ozalp') || clean.includes('ozalph')) return 'Ozalp';
+  if (clean === 'co-owner' || clean === 'owner' || clean === 'demo-user') return 'Ozalp';
+  const prefix = nameOrEmail.split('@')[0].trim();
+  return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+}
+
 export const STATUS_COLORS: Record<StatusColorLevel, StatusColorInfo> = {
   green: {
     level: 'green',

@@ -22,7 +22,7 @@ export function EngineTile({
   gaugeColor,
 }: EngineTileProps) {
   const percent = gaugePercent !== null ? gaugePercent : 0;
-  const displayHours = currentHours !== null ? currentHours.toFixed(1) : '—';
+  const displayHours = currentHours !== null ? Math.round(currentHours) : '—';
   const remainingHours = targetHours !== null && currentHours !== null ? Math.max(0, targetHours - currentHours) : null;
 
   return (
@@ -51,11 +51,11 @@ export function EngineTile({
         </div>
 
         {/* Right side: Large number with HOURS under it */}
-        <div className="shrink-0 flex flex-col items-end justify-center">
-          <span className="text-4xl sm:text-5xl font-black text-[var(--foreground)] tracking-tight leading-none">
+        <div className="shrink-0 flex flex-col items-end justify-center pl-2">
+          <span className="text-5xl sm:text-6xl font-black text-[var(--foreground)] tracking-tighter leading-none">
             {displayHours}
           </span>
-          <span className="text-[11px] font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
+          <span className="text-[11px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
             HOURS
           </span>
         </div>

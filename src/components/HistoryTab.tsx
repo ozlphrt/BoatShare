@@ -13,7 +13,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { LogEntry, LogEntryKind } from '@/lib/types';
-import { formatTurkishDate } from '@/lib/calculations';
+import { formatTurkishDate, formatOwnerName } from '@/lib/calculations';
 
 interface HistoryTabProps {
   entries: LogEntry[];
@@ -223,16 +223,16 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
               )}
 
               {/* Author footer */}
-              <div className="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+              <div className="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs sm:text-sm text-[var(--text-muted)]">
                 <span className="flex items-center gap-1.5">
-                  <User className="w-3 h-3 text-[var(--text-muted)]" />
+                  <User className="w-3.5 h-3.5 text-amber-500" />
                   <span>Logged by:</span>
-                  <strong className="text-[var(--foreground)]">
-                    {entry.author_name || entry.author_email || 'Co-owner'}
+                  <strong className="text-[var(--foreground)] font-bold">
+                    {formatOwnerName(entry.author_name || entry.author_email)}
                   </strong>
                 </span>
 
-                <span title="Actual recorded timestamp">
+                <span title="Actual recorded timestamp" className="font-mono text-xs">
                   {new Date(entry.created_at).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
