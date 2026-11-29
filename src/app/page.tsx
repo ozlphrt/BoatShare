@@ -12,6 +12,7 @@ import { CheckInModal } from '@/components/CheckInModal';
 import { UpdateModal, UpdateTab } from '@/components/UpdateModal';
 import { MaintenanceTab } from '@/components/MaintenanceTab';
 import { HistoryTab } from '@/components/HistoryTab';
+import { EditLogModal } from '@/components/EditLogModal';
 import { ReceiptModal } from '@/components/ReceiptModal';
 import { GullukChartBackground } from '@/components/GullukChartBackground';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
@@ -48,6 +49,7 @@ export default function AppHome() {
   const [updateDefaultTab, setUpdateDefaultTab] = useState<UpdateTab>('refill');
   const [activeMaintJob, setActiveMaintJob] = useState<UpcomingMaintenanceJob | null>(null);
   const [viewingReceiptPath, setViewingReceiptPath] = useState<string | null>(null);
+  const [editingEntry, setEditingEntry] = useState<LogEntry | null>(null);
 
   // Day / Night Theme (Light / Dark)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -75,7 +77,7 @@ export default function AppHome() {
 
   // Swipe left / right navigation between tabs
   const touchStartRef = React.useRef<{ x: number; y: number; time: number } | null>(null);
-  const anyModalOpen = isCheckInOpen || isUpdateOpen || !!viewingReceiptPath || !!activeMaintJob;
+  const anyModalOpen = isCheckInOpen || isUpdateOpen || !!viewingReceiptPath || !!activeMaintJob || !!editingEntry;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (anyModalOpen || e.touches.length !== 1) return;
@@ -656,6 +658,59 @@ export default function AppHome() {
     setIsUpdateOpen(true);
   };
 
+  // Update existing log entry
+  const handleUpdateEntry = async (updatedEntry: LogEntry) => {
+    const supabase = createClient();
+    const { error } = await (supabase
+      .from('log_entries') as any)
+      .update({
+        event_date: updatedEntry.event_date,
+        engine_hours: updatedEntry.engine_hours,
+        fuel_left_liters: updatedEntry.fuel_left_liters,
+        fuel_added_liters: updatedEntry.fuel_added_liters,
+        tank_status: updatedEntry.tank_status,
+        job_name: updatedEntry.job_name,
+        cost: updatedEntry.cost,
+      })
+      .eq('id', updatedEntry.id);
+
+    if (error) {
+      console.warn('Supabase update log entry error, updating local state:', error.message);
+    }
+
+    // Update maintenance items if any
+    if (updatedEntry.items && updatedEntry.kind === 'maintenance') {
+      await (supabase.from('maintenance_items') as any).delete().eq('entry_id', updatedEntry.id);
+      if (updatedEntry.items.length > 0) {
+        await (supabase.from('maintenance_items') as any).insert(
+          updatedEntry.items.map((it, idx) => ({
+            entry_id: updatedEntry.id,
+            description: it.description,
+            sort_order: idx + 1,
+          }))
+        );
+      }
+    }
+
+    setEntries((prev) =>
+      prev.map((e) => (e.id === updatedEntry.id ? updatedEntry : e))
+    );
+    setLedTick((t) => t + 1);
+  };
+
+  // Delete existing log entry
+  const handleDeleteEntry = async (entryId: string) => {
+    const supabase = createClient();
+    const { error } = await (supabase.from('log_entries') as any).delete().eq('id', entryId);
+
+    if (error) {
+      console.warn('Supabase delete log entry error, updating local state:', error.message);
+    }
+
+    setEntries((prev) => prev.filter((e) => e.id !== entryId));
+    setLedTick((t) => t + 1);
+  };
+
   const getLedGlowClass = (colorHex: string) => {
     switch (colorHex) {
       case '#11875D':
@@ -674,7 +729,11 @@ export default function AppHome() {
   };
 
   return (
-      <div className="min-h-screen text-[var(--foreground)] pb-28 relative overflow-x-hidden transition-colors duration-200">
+      <div
+        className="min-h-screen text-[var(--foreground)] pb-28 relative overflow-x-hidden transition-colors duration-200 select-none touch-pan-y"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {/* Authentic Güllük Gulf Depth Isobars & Marine Chart Background */}
         <GullukChartBackground />
 
@@ -822,6 +881,7 @@ export default function AppHome() {
                     <HistoryTab
                       entries={entries}
                       onViewReceipt={(path) => setViewingReceiptPath(path)}
+                      onEditEntry={(entry) => setEditingEntry(entry)}
                     />
                   )}
                 </main>
@@ -858,6 +918,14 @@ export default function AppHome() {
                 <ReceiptModal
                   receiptPath={viewingReceiptPath}
                   onClose={() => setViewingReceiptPath(null)}
+                />
+
+                <EditLogModal
+                  isOpen={!!editingEntry}
+                  entry={editingEntry}
+                  onClose={() => setEditingEntry(null)}
+                  onSave={handleUpdateEntry}
+                  onDelete={handleDeleteEntry}
                 />
               </div>
               );

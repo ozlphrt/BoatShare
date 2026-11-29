@@ -12,6 +12,7 @@ import {
   User,
   Filter,
   Clock,
+  Pencil,
   CheckCircle2,
 } from 'lucide-react';
 import { LogEntry, LogEntryKind } from '@/lib/types';
@@ -20,9 +21,14 @@ import { formatTurkishDate, formatOwnerName } from '@/lib/calculations';
 interface HistoryTabProps {
   entries: LogEntry[];
   onViewReceipt: (path: string) => void;
+  onEditEntry: (entry: LogEntry) => void;
 }
 
-export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
+export function HistoryTab({
+  entries,
+  onViewReceipt,
+  onEditEntry,
+}: HistoryTabProps) {
   const [filterKind, setFilterKind] = useState<LogEntryKind | 'all'>('all');
 
   // Filter entries
@@ -35,25 +41,25 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
     switch (kind) {
       case 'checkin':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            <Compass className="w-3.5 h-3.5" /> Check in
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+            <Compass className="w-3.5 h-3.5" /> Check-in
           </span>
         );
       case 'refill':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
             <Fuel className="w-3.5 h-3.5" /> Refill
           </span>
         );
       case 'pumpout':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
             <Waves className="w-3.5 h-3.5" /> Pump-out
           </span>
         );
       case 'maintenance':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30">
             <Wrench className="w-3.5 h-3.5" /> Maintenance
           </span>
         );
@@ -63,17 +69,19 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
   return (
     <div className="space-y-4 pb-20">
       {/* Title */}
-      <div className="flex items-center gap-2.5">
-        <div className="p-2 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30">
-          <Clock className="w-5 h-5" />
-        </div>
-        <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
-            Boat Log History
-          </h2>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5 font-medium">
-            Chronological record of departures, refills, pump-outs and service
-          </p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30">
+            <Clock className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
+              Boat Log History
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5 font-medium">
+              Click any entry to edit or correct values
+            </p>
+          </div>
         </div>
       </div>
 
@@ -120,186 +128,28 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
           {filteredEntries.map((entry) => (
             <div
               key={entry.id}
-              className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200"
+              onClick={() => onEditEntry(entry)}
+              className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200 cursor-pointer hover:border-amber-500/50 hover:shadow-2xl active:scale-[0.99] group space-y-3.5"
             >
-              <div className="flex items-stretch justify-between">
-                {/* Left Section: Details */}
-                <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between space-y-3 min-w-0">
-                  {/* Header: Kind Badge & Date */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {getKindBadge(entry.kind)}
-                    <div className="flex items-center text-xs font-bold text-[var(--text-muted)] gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-amber-500" />
-                      <span className="text-[var(--foreground)]">{formatTurkishDate(entry.event_date)}</span>
-                    </div>
-                  </div>
-
-                  {/* Body Content by Kind */}
-                  {entry.kind === 'checkin' && (
-                    <div className="grid grid-cols-3 gap-2 pt-1">
-                      <div className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                        <span className="block text-[10px] uppercase font-bold text-[var(--text-muted)]">
-                          Engine
-                        </span>
-                        <span className="text-sm sm:text-base font-mono font-bold text-[var(--foreground)]">
-                          {entry.engine_hours?.toFixed(1)} h
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                        <span className="block text-[10px] uppercase font-bold text-[var(--text-muted)]">
-                          Fuel Left
-                        </span>
-                        <span className="text-sm sm:text-base font-mono font-bold text-[var(--foreground)]">
-                          {entry.fuel_left_liters?.toFixed(1)} L
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                        <span className="block text-[10px] uppercase font-bold text-[var(--text-muted)]">
-                          Tank
-                        </span>
-                        <span
-                          className={`text-xs sm:text-sm font-bold capitalize ${
-                            entry.tank_status === 'needed'
-                              ? 'text-rose-500'
-                              : entry.tank_status === 'soon'
-                              ? 'text-amber-500'
-                              : 'text-emerald-500'
-                          }`}
-                        >
-                          {entry.tank_status === 'needed'
-                            ? 'Pump needed'
-                            : entry.tank_status === 'soon'
-                            ? 'Pump soon'
-                            : 'OK'}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {entry.kind === 'refill' && (
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <div className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                        <span className="block text-[10px] uppercase font-bold text-[var(--text-muted)]">
-                          Added
-                        </span>
-                        <span className="text-sm sm:text-base font-mono font-bold text-emerald-500">
-                          +{entry.fuel_added_liters?.toFixed(1)} L
-                        </span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
-                        <span className="block text-[10px] uppercase font-bold text-[var(--text-muted)]">
-                          Total Left
-                        </span>
-                        <span className="text-sm sm:text-base font-mono font-bold text-[var(--foreground)]">
-                          {entry.fuel_left_liters?.toFixed(1)} L
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {entry.kind === 'pumpout' && (
-                    <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)] text-xs sm:text-sm text-[var(--foreground)]">
-                      Full waste tank pump-out completed. 20-day interval reset.
-                    </div>
-                  )}
-
-                  {entry.kind === 'maintenance' && (
-                    <div className="space-y-2 pt-1">
-                      <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-[var(--foreground)]">
-                        <span>{entry.job_name || 'Maintenance Task'}</span>
-                        {entry.engine_hours !== null && (
-                          <span className="font-mono text-[var(--text-muted)]">
-                            {entry.engine_hours.toFixed(1)} h
-                          </span>
-                        )}
-                      </div>
-
-                      {entry.items && entry.items.length > 0 && (
-                        <ul className="text-xs text-[var(--foreground)] space-y-1 pl-1 border-l-2 border-amber-500/40">
-                          {entry.items.map((it) => (
-                            <li key={it.id} className="pl-2">
-                              {it.description}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Author footer */}
-                  <div className="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <span className="flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Logged by:</span>
-                      <strong className="text-[var(--foreground)] font-bold">
-                        {formatOwnerName(entry.author_name || entry.author_email)}
-                      </strong>
-                    </span>
-
-                    <span title="Actual recorded timestamp" className="font-mono text-[11px]">
-                      {new Date(entry.created_at).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
+              {/* Top Header: Badge, Date, Edit Indicator, and Receipt */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  {getKindBadge(entry.kind)}
+                  <div className="flex items-center text-xs font-bold text-[var(--text-muted)] gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-amber-500" />
+                    <span className="text-[var(--foreground)]">{formatTurkishDate(entry.event_date)}</span>
                   </div>
                 </div>
 
-                {/* Right Shaded Bay: Hero stat / Cost / Receipt */}
-                <div className="w-[115px] sm:w-[135px] shrink-0 p-4 sm:p-5 flex flex-col items-end justify-center bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)]">
-                  {entry.cost ? (
-                    <>
-                      <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-500 leading-none">
-                        ₺{Number(entry.cost).toLocaleString('tr-TR')}
-                      </span>
-                      <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
-                        COST
-                      </span>
-                    </>
-                  ) : entry.kind === 'checkin' ? (
-                    <>
-                      <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-[var(--foreground)] leading-none">
-                        {entry.engine_hours !== null ? Math.round(entry.engine_hours) : '—'}
-                      </span>
-                      <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
-                        HOURS
-                      </span>
-                    </>
-                  ) : entry.kind === 'pumpout' ? (
-                    <>
-                      <span className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-emerald-500 leading-none">
-                        OK
-                      </span>
-                      <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
-                        CLEARED
-                      </span>
-                    </>
-                  ) : entry.kind === 'refill' ? (
-                    <>
-                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-emerald-500 leading-none">
-                        +{entry.fuel_added_liters ? Math.round(entry.fuel_added_liters) : '—'}
-                      </span>
-                      <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
-                        LITERS
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-                      <span className="text-[10px] sm:text-xs font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
-                        DONE
-                      </span>
-                    </>
-                  )}
-
+                <div className="flex items-center gap-2">
                   {entry.receipt_path && (
                     <button
                       type="button"
-                      onClick={() => onViewReceipt(entry.receipt_path!)}
-                      className="mt-2.5 px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-amber-500/20 text-[11px] font-bold text-amber-500 flex items-center gap-1 border border-amber-500/30 cursor-pointer transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onViewReceipt(entry.receipt_path!);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-amber-500/20 text-[11px] font-bold text-amber-500 flex items-center gap-1 border border-amber-500/30 cursor-pointer transition-colors"
                       aria-label="View receipt photo"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
@@ -307,7 +157,216 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
                       <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
                     </button>
                   )}
+
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-[var(--text-muted)] group-hover:text-amber-500 transition-colors">
+                    <Pencil className="w-3 h-3" />
+                    <span>Edit</span>
+                  </span>
                 </div>
+              </div>
+
+              {/* Big Numbers Body by Entry Kind */}
+
+              {/* 1. CHECK-IN */}
+              {entry.kind === 'checkin' && (
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
+                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                      Engine Hours
+                    </span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                        {entry.engine_hours !== null ? entry.engine_hours.toFixed(1) : '—'}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text-muted)]">h</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
+                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                      Fuel Left
+                    </span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                        {entry.fuel_left_liters !== null ? Math.round(entry.fuel_left_liters) : '—'}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)] flex flex-col justify-between">
+                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                      Tank Status
+                    </span>
+                    <div className="mt-1">
+                      <span
+                        className={`inline-block text-xs sm:text-sm font-black px-2 py-0.5 rounded-md ${
+                          entry.tank_status === 'needed'
+                            ? 'bg-rose-500/20 text-rose-500'
+                            : entry.tank_status === 'soon'
+                            ? 'bg-amber-500/20 text-amber-500'
+                            : 'bg-emerald-500/20 text-emerald-500'
+                        }`}
+                      >
+                        {entry.tank_status === 'needed'
+                          ? 'Pump Needed'
+                          : entry.tank_status === 'soon'
+                          ? 'Pump Soon'
+                          : 'OK'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 2. REFILL */}
+              {entry.kind === 'refill' && (
+                <div className={`grid ${entry.cost ? 'grid-cols-3' : 'grid-cols-2'} gap-2 sm:gap-3 pt-1`}>
+                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
+                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                      Fuel Added
+                    </span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-emerald-500">
+                        +{entry.fuel_added_liters !== null ? entry.fuel_added_liters.toFixed(1) : '—'}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
+                    <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                      Total in Tank
+                    </span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                        {entry.fuel_left_liters !== null ? Math.round(entry.fuel_left_liters) : '—'}
+                      </span>
+                      <span className="text-xs font-bold text-[var(--text-muted)]">L</span>
+                    </div>
+                  </div>
+
+                  {entry.cost ? (
+                    <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)]">
+                      <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                        Expense
+                      </span>
+                      <div className="mt-1">
+                        <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-500">
+                          ₺{Number(entry.cost).toLocaleString('tr-TR')}
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+
+              {/* 3. PUMP-OUT */}
+              {entry.kind === 'pumpout' && (
+                <div className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--card-border)] flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-sky-500/15 text-sky-500 border border-sky-500/30">
+                      <Waves className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm sm:text-base font-black text-[var(--foreground)]">
+                        Waste Tank Pump-out
+                      </h4>
+                      <p className="text-xs text-[var(--text-muted)] font-medium">
+                        Discharged & emptied in port
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-500 leading-none block">
+                      OK
+                    </span>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">
+                      CLEARED
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* 4. MAINTENANCE */}
+              {entry.kind === 'maintenance' && (
+                <div className="space-y-3 pt-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                        Service
+                      </span>
+                      <h4 className="text-base sm:text-lg font-black text-[var(--foreground)] mt-0.5">
+                        {entry.job_name || 'Maintenance Task'}
+                      </h4>
+                    </div>
+
+                    <div className="flex items-center gap-4 text-right">
+                      {entry.engine_hours !== null && (
+                        <div>
+                          <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                            Meter
+                          </span>
+                          <div className="flex items-baseline gap-1 mt-0.5 justify-end">
+                            <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-[var(--foreground)]">
+                              {Math.round(entry.engine_hours)}
+                            </span>
+                            <span className="text-xs font-bold text-[var(--text-muted)]">h</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {entry.cost ? (
+                        <div>
+                          <span className="block text-[10px] sm:text-xs uppercase font-extrabold text-[var(--text-muted)] tracking-wider">
+                            Cost
+                          </span>
+                          <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-500 mt-0.5 block">
+                            ₺{Number(entry.cost).toLocaleString('tr-TR')}
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {entry.items && entry.items.length > 0 && (
+                    <div className="pt-2 border-t border-[var(--card-border)]">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                        Work performed:
+                      </p>
+                      <ul className="space-y-1">
+                        {entry.items.map((it) => (
+                          <li
+                            key={it.id}
+                            className="text-xs text-[var(--foreground)] flex items-start gap-1.5"
+                          >
+                            <span className="text-amber-500 font-bold">•</span>
+                            <span>{it.description}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Author footer */}
+              <div className="pt-2 border-t border-[var(--card-border)] flex items-center justify-between text-xs text-[var(--text-muted)]">
+                <span className="flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Logged by:</span>
+                  <strong className="text-[var(--foreground)] font-bold">
+                    {formatOwnerName(entry.author_name || entry.author_email)}
+                  </strong>
+                </span>
+
+                <span title="Actual recorded timestamp" className="font-mono text-[11px]">
+                  {new Date(entry.created_at).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
               </div>
             </div>
           ))}
