@@ -83,6 +83,13 @@ export default function AppHome() {
         return;
       }
 
+      // Ensure user is claimed/assigned to the boat
+      try {
+        await supabase.rpc('claim_or_create_initial_boat');
+      } catch (rpcErr) {
+        console.warn('Boat claim check:', rpcErr);
+      }
+
       // 1. Fetch boat
       const { data: boatData, error: boatErr } = await supabase
         .from('boats')
