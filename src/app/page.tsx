@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Anchor, Compass, LogOut, RefreshCw } from 'lucide-react';
+import { Anchor, Compass, LogOut, RefreshCw, Settings } from 'lucide-react';
 import { RockerSwitch } from '@/components/RockerSwitch';
 import { SanitationTile } from '@/components/SanitationTile';
 import { EngineTile } from '@/components/EngineTile';
@@ -13,7 +13,8 @@ import { UpdateModal, UpdateTab } from '@/components/UpdateModal';
 import { MaintenanceTab } from '@/components/MaintenanceTab';
 import { HistoryTab } from '@/components/HistoryTab';
 import { ReceiptModal } from '@/components/ReceiptModal';
-import { createClient } from '@/lib/supabase/client';
+import { SupabaseConfigModal } from '@/components/SupabaseConfigModal';
+import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
 import {
   calculateSanitationStatus,
   calculateFuelStatus,
@@ -46,6 +47,7 @@ export default function AppHome() {
   const [updateDefaultTab, setUpdateDefaultTab] = useState<UpdateTab>('refill');
   const [activeMaintJob, setActiveMaintJob] = useState<UpcomingMaintenanceJob | null>(null);
   const [viewingReceiptPath, setViewingReceiptPath] = useState<string | null>(null);
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
 
   // Dynamic LED tick trigger
   const [ledTick, setLedTick] = useState<number>(0);
@@ -59,6 +61,14 @@ export default function AppHome() {
   const loadBoatData = useCallback(async () => {
     try {
       setIsLoading(true);
+      const creds = getSupabaseCredentials();
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+
+      if (!creds.isConfigured) {
+        setIsLoading(false);
+        return;
+      }
+
       const supabase = createClient();
 
       // Check current user
@@ -66,11 +76,9 @@ export default function AppHome() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
-
       if (user) {
         setUserEmail(user.email ?? 'Co-owner');
-      } else if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      } else {
         window.location.href = `${basePath}/login/`;
         return;
       }
@@ -620,6 +628,15 @@ export default function AppHome() {
           <div className="flex items-center gap-1">
             <button
               type="button"
+              onClick={() => setIsConfigModalOpen(true)}
+              className="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Database Settings"
+              title="Database Settings"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
               onClick={() => loadBoatData()}
               className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Refresh Data"
@@ -767,6 +784,12 @@ export default function AppHome() {
       <ReceiptModal
         receiptPath={viewingReceiptPath}
         onClose={() => setViewingReceiptPath(null)}
+      />
+
+      <SupabaseConfigModal
+        isOpen={isConfigModalOpen}
+        onClose={() => setIsConfigModalOpen(false)}
+        onConfigured={loadBoatData}
       />
     </div>
   );

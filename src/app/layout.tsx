@@ -8,19 +8,22 @@ const manrope = Manrope({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const isProd = process.env.NODE_ENV === 'production';
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (isProd ? '/MYBOYS' : '');
+
 export const metadata: Metadata = {
   title: "MYBOYS · Boat Log",
   description: "Shared vessel log and maintenance tracking for MYBOYS co-owners",
   applicationName: "MYBOYS",
-  manifest: "/manifest.json",
+  manifest: `${basePath}/manifest.json`,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "MYBOYS",
   },
   icons: {
-    icon: "/icons/icon-192.png",
-    apple: "/icons/apple-icon.png",
+    icon: `${basePath}/icons/icon-192.png`,
+    apple: `${basePath}/icons/apple-icon.png`,
   },
 };
 

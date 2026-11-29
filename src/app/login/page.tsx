@@ -1,19 +1,34 @@
 'use client';
 
-import { useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
-import { Anchor, Compass, Mail, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
+import { Anchor, Compass, Mail, CheckCircle2, AlertCircle, ArrowRight, Settings, Database } from 'lucide-react';
+import { SupabaseConfigModal } from '@/components/SupabaseConfigModal';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+  const [isConfigured, setIsConfigured] = useState(true);
+
+  useEffect(() => {
+    const creds = getSupabaseCredentials();
+    setIsConfigured(creds.isConfigured);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) {
       setErrorMessage('Please enter a valid email address.');
+      return;
+    }
+
+    const creds = getSupabaseCredentials();
+    if (!creds.isConfigured) {
+      setIsConfigModalOpen(true);
+      setErrorMessage('Please connect your Supabase project before signing in.');
       return;
     }
 
@@ -67,11 +82,36 @@ export default function LoginPage() {
             <p className="text-xs text-slate-400">Shared Co-Owner Vessel Log</p>
           </div>
         </div>
-        <Compass className="w-6 h-6 text-slate-600" />
+
+        <button
+          type="button"
+          onClick={() => setIsConfigModalOpen(true)}
+          className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-amber-400 border border-slate-700/60 transition-colors"
+          title="Supabase Settings"
+          aria-label="Database Settings"
+        >
+          <Settings className="w-5 h-5" />
+        </button>
       </header>
 
       {/* Main Card */}
       <main className="w-full max-w-md mx-auto my-auto z-10">
+        {!isConfigured && (
+          <div className="mb-4 p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-between gap-3 shadow-lg">
+            <div className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>Supabase project not connected yet.</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsConfigModalOpen(true)}
+              className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 shrink-0 transition-colors"
+            >
+              Connect
+            </button>
+          </div>
+        )}
+
         <div className="bg-[#0F172E] border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/60 backdrop-blur-sm relative">
           {/* Subtle brass anchor accent corner */}
           <div className="absolute top-4 right-4 text-amber-500/20 pointer-events-none">
@@ -163,6 +203,13 @@ export default function LoginPage() {
         <p>MYBOYS · Vessel Operations & Maintenance Log</p>
         <p className="text-[11px] mt-0.5 text-slate-400">Timezone: Europe/Istanbul</p>
       </footer>
+
+      {/* Supabase Connection Modal */}
+      <SupabaseConfigModal
+        isOpen={isConfigModalOpen}
+        onClose={() => setIsConfigModalOpen(false)}
+        onConfigured={() => setIsConfigured(true)}
+      />
     </div>
   );
 }
