@@ -1,0 +1,7 @@
+-- Sample seed file for MYBOYS
+-- Once a boat is created, default recommended marine maintenance schedules can be inserted:
+-- 1) Engine Oil & Filter Change: 100 hours
+-- 2) Fuel Filters: 100 hours
+-- 3) Raw Water Impeller: 12 months
+-- 4) Zinc Anodes Inspection: 6 months
+-- 5) Transmission Fluid: 250 hours

@@ -1,0 +1,767 @@
+'use client';
+
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Anchor, Compass, LogOut, RefreshCw } from 'lucide-react';
+import { RockerSwitch } from '@/components/RockerSwitch';
+import { SanitationTile } from '@/components/SanitationTile';
+import { EngineTile } from '@/components/EngineTile';
+import { FuelTile } from '@/components/FuelTile';
+import { UpcomingMaintenance } from '@/components/UpcomingMaintenance';
+import { BottomNav, NavTab } from '@/components/BottomNav';
+import { CheckInModal } from '@/components/CheckInModal';
+import { UpdateModal, UpdateTab } from '@/components/UpdateModal';
+import { MaintenanceTab } from '@/components/MaintenanceTab';
+import { HistoryTab } from '@/components/HistoryTab';
+import { ReceiptModal } from '@/components/ReceiptModal';
+import { createClient } from '@/lib/supabase/client';
+import {
+  calculateSanitationStatus,
+  calculateFuelStatus,
+  calculateCheckInLed,
+  calculateUpdateLed,
+  evaluateUpcomingMaintenance,
+  calculateHourServiceStatus,
+  getTodayTurkey,
+  getLatestLogEntry,
+} from '@/lib/calculations';
+import {
+  Boat,
+  LogEntry,
+  MaintenanceSchedule,
+  TankStatus,
+  UpcomingMaintenanceJob,
+} from '@/lib/types';
+
+export default function AppHome() {
+  const [currentTab, setCurrentTab] = useState<NavTab>('overview');
+  const [boat, setBoat] = useState<Boat | null>(null);
+  const [entries, setEntries] = useState<LogEntry[]>([]);
+  const [schedules, setSchedules] = useState<MaintenanceSchedule[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  // Modals
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [isUpdateOpen, setIsUpdateOpen] = useState(false);
+  const [updateDefaultTab, setUpdateDefaultTab] = useState<UpdateTab>('refill');
+  const [activeMaintJob, setActiveMaintJob] = useState<UpcomingMaintenanceJob | null>(null);
+  const [viewingReceiptPath, setViewingReceiptPath] = useState<string | null>(null);
+
+  // Dynamic LED tick trigger
+  const [ledTick, setLedTick] = useState<number>(0);
+  const [todayTurkey, setTodayTurkey] = useState<string>('2026-11-29');
+
+  useEffect(() => {
+    setTodayTurkey(getTodayTurkey());
+  }, []);
+
+  // Fetch initial boat data and entries
+  const loadBoatData = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const supabase = createClient();
+
+      // Check current user
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user) {
+        setUserEmail(user.email ?? 'Co-owner');
+      }
+
+      // 1. Fetch boat
+      const { data: boatData, error: boatErr } = await supabase
+        .from('boats')
+        .select('*')
+        .limit(1)
+        .maybeSingle();
+
+      if (boatErr) {
+        console.warn('Could not fetch boat from Supabase:', boatErr.message);
+      }
+
+      let currentBoat = boatData;
+      if (!currentBoat) {
+        // Fallback default boat
+        currentBoat = {
+          id: '00000000-0000-0000-0000-000000000001',
+          name: 'MYBOYS',
+          fuel_capacity_liters: 270,
+          pumpout_interval_days: 20,
+          timezone: 'Europe/Istanbul',
+          created_at: new Date().toISOString(),
+        };
+      }
+      setBoat(currentBoat);
+
+      // 2. Fetch maintenance schedules
+      const { data: schedulesData } = await supabase
+        .from('maintenance_schedules')
+        .select('*')
+        .eq('boat_id', currentBoat.id)
+        .order('created_at', { ascending: true });
+
+      setSchedules(schedulesData ?? []);
+
+      // 3. Fetch log entries with itemized work items
+      const { data: logData, error: logErr } = await supabase
+        .from('log_entries')
+        .select(`
+          *,
+          items:maintenance_items(*)
+        `)
+        .eq('boat_id', currentBoat.id)
+        .order('event_date', { ascending: false })
+        .order('created_at', { ascending: false });
+
+      if (logErr) {
+        console.warn('Log entries error:', logErr.message);
+      }
+
+      setEntries(logData ?? []);
+    } catch (err) {
+      console.error('Error loading boat data:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  // Periodic recalculation and focus recalculation
+  useEffect(() => {
+    loadBoatData();
+
+    // Recalculate every 60 seconds while open
+    const interval = setInterval(() => {
+      setLedTick((t) => t + 1);
+    }, 60000);
+
+    // Recalculate when app regains focus
+    const handleFocus = () => {
+      setLedTick((t) => t + 1);
+      loadBoatData();
+    };
+
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [loadBoatData]);
+
+  // Derived latest readings
+  // Latest Check-in
+  const latestCheckin = useMemo(() => {
+    return getLatestLogEntry(entries, 'checkin');
+  }, [entries]);
+
+  // Latest Pumpout
+  const latestPumpout = useMemo(() => {
+    const pumpouts = entries.filter((e) => e.kind === 'pumpout');
+    return pumpouts.sort((a, b) => {
+      if (a.event_date !== b.event_date) {
+        return b.event_date.localeCompare(a.event_date);
+      }
+      return b.created_at.localeCompare(a.created_at);
+    })[0];
+  }, [entries]);
+
+  // Latest Fuel reading (from checkin or refill)
+  const latestFuelEntry = useMemo(() => {
+    const fuelEntries = entries.filter(
+      (e) => e.fuel_left_liters !== null && (e.kind === 'checkin' || e.kind === 'refill')
+    );
+    return fuelEntries.sort((a, b) => {
+      if (a.event_date !== b.event_date) {
+        return b.event_date.localeCompare(a.event_date);
+      }
+      return b.created_at.localeCompare(a.created_at);
+    })[0];
+  }, [entries]);
+
+  // Latest Engine reading (from checkin or maintenance)
+  const latestEngineEntry = useMemo(() => {
+    const engEntries = entries.filter(
+      (e) => e.engine_hours !== null && (e.kind === 'checkin' || e.kind === 'maintenance')
+    );
+    return engEntries.sort((a, b) => {
+      if (a.event_date !== b.event_date) {
+        return b.event_date.localeCompare(a.event_date);
+      }
+      return b.created_at.localeCompare(a.created_at);
+    })[0];
+  }, [entries]);
+
+  const currentEngineHours = latestEngineEntry?.engine_hours ?? null;
+  const currentFuelLeft = latestFuelEntry?.fuel_left_liters ?? null;
+  const lastPumpoutDate = latestPumpout?.event_date ?? null;
+
+  // Most recent reported tank status from checkin
+  const latestReportedTankStatus = latestCheckin?.tank_status ?? null;
+
+  // 1. Sanitation calculation
+  const sanitationStatus = useMemo(() => {
+    return calculateSanitationStatus(
+      lastPumpoutDate,
+      latestReportedTankStatus,
+      todayTurkey
+    );
+  }, [lastPumpoutDate, latestReportedTankStatus, todayTurkey]);
+
+  // 2. Fuel calculation
+  const fuelStatus = useMemo(() => {
+    return calculateFuelStatus(currentFuelLeft);
+  }, [currentFuelLeft]);
+
+  // 3. Upcoming maintenance jobs
+  const maintenanceEntries = useMemo(() => {
+    return entries.filter((e) => e.kind === 'maintenance');
+  }, [entries]);
+
+  const upcomingJobs = useMemo(() => {
+    return evaluateUpcomingMaintenance(
+      schedules,
+      maintenanceEntries,
+      currentEngineHours,
+      todayTurkey
+    );
+  }, [schedules, maintenanceEntries, currentEngineHours, todayTurkey]);
+
+  // Nearest hour-based service target for Engine gauge
+  const nearestHourJob = useMemo(() => {
+    const hourJobs = upcomingJobs.filter(
+      (j) => j.schedule.interval_type === 'hours' && j.targetReading !== undefined
+    );
+    if (hourJobs.length === 0) return null;
+    return hourJobs.sort((a, b) => (a.targetReading ?? 0) - (b.targetReading ?? 0))[0];
+  }, [upcomingJobs]);
+
+  const engineGaugePercent = useMemo(() => {
+    if (!nearestHourJob || currentEngineHours === null || !nearestHourJob.targetReading) {
+      return null;
+    }
+    const ratio = (currentEngineHours / nearestHourJob.targetReading) * 100;
+    return Math.max(0, Math.min(100, Math.round(ratio)));
+  }, [nearestHourJob, currentEngineHours]);
+
+  const engineGaugeColor = useMemo(() => {
+    if (!nearestHourJob) return fuelStatus.color;
+    return calculateHourServiceStatus(nearestHourJob.remainingUnits);
+  }, [nearestHourJob, fuelStatus.color]);
+
+  // Rocker LED states
+  // Latest check-in timestamp across both owners
+  const latestCheckinTimestamp = useMemo(() => {
+    if (!latestCheckin) return null;
+    return latestCheckin.created_at;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestCheckin, ledTick]);
+
+  const checkInLed = useMemo(() => {
+    return calculateCheckInLed(latestCheckinTimestamp);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestCheckinTimestamp, ledTick]);
+
+  const updateLed = useMemo(() => {
+    const sanitationLvl = lastPumpoutDate ? sanitationStatus.color.level : null;
+    const fuelLvl = currentFuelLeft !== null ? fuelStatus.color.level : null;
+    const engineLvl = nearestHourJob ? engineGaugeColor.level : null;
+    const maintLevels = upcomingJobs.map((j) => j.color.level);
+
+    return calculateUpdateLed(sanitationLvl, fuelLvl, engineLvl, maintLevels);
+  }, [
+    lastPumpoutDate,
+    sanitationStatus.color.level,
+    currentFuelLeft,
+    fuelStatus.color.level,
+    nearestHourJob,
+    engineGaugeColor.level,
+    upcomingJobs,
+  ]);
+
+  // SAVE HANDLERS
+  const handleSaveCheckIn = async (data: {
+    eventDate: string;
+    engineHours: number;
+    fuelLeft: number;
+    tankStatus: TankStatus;
+  }) => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const newEntry: Partial<LogEntry> = {
+      boat_id: boat?.id,
+      created_by: user?.id || '00000000-0000-0000-0000-000000000000',
+      kind: 'checkin',
+      event_date: data.eventDate,
+      created_at: new Date().toISOString(),
+      engine_hours: data.engineHours,
+      fuel_left_liters: data.fuelLeft,
+      tank_status: data.tankStatus,
+    };
+
+    const { data: saved, error } = await supabase
+      .from('log_entries')
+      .insert(newEntry)
+      .select('*, items:maintenance_items(*)')
+      .single();
+
+    if (error) {
+      console.warn('Supabase save error, updating local state:', error.message);
+      // Local fallback for offline/preview
+      const mockSaved: LogEntry = {
+        id: crypto.randomUUID(),
+        boat_id: boat?.id || '00000000-0000-0000-0000-000000000001',
+        created_by: user?.id || 'demo-user',
+        kind: 'checkin',
+        event_date: data.eventDate,
+        created_at: new Date().toISOString(),
+        engine_hours: data.engineHours,
+        fuel_left_liters: data.fuelLeft,
+        fuel_added_liters: null,
+        tank_status: data.tankStatus,
+        schedule_id: null,
+        job_name: null,
+        receipt_path: null,
+        author_name: userEmail?.split('@')[0] || 'Co-owner',
+      };
+      setEntries((prev) => [mockSaved, ...prev]);
+    } else if (saved) {
+      setEntries((prev) => [saved, ...prev]);
+    }
+
+    setLedTick((t) => t + 1);
+  };
+
+  const handleSaveRefill = async (data: {
+    eventDate: string;
+    litersAdded: number;
+    fuelLeftAfter: number;
+  }) => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const newEntry: Partial<LogEntry> = {
+      boat_id: boat?.id,
+      created_by: user?.id || '00000000-0000-0000-0000-000000000000',
+      kind: 'refill',
+      event_date: data.eventDate,
+      created_at: new Date().toISOString(),
+      fuel_added_liters: data.litersAdded,
+      fuel_left_liters: data.fuelLeftAfter,
+    };
+
+    const { data: saved, error } = await supabase
+      .from('log_entries')
+      .insert(newEntry)
+      .select('*, items:maintenance_items(*)')
+      .single();
+
+    if (error) {
+      console.warn('Supabase refill error, local fallback:', error.message);
+      const mockSaved: LogEntry = {
+        id: crypto.randomUUID(),
+        boat_id: boat?.id || '00000000-0000-0000-0000-000000000001',
+        created_by: user?.id || 'demo-user',
+        kind: 'refill',
+        event_date: data.eventDate,
+        created_at: new Date().toISOString(),
+        engine_hours: null,
+        fuel_left_liters: data.fuelLeftAfter,
+        fuel_added_liters: data.litersAdded,
+        tank_status: null,
+        schedule_id: null,
+        job_name: null,
+        receipt_path: null,
+        author_name: userEmail?.split('@')[0] || 'Co-owner',
+      };
+      setEntries((prev) => [mockSaved, ...prev]);
+    } else if (saved) {
+      setEntries((prev) => [saved, ...prev]);
+    }
+
+    setLedTick((t) => t + 1);
+  };
+
+  const handleSavePumpout = async (data: { eventDate: string }) => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const newEntry: Partial<LogEntry> = {
+      boat_id: boat?.id,
+      created_by: user?.id || '00000000-0000-0000-0000-000000000000',
+      kind: 'pumpout',
+      event_date: data.eventDate,
+      created_at: new Date().toISOString(),
+      tank_status: 'ok',
+    };
+
+    const { data: saved, error } = await supabase
+      .from('log_entries')
+      .insert(newEntry)
+      .select('*, items:maintenance_items(*)')
+      .single();
+
+    if (error) {
+      console.warn('Supabase pumpout error, local fallback:', error.message);
+      const mockSaved: LogEntry = {
+        id: crypto.randomUUID(),
+        boat_id: boat?.id || '00000000-0000-0000-0000-000000000001',
+        created_by: user?.id || 'demo-user',
+        kind: 'pumpout',
+        event_date: data.eventDate,
+        created_at: new Date().toISOString(),
+        engine_hours: null,
+        fuel_left_liters: null,
+        fuel_added_liters: null,
+        tank_status: 'ok',
+        schedule_id: null,
+        job_name: null,
+        receipt_path: null,
+        author_name: userEmail?.split('@')[0] || 'Co-owner',
+      };
+      setEntries((prev) => [mockSaved, ...prev]);
+    } else if (saved) {
+      setEntries((prev) => [saved, ...prev]);
+    }
+
+    setLedTick((t) => t + 1);
+  };
+
+  const handleSaveMaintenance = async (data: {
+    entryId: string;
+    eventDate: string;
+    scheduleId?: string;
+    jobName: string;
+    engineHours?: number;
+    workItems: string[];
+    receiptFile?: File | null;
+  }) => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    let receiptPath: string | null = null;
+
+    // 1. Upload photo if present to private bucket: {boat_id}/{entry_id}/{filename}
+    if (data.receiptFile && boat) {
+      const ext = data.receiptFile.name.split('.').pop() || 'jpg';
+      receiptPath = `${boat.id}/${data.entryId}/receipt.${ext}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from('receipts')
+        .upload(receiptPath, data.receiptFile, {
+          cacheControl: '3600',
+          upsert: true,
+        });
+
+      if (uploadErr) {
+        throw new Error(`Receipt photo upload failed: ${uploadErr.message}`);
+      }
+    }
+
+    // 2. Save log entry and maintenance items together
+    try {
+      const entryPayload: Partial<LogEntry> = {
+        id: data.entryId,
+        boat_id: boat?.id,
+        created_by: user?.id || '00000000-0000-0000-0000-000000000000',
+        kind: 'maintenance',
+        event_date: data.eventDate,
+        created_at: new Date().toISOString(),
+        schedule_id: data.scheduleId || null,
+        job_name: data.jobName,
+        engine_hours: data.engineHours !== undefined ? data.engineHours : null,
+        receipt_path: receiptPath,
+      };
+
+      const { data: savedEntry, error: entryErr } = await supabase
+        .from('log_entries')
+        .insert(entryPayload)
+        .select()
+        .single();
+
+      if (entryErr) {
+        // Rollback uploaded photo if DB insert failed
+        if (receiptPath) {
+          await supabase.storage.from('receipts').remove([receiptPath]);
+        }
+        throw entryErr;
+      }
+
+      // 3. Insert itemized work items
+      if (data.workItems.length > 0) {
+        const itemsToInsert = data.workItems.map((desc, idx) => ({
+          entry_id: data.entryId,
+          description: desc,
+          sort_order: idx,
+        }));
+
+        await supabase.from('maintenance_items').insert(itemsToInsert);
+      }
+
+      await loadBoatData();
+    } catch (err) {
+      console.error('Error saving maintenance:', err);
+      throw err;
+    }
+  };
+
+  const handleCreateSchedule = async (data: {
+    name: string;
+    intervalType: 'hours' | 'months';
+    intervalValue: number;
+    initialReading?: number;
+    initialDate?: string;
+  }) => {
+    const supabase = createClient();
+    const payload = {
+      boat_id: boat?.id,
+      name: data.name,
+      interval_type: data.intervalType,
+      interval_value: data.intervalValue,
+      initial_reading: data.initialReading !== undefined ? data.initialReading : null,
+      initial_date: data.initialDate || null,
+    };
+
+    const { data: created, error } = await supabase
+      .from('maintenance_schedules')
+      .insert(payload)
+      .select()
+      .single();
+
+    if (error) {
+      console.warn('Supabase create schedule error, local fallback:', error.message);
+      const mockSchedule: MaintenanceSchedule = {
+        id: crypto.randomUUID(),
+        boat_id: boat?.id || '00000000-0000-0000-0000-000000000001',
+        name: data.name,
+        interval_type: data.intervalType,
+        interval_value: data.intervalValue,
+        initial_reading: data.initialReading ?? null,
+        initial_date: data.initialDate ?? null,
+        created_at: new Date().toISOString(),
+      };
+      setSchedules((prev) => [...prev, mockSchedule]);
+    } else if (created) {
+      setSchedules((prev) => [...prev, created]);
+    }
+  };
+
+  // Sign out handler
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    window.location.href = '/login';
+  };
+
+  // Open Log Completion from Upcoming section
+  const handleLogUpcomingCompletion = (job: UpcomingMaintenanceJob) => {
+    setActiveMaintJob(job);
+    setUpdateDefaultTab('maintenance');
+    setIsUpdateOpen(true);
+  };
+
+  const getLedGlowClass = (colorHex: string) => {
+    switch (colorHex) {
+      case '#11875D':
+        return 'led-glow-green';
+      case '#F4CF4F':
+        return 'led-glow-yellow';
+      case '#FF9B54':
+        return 'led-glow-orange';
+      case '#F65C66':
+        return 'led-glow-red';
+      case '#C5324B':
+        return 'led-glow-deep-red';
+      default:
+        return 'led-glow-amber';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#080E1E] text-slate-100 pb-24 chart-grid">
+      {/* Top Header */}
+      <header className="sticky top-0 z-30 bg-[#0A1024]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+        <div className="max-w-md mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#111A33] border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-md">
+              <Anchor className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm font-extrabold uppercase tracking-widest text-white">
+                  {boat?.name || 'MYBOYS'}
+                </h1>
+                <span className="text-[10px] font-mono text-amber-400 bg-amber-400/10 px-1 py-0.2 rounded border border-amber-400/20">
+                  LOG
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 truncate max-w-[150px]">
+                {userEmail}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => loadBoatData()}
+              className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Refresh Data"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-amber-400' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Sign Out"
+              title="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Viewport Container */}
+      <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
+        {/* OVERVIEW TAB */}
+        {currentTab === 'overview' && (
+          <>
+            {/* Top Wide Mechanical Rockers: Check In & Update Side-by-Side */}
+            <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
+              <RockerSwitch
+                label="Check in"
+                sublabel="Pre-departure"
+                ledColorHex={checkInLed.color}
+                ledGlowClass={getLedGlowClass(checkInLed.color)}
+                ledTextLabel={checkInLed.label}
+                onClick={() => setIsCheckInOpen(true)}
+                icon={<Compass className="w-5 h-5 stroke-[2]" />}
+              />
+
+              <RockerSwitch
+                label="Update"
+                sublabel="Fuel / Waste / Job"
+                ledColorHex={updateLed.color}
+                ledGlowClass={getLedGlowClass(updateLed.color)}
+                ledTextLabel={updateLed.label}
+                onClick={() => {
+                  setActiveMaintJob(null);
+                  setUpdateDefaultTab('refill');
+                  setIsUpdateOpen(true);
+                }}
+                icon={<Anchor className="w-5 h-5 stroke-[2]" />}
+              />
+            </section>
+
+            {/* Sanitation Tank Tile */}
+            <section aria-label="Sanitation Tank Status">
+              <SanitationTile
+                lastPumpoutDate={lastPumpoutDate}
+                tankStatus={latestReportedTankStatus}
+                daysLeft={sanitationStatus.daysLeft}
+                statusText={sanitationStatus.statusText}
+                color={sanitationStatus.color}
+              />
+            </section>
+
+            {/* Engine Hours & Fuel Left Tiles Side-by-Side */}
+            <section className="grid grid-cols-2 gap-3" aria-label="Engine and Fuel Meters">
+              <EngineTile
+                currentHours={currentEngineHours}
+                readingDate={latestEngineEntry?.event_date ?? null}
+                targetHours={nearestHourJob?.targetReading ?? null}
+                targetJobName={nearestHourJob?.schedule.name ?? null}
+                gaugePercent={engineGaugePercent}
+                gaugeColor={engineGaugeColor}
+              />
+
+              <FuelTile
+                litersLeft={currentFuelLeft}
+                readingDate={latestFuelEntry?.event_date ?? null}
+                percent={fuelStatus.percent}
+                color={fuelStatus.color}
+              />
+            </section>
+
+            {/* Upcoming Maintenance Section */}
+            <section aria-label="Upcoming Maintenance Schedule">
+              <UpcomingMaintenance
+                jobs={upcomingJobs}
+                onLogCompletion={handleLogUpcomingCompletion}
+                onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
+              />
+            </section>
+          </>
+        )}
+
+        {/* MAINTENANCE TAB */}
+        {currentTab === 'maintenance' && (
+          <MaintenanceTab
+            schedules={schedules}
+            completedMaintenance={maintenanceEntries}
+            upcomingJobs={upcomingJobs}
+            currentEngineHours={currentEngineHours}
+            onOpenUpdateWithJob={handleLogUpcomingCompletion}
+            onCreateSchedule={handleCreateSchedule}
+            onViewReceipt={(path) => setViewingReceiptPath(path)}
+          />
+        )}
+
+        {/* HISTORY TAB */}
+        {currentTab === 'history' && (
+          <HistoryTab
+            entries={entries}
+            onViewReceipt={(path) => setViewingReceiptPath(path)}
+          />
+        )}
+      </main>
+
+      {/* Fixed Bottom Navigation */}
+      <BottomNav currentTab={currentTab} onSelectTab={(tab) => setCurrentTab(tab)} />
+
+      {/* Modals */}
+      <CheckInModal
+        isOpen={isCheckInOpen}
+        onClose={() => setIsCheckInOpen(false)}
+        lastPumpoutDate={lastPumpoutDate}
+        latestEngineHours={currentEngineHours}
+        latestFuelLeft={currentFuelLeft}
+        onSave={handleSaveCheckIn}
+      />
+
+      <UpdateModal
+        isOpen={isUpdateOpen}
+        onClose={() => {
+          setIsUpdateOpen(false);
+          setActiveMaintJob(null);
+        }}
+        defaultTab={updateDefaultTab}
+        initialMaintenanceJob={activeMaintJob}
+        schedules={schedules}
+        latestFuelLeft={currentFuelLeft}
+        latestEngineHours={currentEngineHours}
+        onSaveRefill={handleSaveRefill}
+        onSavePumpout={handleSavePumpout}
+        onSaveMaintenance={handleSaveMaintenance}
+      />
+
+      <ReceiptModal
+        receiptPath={viewingReceiptPath}
+        onClose={() => setViewingReceiptPath(null)}
+      />
+    </div>
+  );
+}
