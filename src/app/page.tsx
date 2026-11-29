@@ -75,14 +75,26 @@ export default function AppHome() {
   const [ledTick, setLedTick] = useState<number>(0);
   const [todayTurkey, setTodayTurkey] = useState<string>('2026-11-29');
 
-  // Swipe left / right navigation between tabs
-  const touchStartRef = React.useRef<{ x: number; y: number; time: number } | null>(null);
+  // Sliding carousel navigation between tabs
+  const tabList = useMemo<NavTab[]>(() => ['overview', 'maintenance', 'history'], []);
+  const activeTabIndex = Math.max(0, tabList.indexOf(currentTab));
+
+  const [dragOffset, setDragOffset] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const touchStartRef = React.useRef<{
+    x: number;
+    y: number;
+    time: number;
+    isSwiping?: boolean;
+    isScrolling?: boolean;
+  } | null>(null);
+
   const anyModalOpen = isCheckInOpen || isUpdateOpen || !!viewingReceiptPath || !!activeMaintJob || !!editingEntry;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (anyModalOpen || e.touches.length !== 1) return;
     const target = e.target as HTMLElement | null;
-    // Don't intercept intentional horizontal scroll containers (e.g. History filter chips)
+    // Don't intercept intentional horizontal scroll containers or form controls
     if (target?.closest('.overflow-x-auto, input, textarea, select')) return;
 
     touchStartRef.current = {
@@ -92,32 +104,61 @@ export default function AppHome() {
     };
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!touchStartRef.current || anyModalOpen || e.changedTouches.length !== 1) {
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchStartRef.current || anyModalOpen || e.touches.length !== 1) return;
+
+    const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+    const diffX = currentX - touchStartRef.current.x;
+    const diffY = currentY - touchStartRef.current.y;
+
+    if (touchStartRef.current.isScrolling) return;
+
+    if (!touchStartRef.current.isSwiping) {
+      if (Math.abs(diffX) > 8 && Math.abs(diffX) > Math.abs(diffY)) {
+        touchStartRef.current.isSwiping = true;
+        setIsDragging(true);
+      } else if (Math.abs(diffY) > 8) {
+        touchStartRef.current.isScrolling = true;
+        return;
+      }
+    }
+
+    if (touchStartRef.current.isSwiping) {
+      let offset = diffX;
+      if (activeTabIndex === 0 && diffX > 0) {
+        offset = diffX * 0.25;
+      } else if (activeTabIndex === tabList.length - 1 && diffX < 0) {
+        offset = diffX * 0.25;
+      }
+      setDragOffset(offset);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStartRef.current || anyModalOpen) {
       touchStartRef.current = null;
+      setIsDragging(false);
+      setDragOffset(0);
       return;
     }
 
-    const deltaX = e.changedTouches[0].clientX - touchStartRef.current.x;
-    const deltaY = e.changedTouches[0].clientY - touchStartRef.current.y;
-    const deltaTime = Date.now() - touchStartRef.current.time;
+    const isSwiping = touchStartRef.current.isSwiping;
+    const deltaX = dragOffset;
+
     touchStartRef.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
 
-    // Detect definitive horizontal swipe:
-    // Min 45px distance, horizontal at least 1.4x greater than vertical, under 650ms
-    if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4 && deltaTime < 650) {
-      const tabs: NavTab[] = ['overview', 'maintenance', 'history'];
-      const currentIndex = tabs.indexOf(currentTab);
-
-      if (deltaX < 0) {
-        // Swiped Left -> Move to Next Tab
-        if (currentIndex < tabs.length - 1) {
-          setCurrentTab(tabs[currentIndex + 1]);
+    if (isSwiping) {
+      const threshold = 40;
+      if (deltaX < -threshold) {
+        if (activeTabIndex < tabList.length - 1) {
+          setCurrentTab(tabList[activeTabIndex + 1]);
         }
-      } else {
-        // Swiped Right -> Move to Previous Tab
-        if (currentIndex > 0) {
-          setCurrentTab(tabs[currentIndex - 1]);
+      } else if (deltaX > threshold) {
+        if (activeTabIndex > 0) {
+          setCurrentTab(tabList[activeTabIndex - 1]);
         }
       }
     }
@@ -732,6 +773,7 @@ export default function AppHome() {
       <div
         className="min-h-screen text-[var(--foreground)] pb-28 relative overflow-x-hidden transition-colors duration-200 select-none touch-pan-y"
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {/* Authentic Güllük Gulf Depth Isobars & Marine Chart Background */}
@@ -791,100 +833,115 @@ export default function AppHome() {
             </div>
           </header>
 
-          {/* Main Viewport Container */}
-          <main className="relative z-10 max-w-md mx-auto px-4 pt-4 space-y-4">
-                  {/* OVERVIEW TAB */}
-                  {currentTab === 'overview' && (
-                    <>
-                      {/* Top Action Buttons with Status Light Bars */}
-                      <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
-                        <RockerSwitch
-                          label="Check In"
-                          ledColorHex={checkInLed.color}
-                          ledGlowClass={getLedGlowClass(checkInLed.color)}
-                          ledTextLabel={checkInLed.label}
-                          onClick={() => setIsCheckInOpen(true)}
-                        />
-
-                        <RockerSwitch
-                          label="Update"
-                          ledColorHex={updateLed.color}
-                          ledGlowClass={getLedGlowClass(updateLed.color)}
-                          ledTextLabel={updateLed.label}
-                          onClick={() => {
-                            setActiveMaintJob(null);
-                            setUpdateDefaultTab('refill');
-                            setIsUpdateOpen(true);
-                          }}
-                        />
-                      </section>
-
-                      {/* Sanitation Tank Tile */}
-                      <section aria-label="Sanitation Tank Status">
-                        <SanitationTile
-                          lastPumpoutDate={lastPumpoutDate}
-                          tankStatus={latestReportedTankStatus}
-                          daysLeft={sanitationStatus.daysLeft}
-                          statusText={sanitationStatus.statusText}
-                          color={sanitationStatus.color}
-                        />
-                      </section>
-
-                      {/* Fuel Left Tile - Swapped above Engine Hours */}
-                      <section aria-label="Fuel Tank Level">
-                        <FuelTile
-                          litersLeft={currentFuelLeft}
-                          readingDate={latestFuelEntry?.event_date ?? null}
-                          percent={fuelStatus.percent}
-                          color={fuelStatus.color}
-                        />
-                      </section>
-
-                      {/* Engine Hours Tile */}
-                      <section aria-label="Engine Hours">
-                        <EngineTile
-                          currentHours={currentEngineHours}
-                          readingDate={latestEngineEntry?.event_date ?? null}
-                          targetHours={nearestHourJob?.targetReading ?? null}
-                          targetJobName={nearestHourJob?.schedule.name ?? null}
-                          gaugePercent={engineGaugePercent}
-                          gaugeColor={engineGaugeColor}
-                        />
-                      </section>
-
-                      {/* Upcoming Maintenance Section */}
-                      <section aria-label="Upcoming Maintenance Schedule">
-                        <UpcomingMaintenance
-                          jobs={upcomingJobs}
-                          onLogCompletion={handleLogUpcomingCompletion}
-                          onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
-                        />
-                      </section>
-                    </>
-                  )}
-
-                  {/* MAINTENANCE TAB */}
-                  {currentTab === 'maintenance' && (
-                    <MaintenanceTab
-                      schedules={schedules}
-                      completedMaintenance={maintenanceEntries}
-                      upcomingJobs={upcomingJobs}
-                      currentEngineHours={currentEngineHours}
-                      onOpenUpdateWithJob={handleLogUpcomingCompletion}
-                      onCreateSchedule={handleCreateSchedule}
-                      onViewReceipt={(path) => setViewingReceiptPath(path)}
+          {/* Sliding Tab Carousel Container */}
+          <div className="relative z-10 w-full overflow-hidden">
+            <div
+              className={`flex items-start w-full ${
+                isDragging
+                  ? 'transition-none'
+                  : 'transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]'
+              }`}
+              style={{
+                transform: `translateX(calc(-${activeTabIndex * 100}% + ${dragOffset}px))`,
+              }}
+            >
+              {/* TAB 0: OVERVIEW */}
+              <div className="w-full shrink-0">
+                <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
+                  {/* Top Action Buttons with Status Light Bars */}
+                  <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
+                    <RockerSwitch
+                      label="Check In"
+                      ledColorHex={checkInLed.color}
+                      ledGlowClass={getLedGlowClass(checkInLed.color)}
+                      ledTextLabel={checkInLed.label}
+                      onClick={() => setIsCheckInOpen(true)}
                     />
-                  )}
 
-                  {/* HISTORY TAB */}
-                  {currentTab === 'history' && (
-                    <HistoryTab
-                      entries={entries}
-                      onViewReceipt={(path) => setViewingReceiptPath(path)}
-                      onEditEntry={(entry) => setEditingEntry(entry)}
+                    <RockerSwitch
+                      label="Update"
+                      ledColorHex={updateLed.color}
+                      ledGlowClass={getLedGlowClass(updateLed.color)}
+                      ledTextLabel={updateLed.label}
+                      onClick={() => {
+                        setActiveMaintJob(null);
+                        setUpdateDefaultTab('refill');
+                        setIsUpdateOpen(true);
+                      }}
                     />
-                  )}
+                  </section>
+
+                  {/* Sanitation Tank Tile */}
+                  <section aria-label="Sanitation Tank Status">
+                    <SanitationTile
+                      lastPumpoutDate={lastPumpoutDate}
+                      tankStatus={latestReportedTankStatus}
+                      daysLeft={sanitationStatus.daysLeft}
+                      statusText={sanitationStatus.statusText}
+                      color={sanitationStatus.color}
+                    />
+                  </section>
+
+                  {/* Fuel Left Tile - Swapped above Engine Hours */}
+                  <section aria-label="Fuel Tank Level">
+                    <FuelTile
+                      litersLeft={currentFuelLeft}
+                      readingDate={latestFuelEntry?.event_date ?? null}
+                      percent={fuelStatus.percent}
+                      color={fuelStatus.color}
+                    />
+                  </section>
+
+                  {/* Engine Hours Tile */}
+                  <section aria-label="Engine Hours">
+                    <EngineTile
+                      currentHours={currentEngineHours}
+                      readingDate={latestEngineEntry?.event_date ?? null}
+                      targetHours={nearestHourJob?.targetReading ?? null}
+                      targetJobName={nearestHourJob?.schedule.name ?? null}
+                      gaugePercent={engineGaugePercent}
+                      gaugeColor={engineGaugeColor}
+                    />
+                  </section>
+
+                  {/* Upcoming Maintenance Section */}
+                  <section aria-label="Upcoming Maintenance Schedule">
+                    <UpcomingMaintenance
+                      jobs={upcomingJobs}
+                      onLogCompletion={handleLogUpcomingCompletion}
+                      onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
+                    />
+                  </section>
                 </main>
+              </div>
+
+              {/* TAB 1: MAINTENANCE */}
+              <div className="w-full shrink-0">
+                <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
+                  <MaintenanceTab
+                    schedules={schedules}
+                    completedMaintenance={maintenanceEntries}
+                    upcomingJobs={upcomingJobs}
+                    currentEngineHours={currentEngineHours}
+                    onOpenUpdateWithJob={handleLogUpcomingCompletion}
+                    onCreateSchedule={handleCreateSchedule}
+                    onViewReceipt={(path) => setViewingReceiptPath(path)}
+                  />
+                </main>
+              </div>
+
+              {/* TAB 2: HISTORY */}
+              <div className="w-full shrink-0">
+                <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
+                  <HistoryTab
+                    entries={entries}
+                    onViewReceipt={(path) => setViewingReceiptPath(path)}
+                    onEditEntry={(entry) => setEditingEntry(entry)}
+                  />
+                </main>
+              </div>
+            </div>
+          </div>
 
                 {/* Fixed Bottom Navigation */}
                 <BottomNav currentTab={currentTab} onSelectTab={(tab) => setCurrentTab(tab)} />
