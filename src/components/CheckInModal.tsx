@@ -90,7 +90,7 @@ export function CheckInModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
       <div
-        className="w-full max-w-lg bg-[#0F172E] border border-slate-700 sm:rounded-2xl rounded-t-2xl shadow-2xl p-6 overflow-y-auto max-h-[90vh] text-slate-100"
+        className="w-full max-w-lg bg-[#151b26] border border-[#232d3d] sm:rounded-2xl rounded-t-2xl shadow-2xl p-6 overflow-y-auto max-h-[90vh] text-slate-100"
         role="dialog"
         aria-labelledby="checkin-title"
       >

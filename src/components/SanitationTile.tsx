@@ -41,7 +41,7 @@ export function SanitationTile({
   };
 
   return (
-    <div className="w-full rounded-2xl bg-[#0F172E] border border-slate-800 p-4 sm:p-5 shadow-lg shadow-black/30 relative overflow-hidden">
+    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-4 sm:p-5 shadow-lg relative overflow-hidden">
       {/* Decorative subtle background icon */}
       <div className="absolute top-3 right-3 text-slate-800/40 pointer-events-none">
         <Waves className="w-12 h-12 stroke-[1.2]" />

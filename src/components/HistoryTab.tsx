@@ -89,10 +89,10 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
             key={tab.id}
             type="button"
             onClick={() => setFilterKind(tab.id)}
-            className={`min-h-[38px] px-3 py-1.5 rounded-xl font-bold transition-all shrink-0 border ${
+            className={`min-h-[38px] px-3 py-1.5 rounded-xl font-semibold transition-all shrink-0 border ${
               filterKind === tab.id
-                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-sm'
-                : 'bg-[#0F172E] text-slate-400 border-slate-800 hover:text-white'
+                ? 'bg-[#222c3d] text-slate-100 border-[#2e3b50] shadow-sm'
+                : 'bg-[#151b26] text-slate-400 border-[#232d3d] hover:text-white'
             }`}
           >
             {tab.label}
@@ -102,7 +102,7 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
 
       {/* Entries List */}
       {filteredEntries.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-[#0F172E] border border-slate-800 text-center text-slate-400 text-xs">
+        <div className="p-8 rounded-2xl bg-[#151b26] border border-[#232d3d] text-center text-slate-400 text-sm">
           No records match the selected filter.
         </div>
       ) : (
@@ -110,7 +110,7 @@ export function HistoryTab({ entries, onViewReceipt }: HistoryTabProps) {
           {filteredEntries.map((entry) => (
             <div
               key={entry.id}
-              className="rounded-2xl bg-[#0F172E] border border-slate-800 p-4 shadow-md space-y-2.5 transition-colors hover:border-slate-700"
+              className="rounded-2xl bg-[#151b26] border border-[#232d3d] p-4 shadow-md space-y-2.5 transition-colors hover:border-slate-700"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">

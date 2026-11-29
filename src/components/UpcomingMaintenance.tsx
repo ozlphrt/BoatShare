@@ -38,7 +38,7 @@ export function UpcomingMaintenance({
       </div>
 
       {jobs.length === 0 ? (
-        <div className="w-full rounded-2xl bg-[#0F172E] border border-slate-800 p-5 text-center shadow-lg shadow-black/20">
+        <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-5 text-center shadow-lg">
           <Wrench className="w-8 h-8 text-slate-600 mx-auto mb-2 stroke-[1.5]" />
           <p className="text-sm font-semibold text-slate-300">No maintenance schedules yet</p>
           <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
@@ -59,7 +59,7 @@ export function UpcomingMaintenance({
             return (
               <div
                 key={job.schedule.id}
-                className="w-full rounded-2xl bg-[#0F172E] border border-slate-800 shadow-md shadow-black/20 overflow-hidden relative group"
+                className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] shadow-md overflow-hidden relative group"
               >
                 <div className="p-4 sm:p-4.5 flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">

@@ -23,7 +23,7 @@ export function EngineTile({
   gaugeColor,
 }: EngineTileProps) {
   return (
-    <div className="w-full rounded-2xl bg-[#0F172E] border border-slate-800 p-4 sm:p-5 shadow-lg shadow-black/30 flex flex-col justify-between relative overflow-hidden">
+    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-4 sm:p-5 shadow-lg flex flex-col justify-between relative overflow-hidden">
       <div>
         <div className="flex items-center gap-2 mb-2">
           <div className="p-1.5 rounded-lg bg-indigo-950/60 text-indigo-400 border border-indigo-800/50">

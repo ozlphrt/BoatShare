@@ -605,24 +605,24 @@ export default function AppHome() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080E1E] text-slate-100 pb-24 chart-grid">
+    <div className="min-h-screen bg-[#0d121c] text-slate-100 pb-24 chart-grid">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-[#0A1024]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+      <header className="sticky top-0 z-30 bg-[#121824]/95 backdrop-blur-md border-b border-[#232d3d] px-4 py-3">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#111A33] border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-md">
-              <Anchor className="w-4 h-4" />
+            <div className="w-9 h-9 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
+              <Anchor className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="text-sm font-extrabold uppercase tracking-widest text-white">
+                <h1 className="text-base font-extrabold uppercase tracking-wider text-slate-100">
                   {boat?.name || 'MYBOYS'}
                 </h1>
-                <span className="text-[10px] font-mono text-amber-400 bg-amber-400/10 px-1 py-0.2 rounded border border-amber-400/20">
+                <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
                   LOG
                 </span>
               </div>
-              <p className="text-[10px] text-slate-400 truncate max-w-[150px]">
+              <p className="text-xs text-slate-400 truncate max-w-[170px]">
                 {userEmail}
               </p>
             </div>

@@ -110,7 +110,7 @@ export function MaintenanceTab({
         <button
           type="button"
           onClick={() => setShowAddSchedule((prev) => !prev)}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-amber-950/40"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] text-[#0d121c] font-semibold text-xs flex items-center gap-1.5 transition-all shadow-sm"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>New Schedule</span>
@@ -121,9 +121,9 @@ export function MaintenanceTab({
       {showAddSchedule && (
         <form
           onSubmit={handleCreateSubmit}
-          className="rounded-2xl bg-[#0F172E] border border-amber-500/40 p-5 shadow-xl space-y-4 animate-fade-in"
+          className="rounded-2xl bg-[#151b26] border border-[#232d3d] p-5 shadow-xl space-y-4 animate-fade-in"
         >
-          <h3 className="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-[#c4863e] flex items-center gap-2">
             <Plus className="w-4 h-4" />
             Add Recurring Maintenance Schedule
           </h3>
@@ -233,7 +233,7 @@ export function MaintenanceTab({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5"
+              className="flex-1 min-h-[44px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] text-[#0d121c] font-semibold text-xs flex items-center justify-center gap-1.5"
             >
               {isSubmitting ? (
                 <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />

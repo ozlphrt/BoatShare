@@ -2,14 +2,14 @@
 @source "../**/*.{js,ts,jsx,tsx}";
 
 :root {
-  --background: #080e1e;
+  --background: #0d121c;
   --foreground: #f1f5f9;
-  --surface-navy: #0f172e;
-  --surface-navy-light: #16203d;
-  --surface-navy-dark: #0a1024;
-  --navy-border: #1e293b;
-  --navy-border-highlight: #334155;
-  --brass: #d4a373;
+  --surface-navy: #151b26;
+  --surface-navy-light: #1c2433;
+  --surface-navy-dark: #0a0e16;
+  --navy-border: #232d3d;
+  --navy-border-highlight: #364459;
+  --brass: #c4863e;
 }
 
 @theme inline {
@@ -24,13 +24,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Faint Nautical Chart Grid Background */
+/* Subtle Nautical Chart Grid Background */
 .chart-grid {
   background-image: 
-    radial-gradient(circle at 50% 0%, rgba(20, 35, 75, 0.4) 0%, transparent 75%),
     linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-size: 32px 32px, 32px 32px;
 }
 
 /* Mechanical Rocker Switch Styles */

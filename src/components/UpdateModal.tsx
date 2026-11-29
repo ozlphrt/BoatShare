@@ -262,7 +262,7 @@ export function UpdateModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
       <div
-        className="w-full max-w-lg bg-[#0F172E] border border-slate-700 sm:rounded-2xl rounded-t-2xl shadow-2xl p-6 overflow-y-auto max-h-[90vh] text-slate-100"
+        className="w-full max-w-lg bg-[#151b26] border border-[#232d3d] sm:rounded-2xl rounded-t-2xl shadow-2xl p-6 overflow-y-auto max-h-[90vh] text-slate-100"
         role="dialog"
         aria-labelledby="update-title"
       >
@@ -287,13 +287,13 @@ export function UpdateModal({
         </div>
 
         {/* Tab Navigation Menu */}
-        <div className="grid grid-cols-3 gap-2 mt-4 p-1 bg-[#090D1A] rounded-xl border border-slate-800">
+        <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 bg-[#0e131d] rounded-xl border border-[#202938]">
           <button
             type="button"
             onClick={() => setActiveTab('refill')}
-            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'refill'
-                ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
+                ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -304,9 +304,9 @@ export function UpdateModal({
           <button
             type="button"
             onClick={() => setActiveTab('pumpout')}
-            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'pumpout'
-                ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
+                ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -317,9 +317,9 @@ export function UpdateModal({
           <button
             type="button"
             onClick={() => setActiveTab('maintenance')}
-            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-h-[44px] py-2 px-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'maintenance'
-                ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
+                ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -410,7 +410,7 @@ export function UpdateModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-900/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                className="flex-1 min-h-[48px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
@@ -664,7 +664,7 @@ export function UpdateModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 min-h-[48px] rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-900/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                className="flex-1 min-h-[48px] rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />

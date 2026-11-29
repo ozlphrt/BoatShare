@@ -13,9 +13,6 @@ import {
   ArrowRight,
   Settings,
   Database,
-  ShieldCheck,
-  UserPlus,
-  LogIn,
   KeyRound,
 } from 'lucide-react';
 import { SupabaseConfigModal } from '@/components/SupabaseConfigModal';
@@ -35,7 +32,6 @@ export default function LoginPage() {
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
   const [isConfigured, setIsConfigured] = useState(true);
 
-  // Load remembered email on mount
   useEffect(() => {
     const creds = getSupabaseCredentials();
     setIsConfigured(creds.isConfigured);
@@ -93,7 +89,7 @@ export default function LoginPage() {
       });
 
       if (!signInError && signInData?.session) {
-        // Check if MFA (TOTP / Google Authenticator) is required
+        // Check for MFA (Google Authenticator)
         const { data: mfaData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (mfaData && mfaData.nextLevel === 'aal2' && mfaData.currentLevel !== 'aal2') {
           const factors = await supabase.auth.mfa.listFactors();
@@ -104,13 +100,12 @@ export default function LoginPage() {
             setIsLoading(false);
             setStatusMessage({
               type: 'info',
-              text: 'Enter the 6-digit verification code from your Google Authenticator app.',
+              text: 'Enter the 6-digit code from Google Authenticator.',
             });
             return;
           }
         }
 
-        // Successfully logged in
         await handleSuccessRedirect(cleanEmail);
         return;
       }
@@ -119,12 +114,12 @@ export default function LoginPage() {
         if (signInError.message.toLowerCase().includes('email not confirmed')) {
           setStatusMessage({
             type: 'error',
-            text: 'Email not confirmed yet. In Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" for instant password login.',
+            text: 'Email not confirmed yet. Disable "Confirm email" in Supabase Authentication settings for instant login.',
           });
         } else {
           setStatusMessage({
             type: 'error',
-            text: 'Invalid email or password. Note: If your email was registered earlier via magic link, it has no password set yet. Please delete the user in Supabase Dashboard -> Authentication -> Users so you can register fresh with your password.',
+            text: 'Invalid email or password. If you haven’t set a password yet, please use Create Account.',
           });
         }
       }
@@ -146,7 +141,7 @@ export default function LoginPage() {
       return;
     }
     if (!password || password.length < 6) {
-      setStatusMessage({ type: 'error', text: 'Password must be at least 6 characters long.' });
+      setStatusMessage({ type: 'error', text: 'Password must be at least 6 characters.' });
       return;
     }
 
@@ -169,28 +164,13 @@ export default function LoginPage() {
       if (error) {
         if (
           error.message.toLowerCase().includes('user already registered') ||
-          error.message.toLowerCase().includes('already exists') ||
           (error as { code?: string }).code === 'user_already_exists'
         ) {
           setStatusMessage({
             type: 'error',
-            text: 'This email is already registered! Please switch to "Sign In" and enter your existing password, or reset it in Supabase Dashboard -> Authentication -> Users.',
+            text: 'This email is already registered. Please use Sign In.',
           });
           setMode('signin');
-        } else if (
-          (error as { code?: string }).code === 'weak_password' ||
-          error.message.toLowerCase().includes('weak') ||
-          error.message.toLowerCase().includes('6 characters')
-        ) {
-          setStatusMessage({
-            type: 'error',
-            text: 'Password must be at least 6 characters long.',
-          });
-        } else if (error.message.toLowerCase().includes('rate limit')) {
-          setStatusMessage({
-            type: 'error',
-            text: 'Supabase email rate limit reached. In your Supabase Dashboard -> Authentication -> Providers -> Email, turn OFF "Confirm email" to enable instant registration without emails.',
-          });
         } else {
           setStatusMessage({ type: 'error', text: error.message });
         }
@@ -205,7 +185,7 @@ export default function LoginPage() {
 
       setStatusMessage({
         type: 'success',
-        text: 'Account created! (Tip: Turn off "Confirm email" in Supabase -> Authentication -> Providers -> Email to skip confirmation emails).',
+        text: 'Account created! Please check your email or disable "Confirm email" in Supabase for instant access.',
       });
       setIsLoading(false);
     } catch (err: unknown) {
@@ -242,40 +222,34 @@ export default function LoginPage() {
     } catch (err: unknown) {
       setStatusMessage({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Invalid 2FA code. Please check Google Authenticator.',
+        text: err instanceof Error ? err.message : 'Invalid code from Google Authenticator.',
       });
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[#080E1E] text-slate-100 px-4 py-8 relative overflow-hidden chart-grid">
-      {/* Background nautical chart accents */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none chart-lines" />
-      <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-600/5 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-amber-500/5 blur-3xl pointer-events-none" />
-
-      {/* Top Header */}
-      <header className="w-full max-w-md mx-auto pt-4 flex items-center justify-between z-10">
+    <div className="min-h-screen flex flex-col justify-between bg-[#0d121c] text-slate-100 px-4 py-8 chart-grid">
+      {/* Header */}
+      <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-[#111A33] border border-amber-500/30 flex items-center justify-center shadow-lg shadow-black/40 text-amber-400">
+          <div className="w-10 h-10 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
             <Anchor className="w-5 h-5" />
           </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-wider uppercase text-slate-100 flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-wider uppercase text-slate-100">
               MYBOYS
-              <span className="text-xs font-mono font-medium tracking-normal text-amber-400/90 px-1.5 py-0.5 rounded bg-amber-400/10 border border-amber-400/20">
-                LOG
-              </span>
             </h1>
-            <p className="text-xs text-slate-400">Shared Co-Owner Vessel Log</p>
+            <span className="text-xs font-mono font-medium text-[#c4863e] px-1.5 py-0.5 rounded bg-[#c4863e]/10 border border-[#c4863e]/25">
+              LOG
+            </span>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => setIsConfigModalOpen(true)}
-          className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-amber-400 border border-slate-700/60 transition-colors"
+          className="p-2.5 rounded-xl bg-[#17202d] hover:bg-[#1f2b3d] text-slate-400 hover:text-slate-200 border border-slate-700/60 transition-colors"
           title="Supabase Settings"
           aria-label="Database Settings"
         >
@@ -284,45 +258,40 @@ export default function LoginPage() {
       </header>
 
       {/* Main Card */}
-      <main className="w-full max-w-md mx-auto my-auto z-10 py-6">
+      <main className="w-full max-w-md mx-auto my-auto z-10 py-4">
         {!isConfigured && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-between gap-3 shadow-lg">
+          <div className="mb-4 p-3 rounded-xl bg-amber-950/30 border border-amber-600/30 text-sm text-amber-200 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Supabase project not connected yet.</span>
+              <Database className="w-4 h-4 text-[#c4863e] shrink-0" />
+              <span>Database not connected.</span>
             </div>
             <button
               type="button"
               onClick={() => setIsConfigModalOpen(true)}
-              className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold hover:bg-amber-400 shrink-0 transition-colors"
+              className="px-3 py-1 rounded-lg bg-[#b87c3a] text-slate-950 font-semibold hover:bg-[#a66f33] shrink-0 transition-colors text-xs"
             >
               Connect
             </button>
           </div>
         )}
 
-        <div className="bg-[#0F172E] border border-slate-800/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/60 backdrop-blur-sm relative">
-          <div className="absolute top-4 right-4 text-amber-500/15 pointer-events-none">
-            <Anchor className="w-8 h-8 rotate-12" />
-          </div>
-
-          {/* Mode Tabs */}
+        <div className="bg-[#151b26] border border-[#232d3d] rounded-2xl p-6 sm:p-7 shadow-xl relative">
+          {/* Tabs */}
           {mode !== 'totp' ? (
-            <div className="grid grid-cols-2 gap-1 p-1 bg-[#090D1A] rounded-xl border border-slate-800 mb-6">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#0e131d] rounded-xl border border-[#202938] mb-6">
               <button
                 type="button"
                 onClick={() => {
                   setMode('signin');
                   setStatusMessage(null);
                 }}
-                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                className={`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
                   mode === 'signin'
-                    ? 'bg-amber-500 text-slate-950 shadow-md'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In / Enter</span>
+                Sign In
               </button>
               <button
                 type="button"
@@ -330,21 +299,20 @@ export default function LoginPage() {
                   setMode('signup');
                   setStatusMessage(null);
                 }}
-                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                className={`py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
                   mode === 'signup'
-                    ? 'bg-amber-500 text-slate-950 shadow-md'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#222c3d] text-slate-100 border border-[#2e3b50] shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Create Account</span>
+                Create Account
               </button>
             </div>
           ) : (
-            <div className="mb-6 flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5 uppercase tracking-wider">
-                <ShieldCheck className="w-4 h-4" />
-                Two-Factor Authentication
+            <div className="mb-5 flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                <KeyRound className="w-4 h-4 text-[#c4863e]" />
+                Two-Factor Code
               </span>
               <button
                 type="button"
@@ -352,61 +320,51 @@ export default function LoginPage() {
                   setMode('signin');
                   setStatusMessage(null);
                 }}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-sm text-slate-400 hover:text-slate-200"
               >
-                Cancel
+                Back
               </button>
             </div>
           )}
 
-          {/* Title and Description */}
-          <div className="mb-5">
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              {mode === 'totp'
-                ? 'Google Authenticator'
-                : mode === 'signin'
-                ? 'Sign In / Register'
-                : 'Create Co-Owner Account'}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
-              {mode === 'totp'
-                ? 'Enter the 6-digit code from Google Authenticator.'
-                : mode === 'signin'
-                ? 'Enter email and password. First-time users are registered automatically.'
-                : 'Set your password to register your account in the database.'}
-            </p>
-          </div>
+          {/* Title */}
+          <h2 className="text-2xl font-bold text-slate-100 mb-5">
+            {mode === 'totp'
+              ? 'Google Authenticator'
+              : mode === 'signin'
+              ? 'Sign In'
+              : 'Create Account'}
+          </h2>
 
-          {/* Alert / Notification Banner */}
+          {/* Alert Message */}
           {statusMessage && (
             <div
-              className={`mb-4 p-3.5 rounded-xl border text-xs sm:text-sm flex items-start gap-2.5 ${
+              className={`mb-5 p-3.5 rounded-xl border text-sm flex items-start gap-2.5 ${
                 statusMessage.type === 'error'
-                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                  ? 'bg-rose-950/30 border-rose-500/30 text-rose-200'
                   : statusMessage.type === 'success'
-                  ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
-                  : 'bg-blue-950/40 border-blue-500/40 text-blue-200'
+                  ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-200'
+                  : 'bg-slate-800/50 border-slate-700 text-slate-200'
               }`}
             >
               {statusMessage.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               )}
               <span className="leading-relaxed">{statusMessage.text}</span>
             </div>
           )}
 
-          {/* Form: Sign In or Sign Up */}
+          {/* Sign In or Sign Up Form */}
           {mode !== 'totp' ? (
             <form onSubmit={mode === 'signin' ? handleSignIn : handleSignUp} className="space-y-4">
-              {/* Email */}
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
+                  className="block text-sm font-medium text-slate-200 mb-1.5"
                 >
-                  Email Address
+                  Email
                 </label>
                 <div className="relative">
                   <input
@@ -415,24 +373,25 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="captain@example.com"
+                    placeholder="name@example.com"
                     autoComplete="email"
-                    className="w-full h-12 px-4 pl-11 rounded-xl bg-[#090D1A] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 text-sm sm:text-base transition-all"
+                    className="w-full h-13 px-4 pl-11 rounded-xl bg-[#0e131d] border border-[#263345] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#425570] text-base transition-colors"
                   />
-                  <Mail className="w-5 h-5 text-slate-500 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <Mail className="w-5 h-5 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
                 </div>
               </div>
 
-              {/* Password */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="password"
-                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                    className="block text-sm font-medium text-slate-200"
                   >
                     Password
                   </label>
-                  <span className="text-[11px] text-amber-400/80">Min 6 characters</span>
+                  {mode === 'signup' && (
+                    <span className="text-xs text-slate-400">Min 6 characters</span>
+                  )}
                 </div>
                 <div className="relative">
                   <input
@@ -441,74 +400,74 @@ export default function LoginPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'signup' ? 'Choose a password' : '••••••••'}
+                    placeholder="••••••••"
                     autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    className="w-full h-12 px-4 pl-11 pr-11 rounded-xl bg-[#090D1A] border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 text-sm sm:text-base transition-all"
+                    className="w-full h-13 px-4 pl-11 pr-11 rounded-xl bg-[#0e131d] border border-[#263345] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#425570] text-base transition-colors"
                   />
-                  <Lock className="w-5 h-5 text-slate-500 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <Lock className="w-5 h-5 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300 p-0.5 focus:outline-none"
+                    className="absolute right-3.5 top-3.5 text-slate-500 hover:text-slate-300 p-1"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                   </button>
                 </div>
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 mt-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+                className="w-full h-13 mt-2 rounded-xl bg-[#b87c3a] hover:bg-[#a66f33] active:bg-[#96632c] text-[#0d121c] font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
               >
                 {isLoading ? (
                   <span className="inline-flex items-center gap-2">
-                    <span className="w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                    Connecting...
+                    <span className="w-5 h-5 border-2 border-[#0d121c] border-t-transparent rounded-full animate-spin" />
+                    Please wait...
                   </span>
                 ) : (
                   <>
-                    <span>{mode === 'signin' ? 'Sign In / Register' : 'Create Account'}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{mode === 'signin' ? 'Sign In' : 'Create Account'}</span>
+                    <ArrowRight className="w-5 h-5" />
                   </>
                 )}
               </button>
 
-              {/* Helper Links */}
               <div className="pt-2 text-center">
                 {mode === 'signin' ? (
-                  <p className="text-xs text-slate-400">
-                    Entering for the first time? Just enter your desired password and click{' '}
-                    <span className="text-amber-400 font-semibold">Sign In / Register</span>.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('signup');
+                      setStatusMessage(null);
+                    }}
+                    className="text-sm text-slate-400 hover:text-[#c4863e] transition-colors"
+                  >
+                    Need an account? Create one
+                  </button>
                 ) : (
-                  <p className="text-xs text-slate-400">
-                    Already created your password?{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('signin');
-                        setStatusMessage(null);
-                      }}
-                      className="text-amber-400 font-semibold hover:underline"
-                    >
-                      Sign In here
-                    </button>
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('signin');
+                      setStatusMessage(null);
+                    }}
+                    className="text-sm text-slate-400 hover:text-[#c4863e] transition-colors"
+                  >
+                    Already have an account? Sign in
+                  </button>
                 )}
               </div>
             </form>
           ) : (
-            /* Form: Google Authenticator TOTP Verification */
+            /* Google Authenticator Form */
             <form onSubmit={handleVerifyTotp} className="space-y-4">
               <div>
                 <label
                   htmlFor="totp"
-                  className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5"
+                  className="block text-sm font-medium text-slate-200 mb-1.5"
                 >
-                  <KeyRound className="w-4 h-4 text-amber-400" />
                   6-Digit Authenticator Code
                 </label>
                 <input
@@ -517,17 +476,17 @@ export default function LoginPage() {
                   required
                   maxLength={6}
                   autoComplete="one-time-code"
-                  placeholder="000 000"
+                  placeholder="000000"
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
-                  className="w-full h-14 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500 text-2xl font-mono tracking-widest text-center"
+                  className="w-full h-14 px-4 rounded-xl bg-[#0e131d] border border-[#263345] text-slate-100 placeholder-slate-600 focus:outline-none focus:border-[#425570] text-2xl font-mono tracking-widest text-center"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px]"
+                className="w-full h-13 rounded-xl bg-[#2e7d5b] hover:bg-[#25694c] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px]"
               >
                 {isLoading ? (
                   <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -537,19 +496,12 @@ export default function LoginPage() {
               </button>
             </form>
           )}
-
-          {/* Security Badge */}
-          <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-center gap-2 text-[11px] text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-emerald-400/80" />
-            <span>Encrypted passwords &amp; private boat log security</span>
-          </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="w-full max-w-md mx-auto text-center text-xs text-slate-400 z-10 py-2">
-        <p>MYBOYS · Vessel Operations &amp; Maintenance Log</p>
-        <p className="text-[11px] mt-0.5 text-slate-400">Timezone: Europe/Istanbul</p>
+      <footer className="w-full max-w-md mx-auto text-center text-xs text-slate-500 z-10 py-1">
+        <p>MYBOYS</p>
       </footer>
 
       {/* Supabase Connection Modal */}
