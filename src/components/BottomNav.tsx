@@ -30,7 +30,7 @@ export function BottomNav({ currentTab, onSelectTab }: BottomNavProps) {
   ];
 
   return (
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#121824]/95 backdrop-blur-md border-t border-[#232d3d] pb-safe">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--header-bg)] backdrop-blur-md border-t border-[var(--header-border)] pb-safe transition-colors duration-200">
         <div className="max-w-md mx-auto px-4 flex items-center justify-around h-16">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -42,7 +42,7 @@ export function BottomNav({ currentTab, onSelectTab }: BottomNavProps) {
                 onClick={() => onSelectTab(tab.id)}
                 className={`flex-1 min-h-[44px] flex flex-col items-center justify-center py-1 transition-all rounded-xl focus:outline-none ${isActive
                       ? 'text-[#c4863e] font-bold'
-                      : 'text-slate-400 hover:text-slate-200 font-medium'
+                      : 'text-[var(--text-muted)] hover:text-[var(--foreground)] font-medium'
               }`}
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}

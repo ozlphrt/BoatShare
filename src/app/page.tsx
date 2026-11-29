@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Anchor, Compass, LogOut, RefreshCw, Settings } from 'lucide-react';
+import { Anchor, Compass, LogOut, RefreshCw, Sun, Moon } from 'lucide-react';
 import { RockerSwitch } from '@/components/RockerSwitch';
 import { SanitationTile } from '@/components/SanitationTile';
 import { EngineTile } from '@/components/EngineTile';
@@ -13,7 +13,6 @@ import { UpdateModal, UpdateTab } from '@/components/UpdateModal';
 import { MaintenanceTab } from '@/components/MaintenanceTab';
 import { HistoryTab } from '@/components/HistoryTab';
 import { ReceiptModal } from '@/components/ReceiptModal';
-import { SupabaseConfigModal } from '@/components/SupabaseConfigModal';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
 import {
   calculateSanitationStatus,
@@ -47,7 +46,26 @@ export default function AppHome() {
   const [updateDefaultTab, setUpdateDefaultTab] = useState<UpdateTab>('refill');
   const [activeMaintJob, setActiveMaintJob] = useState<UpcomingMaintenanceJob | null>(null);
   const [viewingReceiptPath, setViewingReceiptPath] = useState<string | null>(null);
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+
+  // Day / Night Theme (Light / Dark)
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+
+  useEffect(() => {
+    const saved = (typeof window !== 'undefined' ? localStorage.getItem('myboys_theme') : null) as 'dark' | 'light' | null;
+    if (saved) {
+      setTheme(saved);
+      document.documentElement.setAttribute('data-theme', saved);
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    localStorage.setItem('myboys_theme', next);
+    document.documentElement.setAttribute('data-theme', next);
+  };
 
   // Dynamic LED tick trigger
   const [ledTick, setLedTick] = useState<number>(0);
@@ -605,43 +623,48 @@ export default function AppHome() {
   };
 
   return (
-      <div className="min-h-screen bg-[#0d121c] text-slate-100 pb-24 chart-grid">
+      <div className="min-h-screen text-[var(--foreground)] pb-24 marine-chart-pattern transition-colors duration-200">
         {/* Top Header */}
-          <header className="sticky top-0 z-30 bg-[#121824]/95 backdrop-blur-md border-b border-[#232d3d] px-4 py-3">
+          <header className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--header-border)] px-4 py-3 transition-colors duration-200">
             <div className="max-w-md mx-auto flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#17202d] border border-slate-700/60 flex items-center justify-center text-[#c4863e] shadow-sm">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--surface-card)] border border-[var(--card-border)] flex items-center justify-center text-[#c4863e] shadow-sm">
                     <Anchor className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                        <h1 className="text-base font-extrabold uppercase tracking-wider text-slate-100">
+                        <h1 className="text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
                           {boat?.name || 'MYBOYS'}
                         </h1>
                           <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
                             LOG
                           </span>
                         </div>
-                          <p className="text-xs text-slate-400 truncate max-w-[170px]">
+                          <p className="text-xs text-[var(--text-muted)] truncate max-w-[170px]">
                             {userEmail}
                           </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-1">
+                      {/* Day / Night Theme Toggle */}
                       <button
                         type="button"
-                        onClick={() => setIsConfigModalOpen(true)}
-                        className="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
-                        aria-label="Database Settings"
-                        title="Database Settings"
+                        onClick={toggleTheme}
+                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-amber-400 hover:bg-black/10 dark:hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
+                        aria-label={theme === 'dark' ? 'Switch to Day Mode (Light)' : 'Switch to Night Mode (Dark)'}
+                        title={theme === 'dark' ? 'Day Mode' : 'Night Mode'}
                       >
-                        <Settings className="w-4 h-4" />
+                        {theme === 'dark' ? (
+                          <Sun className="w-4 h-4 text-amber-400" />
+                        ) : (
+                          <Moon className="w-4 h-4 text-indigo-400" />
+                        )}
                       </button>
                       <button
                         type="button"
                         onClick={() => loadBoatData()}
-                        className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--foreground)] hover:bg-black/10 dark:hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
                         aria-label="Refresh Data"
                         title="Refresh"
                       >
@@ -650,7 +673,7 @@ export default function AppHome() {
                       <button
                         type="button"
                         onClick={handleSignOut}
-                        className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        className="p-2 rounded-lg text-[var(--text-muted)] hover:text-rose-400 hover:bg-black/10 dark:hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors"
                         aria-label="Sign Out"
                         title="Sign Out"
                       >
@@ -786,12 +809,6 @@ export default function AppHome() {
                 <ReceiptModal
                   receiptPath={viewingReceiptPath}
                   onClose={() => setViewingReceiptPath(null)}
-                />
-
-                <SupabaseConfigModal
-                  isOpen={isConfigModalOpen}
-                  onClose={() => setIsConfigModalOpen(false)}
-                  onConfigured={loadBoatData}
                 />
               </div>
               );

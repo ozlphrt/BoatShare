@@ -43,21 +43,21 @@ export function SanitationTile({
   };
 
   return (
-    <div className="w-full rounded-2xl bg-[#151b26] border border-[#232d3d] p-4 sm:p-5 shadow-lg flex items-center justify-between relative">
+    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl shadow-black/30 flex items-center justify-between relative transition-colors duration-200">
       {/* Left side: Sanitation info and subtext */}
       <div className="flex flex-col justify-center min-w-0 pr-4">
         <div className="flex items-center gap-2 mb-1.5">
-          <div className="p-1 rounded-md bg-[#1c2433] text-blue-400 border border-slate-700/50">
+          <div className="p-1 rounded-md bg-black/15 dark:bg-white/5 text-slate-300 border border-slate-700/40">
             <Waves className="w-3.5 h-3.5" />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
             Sanitation Tank
           </span>
           {getStatusBadge()}
         </div>
 
-        <div className="text-xs text-slate-400 font-medium mt-0.5">
-          Last pump-out: <span className="font-semibold text-slate-200">{lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}</span>
+        <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
+          Last pump-out: <span className="font-semibold text-[var(--foreground)]">{lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}</span>
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export function SanitationTile({
         >
           {displayDays}
         </span>
-        <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider mt-1 text-right">
+        <span className="text-[11px] font-bold uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
           days left
         </span>
       </div>

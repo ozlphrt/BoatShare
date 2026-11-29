@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { MaintenanceSchedule, LogEntry, UpcomingMaintenanceJob } from '@/lib/types';
 import { formatTurkishDate, getTodayTurkey } from '@/lib/calculations';
+import { DatePicker } from './DatePicker';
 
 interface MaintenanceTabProps {
   schedules: MaintenanceSchedule[];
@@ -209,12 +210,10 @@ export function MaintenanceTab({
                   <Calendar className="w-3.5 h-3.5 text-amber-400" />
                   Initial / Last Service Date
                 </label>
-                <input
-                  type="date"
-                  required
+                <DatePicker
                   value={initialDate}
-                  onChange={(e) => setInitialDate(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
+                  onChange={setInitialDate}
+                  required
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
                   The next due date will be calculated by adding the interval months.

@@ -1,15 +1,39 @@
 @import "tailwindcss";
 @source "../**/*.{js,ts,jsx,tsx}";
 
+/* 
+ * Calibrated Marine Theme Variables
+ * Dark mode: Sophisticated charcoal slate (not pitch black)
+ * Light mode: Soft matte pearl/deck grey (not glaring white)
+ */
 :root {
-  --background: #0d121c;
-  --foreground: #f1f5f9;
-  --surface-navy: #151b26;
-  --surface-navy-light: #1c2433;
-  --surface-navy-dark: #0a0e16;
-  --navy-border: #232d3d;
-  --navy-border-highlight: #364459;
+  --background: #181b22;
+  --foreground: #f0f3f8;
+  --surface-card: #242834;
+  --surface-card-hover: #2a2f3d;
+  --card-border: #353b49;
+  --card-border-highlight: #4a5266;
+  --text-muted: #9aa4b2;
   --brass: #c4863e;
+  --chart-dot: rgba(255, 255, 255, 0.07);
+  --chart-line: rgba(255, 255, 255, 0.035);
+  --header-bg: rgba(26, 29, 38, 0.95);
+  --header-border: #323846;
+}
+
+[data-theme="light"] {
+  --background: #dbe0e7;
+  --foreground: #1c222e;
+  --surface-card: #edf0f5;
+  --surface-card-hover: #f3f5f8;
+  --card-border: #bcc3cf;
+  --card-border-highlight: #9ca6b6;
+  --text-muted: #5e6878;
+  --brass: #b8762e;
+  --chart-dot: rgba(28, 34, 46, 0.09);
+  --chart-line: rgba(28, 34, 46, 0.045);
+  --header-bg: rgba(228, 232, 239, 0.96);
+  --header-border: #c6cdd8;
 }
 
 @theme inline {
@@ -22,83 +46,58 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Subtle Nautical Chart Grid Background */
+/* Nautical Helm Coordinate Matrix Pattern */
+.marine-chart-pattern {
+  background-color: var(--background);
+  background-image: 
+    radial-gradient(circle at 1px 1px, var(--chart-dot) 1.2px, transparent 0),
+    linear-gradient(to right, var(--chart-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--chart-line) 1px, transparent 1px);
+  background-size: 20px 20px, 60px 60px, 60px 60px;
+}
+
+/* Legacy chart-grid alias for compatibility */
 .chart-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 32px 32px, 32px 32px;
-}
-
-/* Mechanical Rocker Switch Styles */
-.rocker-button {
-  position: relative;
-  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: perspective(600px) rotateX(4deg);
-  box-shadow:
-    0 6px 12px -2px rgba(0, 0, 0, 0.6),
-    0 3px 6px -1px rgba(0, 0, 0, 0.5),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -2px 4px 0 rgba(0, 0, 0, 0.5);
-}
-
-.rocker-button:active {
-  transform: perspective(600px) rotateX(-2deg) translateY(2px);
-  box-shadow:
-    0 2px 4px 0 rgba(0, 0, 0, 0.7),
-    inset 0 2px 4px 0 rgba(0, 0, 0, 0.6),
-    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rocker-button {
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .rocker-button:active {
-    transform: none !important;
-  }
+  background-color: var(--background);
+  background-image: 
+    radial-gradient(circle at 1px 1px, var(--chart-dot) 1.2px, transparent 0),
+    linear-gradient(to right, var(--chart-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--chart-line) 1px, transparent 1px);
+  background-size: 20px 20px, 60px 60px, 60px 60px;
 }
 
 /* LED Glow Styles */
 .led-glow-green {
-  background-color: #11875D;
-  box-shadow: 0 0 8px 2px rgba(17, 135, 93, 0.7), 0 0 2px 0 #ffffff;
+  background-color: #10B981;
+  box-shadow: 0 0 8px 2px rgba(16, 185, 129, 0.7), 0 0 2px 0 #ffffff;
 }
 
 .led-glow-yellow {
-  background-color: #F4CF4F;
-  box-shadow: 0 0 8px 2px rgba(244, 207, 79, 0.7), 0 0 2px 0 #ffffff;
+  background-color: #F59E0B;
+  box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.7), 0 0 2px 0 #ffffff;
 }
 
 .led-glow-orange {
-  background-color: #FF9B54;
-  box-shadow: 0 0 8px 2px rgba(255, 155, 84, 0.7), 0 0 2px 0 #ffffff;
+  background-color: #F97316;
+  box-shadow: 0 0 8px 2px rgba(249, 115, 22, 0.7), 0 0 2px 0 #ffffff;
 }
 
 .led-glow-red {
-  background-color: #F65C66;
-  box-shadow: 0 0 8px 2px rgba(246, 92, 102, 0.8), 0 0 2px 0 #ffffff;
+  background-color: #EF4444;
+  box-shadow: 0 0 8px 2px rgba(239, 68, 68, 0.8), 0 0 2px 0 #ffffff;
 }
 
 .led-glow-deep-red {
-  background-color: #C5324B;
-  box-shadow: 0 0 10px 3px rgba(197, 50, 75, 0.85), 0 0 2px 0 #ffffff;
+  background-color: #DC2626;
+  box-shadow: 0 0 10px 3px rgba(220, 38, 38, 0.85), 0 0 2px 0 #ffffff;
 }
 
 .led-glow-amber {
-  background-color: #FFB020;
-  box-shadow: 0 0 8px 2px rgba(255, 176, 32, 0.75), 0 0 2px 0 #ffffff;
-}
-
-/* Vertical Gauge Styling */
-.vertical-gauge-track {
-  background: #090e1d;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: #F59E0B;
+  box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.75), 0 0 2px 0 #ffffff;
 }
 
 /* Safe Area Paddings for Mobile devices */

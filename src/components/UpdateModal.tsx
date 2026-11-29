@@ -20,6 +20,7 @@ import {
   FUEL_CAPACITY_LITERS,
 } from '@/lib/calculations';
 import { MaintenanceSchedule, UpcomingMaintenanceJob } from '@/lib/types';
+import { DatePicker } from './DatePicker';
 
 export type UpdateTab = 'refill' | 'pumpout' | 'maintenance';
 
@@ -342,12 +343,10 @@ export function UpdateModal({
                 <Calendar className="w-4 h-4 text-amber-400" />
                 Refill Date (Turkey)
               </label>
-              <input
-                type="date"
-                required
+              <DatePicker
                 value={refillDate}
-                onChange={(e) => setRefillDate(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base"
+                onChange={setRefillDate}
+                required
               />
             </div>
 
@@ -436,12 +435,10 @@ export function UpdateModal({
                 <Calendar className="w-4 h-4 text-amber-400" />
                 Pump-out Date (Turkey)
               </label>
-              <input
-                type="date"
-                required
+              <DatePicker
                 value={pumpoutDate}
-                onChange={(e) => setPumpoutDate(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base"
+                onChange={setPumpoutDate}
+                required
               />
               <p className="text-[11px] text-slate-400 mt-1">
                 You can select an earlier date if setting up historical service.
@@ -483,12 +480,10 @@ export function UpdateModal({
                 <Calendar className="w-4 h-4 text-amber-400" />
                 Service Date (Turkey)
               </label>
-              <input
-                type="date"
-                required
+              <DatePicker
                 value={maintDate}
-                onChange={(e) => setMaintDate(e.target.value)}
-                className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base"
+                onChange={setMaintDate}
+                required
               />
             </div>
 

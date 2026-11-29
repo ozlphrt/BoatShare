@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Calendar, Gauge, Fuel, Waves, CheckCircle2, AlertCircle } from 'lucide-react';
 import { getTodayTurkey, calculateSanitationStatus, formatTurkishDate, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
 import { TankStatus } from '@/lib/types';
+import { DatePicker } from './DatePicker';
 
 interface CheckInModalProps {
   isOpen: boolean;
@@ -122,18 +123,16 @@ export function CheckInModal({
             </div>
           )}
 
-          {/* Departure Date */}
+          {/* Departure Date with Pop-up Calendar */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-amber-400" />
               Departure Date (Turkey)
             </label>
-            <input
-              type="date"
-              required
+            <DatePicker
               value={departureDate}
-              onChange={(e) => setDepartureDate(e.target.value)}
-              className="w-full h-12 px-4 rounded-xl bg-[#090D1A] border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-base"
+              onChange={setDepartureDate}
+              required
             />
           </div>
 
