@@ -8,34 +8,34 @@
  * Light mode: High-contrast daylight maritime helm (pure white cards on grounded slate-deck background)
  */
 :root {
-  --background: #181b22;
+  --background: #020203;
   --foreground: #f0f3f8;
-  --surface-card: #242834;
+  --surface-card: #212121;
   --surface-card-hover: #2a2f3d;
-  --card-border: #353b49;
+  --card-border: #2a2b2d;
   --card-border-highlight: #4a5266;
   --text-muted: #9aa4b2;
   --text-dim: #64748b;
   --brass: #c4863e;
-  --header-bg: rgba(24, 27, 34, 0.95);
-  --header-border: #353b49;
+  --header-bg: rgba(12, 14, 18, 0.95);
+  --header-border: #2a2b2d;
 
   /* Form & Modal Variables */
-  --modal-bg: #202430;
-  --modal-border: #384050;
-  --input-bg: #141720;
-  --input-border: #384050;
-  --subcard-bg: #171a23;
-  --subcard-border: #2e3543;
+  --modal-bg: #181a1f;
+  --modal-border: #2e343c;
+  --input-bg: #101216;
+  --input-border: #2e343c;
+  --subcard-bg: #14171c;
+  --subcard-border: #2a2b2d;
   --filter-pill-bg: #1e222d;
-  --filter-pill-border: #353b49;
+  --filter-pill-border: #2a2b2d;
   --filter-pill-active-bg: #353e50;
   --filter-pill-active-text: #f0f3f8;
 
   /* Marine Chart Grid */
   --chart-dot: rgba(255, 255, 255, 0.08);
   --chart-line: rgba(255, 255, 255, 0.04);
-  --chart-opacity: 1;
+  --chart-opacity: 0.75;
 
   /* High-Contrast Status Metric Colors (Dark Mode) */
   --status-green: #10b981;
@@ -46,10 +46,10 @@
   --status-deep_red: #c5324b;
 
   /* Machined Helm Surfaces (Dark Mode) */
-  --helm-panel-top: #1e252d;
-  --helm-panel-mid: #161b22;
-  --helm-panel-bot: #11151b;
-  --helm-panel-border: #2e3742;
+  --helm-panel-top: #3f444b;
+  --helm-panel-mid: #232629;
+  --helm-panel-bot: #0f1115;
+  --helm-panel-border: #434c56;
   --helm-gold-top: #ffd166;
   --helm-gold-mid: #f4ad2a;
   --helm-gold-bot: #d48211;
