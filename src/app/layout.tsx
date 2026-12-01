@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
+import { AppVersionChecker } from "@/components/AppVersionChecker";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -47,6 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} h-full antialiased dark`}>
       <body className="min-h-full bg-[#080E1E] text-slate-100 flex flex-col font-sans select-none sm:select-auto">
+        <AppVersionChecker />
         {children}
       </body>
     </html>

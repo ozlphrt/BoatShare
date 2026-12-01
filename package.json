@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node -e \"const fs = require('fs'); const v = new Date().toISOString(); fs.writeFileSync('public/version.json', JSON.stringify({ version: v }) + '\\n');\"",
     "build": "next build && node -e \"const fs = require('fs'); fs.writeFileSync('out/.nojekyll', ''); if (fs.existsSync('out/login/index.html') && !fs.existsSync('out/login.html')) { fs.copyFileSync('out/login/index.html', 'out/login.html'); } else if (fs.existsSync('out/login.html') && !fs.existsSync('out/login/index.html')) { fs.mkdirSync('out/login', {recursive:true}); fs.copyFileSync('out/login.html', 'out/login/index.html'); }\"",
     "start": "next start",
     "lint": "eslint"
