@@ -11,7 +11,7 @@ export default function AuthCallbackPage() {
     async function handleAuth() {
       try {
         const supabase = createClient();
-        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/BoatShare' : '');
 
         // 1. Check if hash has access_token (implicit flow)
         if (typeof window !== 'undefined' && window.location.hash.includes('access_token')) {
@@ -98,7 +98,7 @@ export default function AuthCallbackPage() {
     handleAuth();
   }, []);
 
-  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/BoatShare' : '');
 
   return (
     <div className="min-h-screen bg-[#080E1E] text-slate-100 flex flex-col items-center justify-center p-4">

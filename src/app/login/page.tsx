@@ -63,7 +63,7 @@ export default function LoginPage() {
     } catch (err) {
       console.warn('Boat claim check:', err);
     }
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/BoatShare' : '');
     window.location.href = `${basePath}/`;
   };
 

@@ -213,7 +213,7 @@ export default function AppHome() {
       setIsLoading(true);
       setLoadingStage({ percent: 15, label: 'Authenticating session…' });
       const creds = getSupabaseCredentials();
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/BoatShare' : '');
 
       if (!creds.isConfigured) {
         setIsLoading(false);
@@ -1205,7 +1205,7 @@ export default function AppHome() {
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/BoatShare' : '');
     window.location.href = `${basePath}/login`;
   };
 

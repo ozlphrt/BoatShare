@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 
 const isProd = process.env.NODE_ENV === 'production';
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (isProd ? '/MYBOYS' : '');
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (isProd ? '/BoatShare' : '');
 
 let appVersion = 'dev';
 try {

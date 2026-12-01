@@ -6,7 +6,7 @@ import { RefreshCw, ArrowUpCircle } from 'lucide-react';
 const CURRENT_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || 'dev';
 const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH ??
-  (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
+  (process.env.NODE_ENV === 'production' ? '/BoatShare' : '');
 
 export function AppVersionChecker() {
   const [availableVersion, setAvailableVersion] = useState<string | null>(null);

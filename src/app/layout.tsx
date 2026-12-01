@@ -10,7 +10,7 @@ const manrope = Manrope({
 });
 
 const isProd = process.env.NODE_ENV === 'production';
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (isProd ? '/MYBOYS' : '');
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (isProd ? '/BoatShare' : '');
 
 export const metadata: Metadata = {
   title: "Boat Log · Vessel Tracker",
