@@ -13,14 +13,14 @@ const isProd = process.env.NODE_ENV === 'production';
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (isProd ? '/MYBOYS' : '');
 
 export const metadata: Metadata = {
-  title: "MYBOYS · Boat Log",
-  description: "Shared vessel log and maintenance tracking for MYBOYS co-owners",
-  applicationName: "MYBOYS",
+  title: "Boat Log · Vessel Tracker",
+  description: "Shared vessel log, telemetry, and maintenance tracking for boat owners",
+  applicationName: "Boat Log",
   manifest: `${basePath}/manifest.json`,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "MYBOYS",
+    title: "Boat Log",
   },
   icons: {
     icon: [

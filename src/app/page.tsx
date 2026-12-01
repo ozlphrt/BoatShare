@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Compass, LogOut, RefreshCw, Sun, Moon } from 'lucide-react';
+import { Compass, LogOut, RefreshCw, Sun, Moon, Settings } from 'lucide-react';
 import { RockerSwitch } from '@/components/RockerSwitch';
 import { SanitationTile } from '@/components/SanitationTile';
 import { ServiceTile } from '@/components/ServiceTile';
@@ -15,6 +15,7 @@ import { MaintenanceTab } from '@/components/MaintenanceTab';
 import { HistoryTab } from '@/components/HistoryTab';
 import { EditLogModal } from '@/components/EditLogModal';
 import { ReceiptModal } from '@/components/ReceiptModal';
+import { SettingsModal } from '@/components/SettingsModal';
 import { GullukChartBackground } from '@/components/GullukChartBackground';
 import { DebugThemePanel } from '@/components/DebugThemePanel';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
@@ -31,6 +32,7 @@ import {
 } from '@/lib/calculations';
 import {
   Boat,
+  BoatMember,
   LogEntry,
   MaintenanceSchedule,
   BoatTask,
@@ -40,11 +42,14 @@ import {
 
 export default function AppHome() {
   const [currentTab, setCurrentTab] = useState<NavTab>('overview');
+  const [boats, setBoats] = useState<Boat[]>([]);
   const [boat, setBoat] = useState<Boat | null>(null);
+  const [owners, setOwners] = useState<BoatMember[]>([]);
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [schedules, setSchedules] = useState<MaintenanceSchedule[]>([]);
   const [tasks, setTasks] = useState<BoatTask[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [joinNotice, setJoinNotice] = useState<string | null>(null);
   const [loadingStage, setLoadingStage] = useState<{ percent: number; label: string }>({
     percent: 12,
     label: 'Connecting to vessel server…',
@@ -54,6 +59,7 @@ export default function AppHome() {
   // Modals
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [updateDefaultTab, setUpdateDefaultTab] = useState<UpdateTab>('refill');
   const [activeMaintJob, setActiveMaintJob] = useState<UpcomingMaintenanceJob | null>(null);
   const [viewingReceiptPath, setViewingReceiptPath] = useState<string | null>(null);
@@ -97,7 +103,13 @@ export default function AppHome() {
     isScrolling?: boolean;
   } | null>(null);
 
-  const anyModalOpen = isCheckInOpen || isUpdateOpen || !!viewingReceiptPath || !!activeMaintJob || !!editingEntry;
+  const anyModalOpen =
+    isCheckInOpen ||
+    isUpdateOpen ||
+    isSettingsOpen ||
+    !!viewingReceiptPath ||
+    !!activeMaintJob ||
+    !!editingEntry;
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (anyModalOpen || e.touches.length !== 1) return;
@@ -177,7 +189,7 @@ export default function AppHome() {
   }, []);
 
   // Fetch initial boat data and entries
-  const loadBoatData = useCallback(async () => {
+  const loadBoatData = useCallback(async (requestedBoatId?: string) => {
     try {
       setIsLoading(true);
       setLoadingStage({ percent: 15, label: 'Authenticating session…' });
@@ -191,6 +203,31 @@ export default function AppHome() {
 
       const supabase = createClient();
 
+      // Capture any incoming ?joinBoat=... QR invite before auth check
+      let pendingJoin: { id: string; name: string; fuelCap: number; pumpDays: number } | null = null;
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const joinBoatId = params.get('joinBoat');
+        if (joinBoatId) {
+          pendingJoin = {
+            id: joinBoatId,
+            name: params.get('boatName') || 'Shared Vessel',
+            fuelCap: Number(params.get('fuelCap')) || 270,
+            pumpDays: Number(params.get('pumpDays')) || 20,
+          };
+          localStorage.setItem('myboys_pending_join_boat', JSON.stringify(pendingJoin));
+        } else {
+          const savedPending = localStorage.getItem('myboys_pending_join_boat');
+          if (savedPending) {
+            try {
+              pendingJoin = JSON.parse(savedPending);
+            } catch {
+              // Ignore invalid JSON
+            }
+          }
+        }
+      }
+
       // Check current user
       const {
         data: { user },
@@ -203,34 +240,142 @@ export default function AppHome() {
         return;
       }
 
-      // Ensure user is claimed/assigned to the boat
-      setLoadingStage({ percent: 38, label: 'Loading vessel profile…' });
+      // If user scanned a Co-Owner Boat QR, link them to that boat
+      let targetBoatId = requestedBoatId;
+      if (pendingJoin) {
+        setLoadingStage({ percent: 30, label: `Joining ${pendingJoin.name} as co-owner…` });
+        try {
+          await (supabase.from('boat_members') as any).upsert(
+            {
+              boat_id: pendingJoin.id,
+              user_id: user.id,
+              role: 'owner',
+            },
+            { onConflict: 'boat_id,user_id' }
+          );
+        } catch {
+          // Fallback to local boat registration below
+        }
+
+        if (typeof window !== 'undefined') {
+          try {
+            const extraRaw = localStorage.getItem('myboys_extra_boats');
+            const extraList: Boat[] = extraRaw ? JSON.parse(extraRaw) : [];
+            if (!extraList.some((b) => b.id === pendingJoin!.id)) {
+              extraList.push({
+                id: pendingJoin.id,
+                name: pendingJoin.name,
+                fuel_capacity_liters: pendingJoin.fuelCap,
+                pumpout_interval_days: pendingJoin.pumpDays,
+                timezone: 'Europe/Istanbul',
+                created_at: new Date().toISOString(),
+              });
+              localStorage.setItem('myboys_extra_boats', JSON.stringify(extraList));
+            }
+            localStorage.setItem('myboys_active_boat_id', pendingJoin.id);
+            localStorage.removeItem('myboys_pending_join_boat');
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('joinBoat');
+            cleanUrl.searchParams.delete('boatName');
+            cleanUrl.searchParams.delete('fuelCap');
+            cleanUrl.searchParams.delete('pumpDays');
+            window.history.replaceState({}, '', cleanUrl.toString());
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        targetBoatId = pendingJoin.id;
+        setJoinNotice(`Joined "${pendingJoin.name}" as co-owner!`);
+      }
+
+      // Ensure user is claimed/assigned to initial boat if they have none
+      setLoadingStage({ percent: 42, label: 'Loading vessel profiles…' });
       try {
         await supabase.rpc('claim_or_create_initial_boat');
       } catch (rpcErr) {
         console.warn('Boat claim check:', rpcErr);
       }
 
-      // 1. Fetch boat
-      const { data: boatData, error: boatErr } = await supabase
+      // 1. Fetch all accessible boats
+      const { data: boatsData, error: boatErr } = await supabase
         .from('boats')
         .select('*')
-        .limit(1)
-        .maybeSingle();
+        .order('created_at', { ascending: true });
 
       if (boatErr) {
-        console.warn('Could not fetch boat from Supabase:', boatErr.message);
+        console.warn('Could not fetch boats from Supabase:', boatErr.message);
       }
 
-      const currentBoat: Boat = boatData ?? {
-        id: '00000000-0000-0000-0000-000000000001',
-        name: 'MYBOYS',
-        fuel_capacity_liters: 270,
-        pumpout_interval_days: 20,
-        timezone: 'Europe/Istanbul',
-        created_at: new Date().toISOString(),
-      };
+      const mergedBoats: Boat[] = [...(boatsData ?? [])];
+      if (typeof window !== 'undefined') {
+        try {
+          const extraRaw = localStorage.getItem('myboys_extra_boats');
+          const extraList: Boat[] = extraRaw ? JSON.parse(extraRaw) : [];
+          for (const eb of extraList) {
+            if (!mergedBoats.some((b) => b.id === eb.id)) {
+              mergedBoats.push(eb);
+            }
+          }
+        } catch {
+          // Ignore invalid JSON
+        }
+      }
+
+      if (mergedBoats.length === 0) {
+        mergedBoats.push({
+          id: '00000000-0000-0000-0000-000000000001',
+          name: 'My Vessel',
+          fuel_capacity_liters: 270,
+          pumpout_interval_days: 20,
+          timezone: 'Europe/Istanbul',
+          created_at: new Date().toISOString(),
+        });
+      }
+
+      setBoats(mergedBoats);
+
+      const savedActiveId =
+        targetBoatId ||
+        (typeof window !== 'undefined' ? localStorage.getItem('myboys_active_boat_id') : null);
+      const currentBoat =
+        mergedBoats.find((b) => b.id === savedActiveId) ?? mergedBoats[0];
+
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('myboys_active_boat_id', currentBoat.id);
+      }
       setBoat(currentBoat);
+
+      // Fetch owners / members for active boat
+      try {
+        const { data: membersData } = await (supabase
+          .from('boat_members') as any)
+          .select('*')
+          .eq('boat_id', currentBoat.id);
+        const localOwnersRaw =
+          typeof window !== 'undefined'
+            ? localStorage.getItem(`myboys_owners_${currentBoat.id}`)
+            : null;
+        const localOwners: BoatMember[] = localOwnersRaw ? JSON.parse(localOwnersRaw) : [];
+        const combinedOwners: BoatMember[] = [...(membersData ?? [])];
+        if (combinedOwners.length === 0 && user) {
+          combinedOwners.push({
+            id: user.id,
+            boat_id: currentBoat.id,
+            user_id: user.id,
+            role: 'owner',
+            created_at: new Date().toISOString(),
+            user_email: user.email ?? undefined,
+          });
+        }
+        for (const lo of localOwners) {
+          if (!combinedOwners.some((o) => o.user_email && o.user_email === lo.user_email)) {
+            combinedOwners.push(lo);
+          }
+        }
+        setOwners(combinedOwners);
+      } catch {
+        setOwners([]);
+      }
 
       // 2. Fetch maintenance schedules
       setLoadingStage({ percent: 65, label: 'Reading maintenance schedules…' });
@@ -852,6 +997,97 @@ export default function AppHome() {
     }
   };
 
+  // BOAT & OWNER MANAGEMENT HANDLERS
+  const handleSelectBoat = async (boatId: string) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('myboys_active_boat_id', boatId);
+    }
+    await loadBoatData(boatId);
+  };
+
+  const handleCreateBoat = async (data: {
+    name: string;
+    fuelCapacity: number;
+    pumpoutInterval: number;
+  }) => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const newBoatPayload = {
+      id: crypto.randomUUID(),
+      name: data.name,
+      fuel_capacity_liters: data.fuelCapacity,
+      pumpout_interval_days: data.pumpoutInterval,
+      timezone: 'Europe/Istanbul',
+      created_at: new Date().toISOString(),
+    };
+
+    const { data: createdBoat, error } = await (supabase.from('boats') as any)
+      .insert(newBoatPayload)
+      .select()
+      .single();
+
+    const finalBoat: Boat = (!error && createdBoat) ? createdBoat : newBoatPayload;
+
+    if (user) {
+      try {
+        await (supabase.from('boat_members') as any).upsert(
+          {
+            boat_id: finalBoat.id,
+            user_id: user.id,
+            role: 'owner',
+          },
+          { onConflict: 'boat_id,user_id' }
+        );
+      } catch {
+        // Ignore if boat_members RLS/schema differs
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const extraRaw = localStorage.getItem('myboys_extra_boats');
+        const extraList: Boat[] = extraRaw ? JSON.parse(extraRaw) : [];
+        if (!extraList.some((b) => b.id === finalBoat.id)) {
+          extraList.push(finalBoat);
+          localStorage.setItem('myboys_extra_boats', JSON.stringify(extraList));
+        }
+        localStorage.setItem('myboys_active_boat_id', finalBoat.id);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    await loadBoatData(finalBoat.id);
+  };
+
+  const handleAddOwner = async (email: string) => {
+    if (!boat) return;
+    const newOwner: BoatMember = {
+      id: crypto.randomUUID(),
+      boat_id: boat.id,
+      user_id: email,
+      role: 'owner',
+      created_at: new Date().toISOString(),
+      user_email: email,
+    };
+
+    const nextOwners = owners.some((o) => o.user_email === email)
+      ? owners
+      : [...owners, newOwner];
+    setOwners(nextOwners);
+
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(`myboys_owners_${boat.id}`, JSON.stringify(nextOwners));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
   // Sign out handler
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -953,18 +1189,28 @@ export default function AppHome() {
               <div className="flex flex-col justify-end">
                 <div className="flex items-center gap-2 leading-none">
                   <h1 className="text-2xl sm:text-[28px] font-black uppercase tracking-wide text-[var(--foreground)] leading-none">
-                    {boat?.name || 'MYBOYS'}
+                    {boat?.name || 'BOAT LOG'}
                   </h1>
                   <span className="text-[11px] font-mono font-bold text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
                     LOG
                   </span>
                 </div>
-                <p className="text-xs text-[var(--text-muted)] truncate max-w-[200px] mt-1.5 leading-none">
+                <p className="text-xs text-[var(--text-muted)] truncate max-w-[180px] mt-1.5 leading-none">
                   {userEmail}
                 </p>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
+                {/* Vessels & Sharing Settings */}
+                <button
+                  type="button"
+                  onClick={() => setIsSettingsOpen(true)}
+                  className="w-9 h-9 rounded-xl text-[var(--text-muted)] hover:text-amber-400 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Vessels and Sharing Settings"
+                  title="Vessels & Sharing"
+                >
+                  <Settings className="w-5 h-5" />
+                </button>
                 {/* Day / Night Theme Toggle */}
                 <button
                   type="button"
@@ -1000,6 +1246,22 @@ export default function AppHome() {
               </div>
             </div>
           </header>
+
+          {/* Co-Owner Boat Join Confirmation Banner */}
+          {joinNotice && (
+            <div className="max-w-md mx-auto px-4 pt-3 relative z-20">
+              <div className="helm-pill-emerald rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[var(--foreground)]">
+                <span>{joinNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setJoinNotice(null)}
+                  className="text-emerald-600 dark:text-emerald-400 font-black px-2 py-0.5 cursor-pointer"
+                >
+                  OK
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Full-Screen Server Sync Overlaying Panel */}
           {isLoading && (
@@ -1208,6 +1470,18 @@ export default function AppHome() {
                   onClose={() => setEditingEntry(null)}
                   onSave={handleUpdateEntry}
                   onDelete={handleDeleteEntry}
+                />
+
+                <SettingsModal
+                  isOpen={isSettingsOpen}
+                  onClose={() => setIsSettingsOpen(false)}
+                  boats={boats}
+                  activeBoat={boat}
+                  owners={owners}
+                  currentUserEmail={userEmail}
+                  onSelectBoat={handleSelectBoat}
+                  onCreateBoat={handleCreateBoat}
+                  onAddOwner={handleAddOwner}
                 />
 
                 <DebugThemePanel theme={theme} />

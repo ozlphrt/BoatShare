@@ -244,7 +244,7 @@ export default function LoginPage() {
         <div className="flex items-center space-x-3">
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-black tracking-wider uppercase text-[var(--foreground)]">
-              MYBOYS
+              BOAT
             </h1>
             <span className="text-xs font-mono font-bold text-[#c4863e] px-1.5 py-0.5 rounded bg-[#c4863e]/10 border border-[#c4863e]/25">
               LOG

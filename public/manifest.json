@@ -1,6 +1,6 @@
 {
-  "name": "MYBOYS · Boat Log",
-  "short_name": "MYBOYS",
+  "name": "Boat Log · Vessel Tracker",
+  "short_name": "Boat Log",
   "description": "Shared co-owner vessel log and maintenance tracker",
   "start_url": "./",
   "scope": "./",
