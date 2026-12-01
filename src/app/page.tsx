@@ -884,22 +884,38 @@ export default function AppHome() {
             </div>
           </header>
 
-          {/* Server Sync Progress Banner */}
+          {/* Full-Screen Server Sync Overlaying Panel */}
           {isLoading && (
-            <div className="max-w-md mx-auto px-4 pt-3 relative z-20" role="status" aria-live="polite">
-              <div className="helm-panel rounded-xl px-3.5 py-2.5 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[var(--foreground)] flex items-center gap-2 truncate">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
-                    <span className="truncate">{loadingStage.label}</span>
-                  </span>
-                  <span className="font-mono font-black text-amber-500 shrink-0 pl-2">
-                    {loadingStage.percent}%
+            <div
+              className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-5 animate-fade-in"
+              role="status"
+              aria-live="polite"
+              aria-label={`Loading: ${loadingStage.label} ${loadingStage.percent}%`}
+            >
+              <div className="helm-panel w-full max-w-sm rounded-3xl p-7 sm:p-8 text-center space-y-5 relative overflow-hidden">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.2)]">
+                    <Compass className="w-6 h-6 animate-spin" style={{ animationDuration: '3s' }} />
+                  </div>
+                  <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[var(--text-muted)]">
+                    {boat?.name || 'MYBOYS'} · Vessel Sync
                   </span>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-black/30 dark:bg-black/60 overflow-hidden border border-[var(--card-border)]">
+
+                {/* Large Progress Percentage */}
+                <div className="text-5xl sm:text-6xl font-black font-mono tracking-tight text-amber-400 leading-none drop-shadow-[0_2px_8px_rgba(245,158,11,0.3)]">
+                  {loadingStage.percent}%
+                </div>
+
+                {/* Large Status Label */}
+                <p className="text-base sm:text-lg font-extrabold text-[var(--foreground)] leading-snug">
+                  {loadingStage.label}
+                </p>
+
+                {/* Machined Progress Bar */}
+                <div className="w-full h-3 rounded-full bg-black/40 dark:bg-black/65 overflow-hidden border border-[var(--card-border)] p-0.5">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#d48211] via-[#f4ad2a] to-[#ffd166] transition-all duration-300 ease-out"
+                    className="h-full rounded-full bg-gradient-to-r from-[#d48211] via-[#f4ad2a] to-[#ffd166] transition-all duration-300 ease-out shadow-[0_0_10px_rgba(244,173,42,0.5)]"
                     style={{ width: `${loadingStage.percent}%` }}
                   />
                 </div>
