@@ -43,9 +43,9 @@ export function SanitationTile({
   color,
   ready = true,
 }: SanitationTileProps) {
-  const displayDays = daysLeft !== null ? daysLeft : 20;
-  const percent = Math.max(0, Math.min(100, Math.round((displayDays / 20) * 100)));
-  const sweptPercent = useGaugeSweep(percent, true, ready);
+  const displayDays = daysLeft !== null ? daysLeft : '—';
+  const percent = daysLeft !== null ? Math.max(0, Math.min(100, Math.round((daysLeft / 20) * 100))) : 0;
+  const sweptPercent = useGaugeSweep(percent, daysLeft !== null, ready);
 
   const cx = 90;
   const cy = 86;
@@ -57,7 +57,8 @@ export function SanitationTile({
   const activeEndAngle = startAngle + activeSweep;
 
   const grad = TANK_GRADIENTS[color.level] ?? TANK_GRADIENTS.green;
-  const statusCssColor = `var(--status-${color.level}, ${color.hex})`;
+  const statusCssColor =
+    daysLeft !== null ? `var(--status-${color.level}, ${color.hex})` : 'var(--text-muted)';
 
   return (
     <div className="helm-panel w-full h-full rounded-2xl p-3 sm:p-3.5 flex flex-col items-center justify-between transition-colors duration-200">

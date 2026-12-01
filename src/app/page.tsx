@@ -43,6 +43,10 @@ export default function AppHome() {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [schedules, setSchedules] = useState<MaintenanceSchedule[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadingStage, setLoadingStage] = useState<{ percent: number; label: string }>({
+    percent: 12,
+    label: 'Connecting to vessel server…',
+  });
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
   // Modals
@@ -174,6 +178,7 @@ export default function AppHome() {
   const loadBoatData = useCallback(async () => {
     try {
       setIsLoading(true);
+      setLoadingStage({ percent: 15, label: 'Authenticating session…' });
       const creds = getSupabaseCredentials();
       const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? (process.env.NODE_ENV === 'production' ? '/MYBOYS' : '');
 
@@ -197,6 +202,7 @@ export default function AppHome() {
       }
 
       // Ensure user is claimed/assigned to the boat
+      setLoadingStage({ percent: 38, label: 'Loading vessel profile…' });
       try {
         await supabase.rpc('claim_or_create_initial_boat');
       } catch (rpcErr) {
@@ -225,6 +231,7 @@ export default function AppHome() {
       setBoat(currentBoat);
 
       // 2. Fetch maintenance schedules
+      setLoadingStage({ percent: 65, label: 'Reading maintenance schedules…' });
       const { data: schedulesData } = await supabase
         .from('maintenance_schedules')
         .select('*')
@@ -234,6 +241,7 @@ export default function AppHome() {
       setSchedules(schedulesData ?? []);
 
       // 3. Fetch log entries with itemized work items
+      setLoadingStage({ percent: 88, label: 'Syncing boat logs & telemetry…' });
       const { data: logData, error: logErr } = await supabase
         .from('log_entries')
         .select(`
@@ -876,6 +884,29 @@ export default function AppHome() {
             </div>
           </header>
 
+          {/* Server Sync Progress Banner */}
+          {isLoading && (
+            <div className="max-w-md mx-auto px-4 pt-3 relative z-20" role="status" aria-live="polite">
+              <div className="helm-panel rounded-xl px-3.5 py-2.5 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold text-[var(--foreground)] flex items-center gap-2 truncate">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
+                    <span className="truncate">{loadingStage.label}</span>
+                  </span>
+                  <span className="font-mono font-black text-amber-500 shrink-0 pl-2">
+                    {loadingStage.percent}%
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-black/30 dark:bg-black/60 overflow-hidden border border-[var(--card-border)]">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#d48211] via-[#f4ad2a] to-[#ffd166] transition-all duration-300 ease-out"
+                    style={{ width: `${loadingStage.percent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Sliding Tab Carousel Container */}
           <div className="relative z-10 w-full overflow-hidden">
             <div
@@ -962,6 +993,7 @@ export default function AppHome() {
                     <UpcomingMaintenance
                       jobs={dueUpcomingJobs}
                       totalSchedulesCount={upcomingJobs.length}
+                      isLoading={isLoading}
                       onLogCompletion={handleLogUpcomingCompletion}
                       onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
                     />
