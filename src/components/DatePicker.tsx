@@ -153,7 +153,7 @@ export function DatePicker({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full h-12 px-4 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] border border-[var(--card-border)] hover:border-amber-500/70 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-[var(--foreground)] transition-all flex items-center justify-between text-left group shadow-sm cursor-pointer"
+        className="w-full h-13 sm:h-14 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] hover:border-amber-500/70 focus:outline-none focus:border-amber-500 text-[var(--foreground)] transition-all flex items-center justify-between text-left group shadow-inner cursor-pointer"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
