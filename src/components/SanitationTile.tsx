@@ -12,6 +12,7 @@ interface SanitationTileProps {
   daysLeft: number | null;
   statusText: string;
   color: StatusColorInfo;
+  intervalDays?: number;
   ready?: boolean;
 }
 
@@ -42,10 +43,12 @@ export function SanitationTile({
   lastPumpoutDate,
   daysLeft,
   color,
+  intervalDays = 20,
   ready = true,
 }: SanitationTileProps) {
+  const safeInterval = intervalDays > 0 ? intervalDays : 20;
   const displayDays = daysLeft !== null ? daysLeft : '—';
-  const percent = daysLeft !== null ? Math.max(0, Math.min(100, Math.round((daysLeft / 20) * 100))) : 0;
+  const percent = daysLeft !== null ? Math.max(0, Math.min(100, Math.round((daysLeft / safeInterval) * 100))) : 0;
   const sweptPercent = useGaugeSweep(percent, daysLeft !== null, ready);
 
   const cx = 90;

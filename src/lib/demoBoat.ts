@@ -158,7 +158,7 @@ export function generateDemoBoatDataset(todayStr: string): DemoBoatDataset {
     kind: 'maintenance',
     event_date: oilDoneDate,
     created_at: `${oilDoneDate}T13:00:00.000Z`,
-    engine_hours: 640,
+    engine_hours: 650,
     fuel_left_liters: null,
     fuel_added_liters: null,
     cost: 6800,

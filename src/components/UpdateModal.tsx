@@ -32,6 +32,7 @@ interface UpdateModalProps {
   schedules: MaintenanceSchedule[];
   latestFuelLeft: number | null;
   latestEngineHours: number | null;
+  fuelCapacity?: number;
   onSaveRefill: (data: {
     eventDate: string;
     litersAdded: number;
@@ -59,6 +60,7 @@ export function UpdateModal({
   schedules,
   latestFuelLeft,
   latestEngineHours,
+  fuelCapacity = FUEL_CAPACITY_LITERS,
   onSaveRefill,
   onSavePumpout,
   onSaveMaintenance,
@@ -118,7 +120,7 @@ export function UpdateModal({
     const added = parseFloat(val);
     if (!isNaN(added) && added > 0) {
       const current = latestFuelLeft ?? 0;
-      const calculated = Math.min(FUEL_CAPACITY_LITERS, current + added);
+      const calculated = Math.min(fuelCapacity, current + added);
       setFuelLeftAfter(calculated.toString());
     }
   };
@@ -178,8 +180,8 @@ export function UpdateModal({
       return;
     }
 
-    if (isNaN(total) || total < 0 || total > FUEL_CAPACITY_LITERS) {
-      setErrorMessage(`Total fuel left must be between 0 and ${FUEL_CAPACITY_LITERS} L.`);
+    if (isNaN(total) || total < 0 || total > fuelCapacity) {
+      setErrorMessage(`Total fuel left must be between 0 and ${fuelCapacity} L.`);
       return;
     }
 
@@ -390,7 +392,7 @@ export function UpdateModal({
                 type="number"
                 step="0.5"
                 min="0.1"
-                max={FUEL_CAPACITY_LITERS}
+                max={fuelCapacity}
                 required
                 placeholder="e.g. 80"
                 value={litersAdded}
@@ -408,7 +410,7 @@ export function UpdateModal({
                 type="number"
                 step="0.5"
                 min="0"
-                max={FUEL_CAPACITY_LITERS}
+                max={fuelCapacity}
                 required
                 placeholder="e.g. 230"
                 value={fuelLeftAfter}
@@ -416,7 +418,7 @@ export function UpdateModal({
                 className="w-full h-14 px-4.5 rounded-2xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
               />
               <p className="text-xs text-[var(--text-muted)] mt-1.5">
-                Updates fuel tile and marks last refill date. Maximum {FUEL_CAPACITY_LITERS} L.
+                Updates fuel tile and marks last refill date. Maximum {fuelCapacity} L.
               </p>
             </div>
 

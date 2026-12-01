@@ -11,6 +11,7 @@ interface FuelTileProps {
   readingDate: string | null;
   percent: number;
   color: StatusColorInfo;
+  capacityLiters?: number;
   ready?: boolean;
 }
 
@@ -56,6 +57,7 @@ export function FuelTile({
   litersLeft,
   percent,
   color,
+  capacityLiters = FUEL_CAPACITY_LITERS,
   ready = true,
 }: FuelTileProps) {
   const displayLiters = litersLeft !== null ? Math.round(litersLeft) : '—';
@@ -217,7 +219,7 @@ export function FuelTile({
             </span>
           </div>
           <span className="text-xs sm:text-[13px] font-semibold text-[var(--foreground)]/85 mt-1">
-            {litersLeft !== null ? `${percent}% of ${FUEL_CAPACITY_LITERS} L` : `Standby · ${FUEL_CAPACITY_LITERS} L`}
+            {litersLeft !== null ? `${percent}% of ${capacityLiters} L` : `Standby · ${capacityLiters} L`}
           </span>
         </div>
       </div>

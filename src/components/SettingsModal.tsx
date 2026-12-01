@@ -29,6 +29,7 @@ interface SettingsModalProps {
     name: string;
     fuelCapacity: number;
     pumpoutInterval: number;
+    oilChangeHours: number;
   }) => Promise<void>;
   onAddOwner: (email: string) => Promise<void>;
 }
@@ -52,6 +53,7 @@ export function SettingsModal({
   const [boatName, setBoatName] = useState('');
   const [fuelCap, setFuelCap] = useState('270');
   const [pumpDays, setPumpDays] = useState('20');
+  const [oilChangeHours, setOilChangeHours] = useState('100');
   const [isCreatingBoat, setIsCreatingBoat] = useState(false);
   const [boatError, setBoatError] = useState<string | null>(null);
 
@@ -103,6 +105,7 @@ export function SettingsModal({
     const trimmed = boatName.trim();
     const cap = parseFloat(fuelCap);
     const days = parseInt(pumpDays, 10);
+    const oilHours = parseFloat(oilChangeHours);
 
     if (!trimmed) {
       setBoatError('Please enter a vessel name.');
@@ -116,6 +119,10 @@ export function SettingsModal({
       setBoatError('Pump-out interval must be at least 1 day.');
       return;
     }
+    if (isNaN(oilHours) || oilHours <= 0) {
+      setBoatError('Oil change interval must be greater than 0 hours.');
+      return;
+    }
 
     setIsCreatingBoat(true);
     try {
@@ -123,10 +130,12 @@ export function SettingsModal({
         name: trimmed,
         fuelCapacity: cap,
         pumpoutInterval: days,
+        oilChangeHours: oilHours,
       });
       setBoatName('');
       setFuelCap('270');
       setPumpDays('20');
+      setOilChangeHours('100');
       setShowAddBoat(false);
     } catch (err: unknown) {
       setBoatError(err instanceof Error ? err.message : 'Could not create vessel.');
@@ -239,7 +248,7 @@ export function SettingsModal({
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)] mb-1">
                       Fuel Cap (L)
@@ -263,6 +272,19 @@ export function SettingsModal({
                       required
                       value={pumpDays}
                       onChange={(e) => setPumpDays(e.target.value)}
+                      className="w-full h-11 px-3 rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] text-sm font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-black uppercase tracking-wider text-[var(--text-muted)] mb-1">
+                      Oil Change (Hrs)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      value={oilChangeHours}
+                      onChange={(e) => setOilChangeHours(e.target.value)}
                       className="w-full h-11 px-3 rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] text-sm font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-amber-500"
                     />
                   </div>

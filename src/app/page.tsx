@@ -597,14 +597,15 @@ export default function AppHome() {
     return calculateSanitationStatus(
       lastPumpoutDate,
       latestReportedTankStatus,
-      todayTurkey
+      todayTurkey,
+      boat?.pumpout_interval_days
     );
-  }, [lastPumpoutDate, latestReportedTankStatus, todayTurkey]);
+  }, [lastPumpoutDate, latestReportedTankStatus, todayTurkey, boat?.pumpout_interval_days]);
 
   // 2. Fuel calculation
   const fuelStatus = useMemo(() => {
-    return calculateFuelStatus(currentFuelLeft);
-  }, [currentFuelLeft]);
+    return calculateFuelStatus(currentFuelLeft, boat?.fuel_capacity_liters);
+  }, [currentFuelLeft, boat?.fuel_capacity_liters]);
 
   // 3. Upcoming maintenance jobs
   const maintenanceEntries = useMemo(() => {
@@ -1107,6 +1108,7 @@ export default function AppHome() {
     name: string;
     fuelCapacity: number;
     pumpoutInterval: number;
+    oilChangeHours: number;
   }) => {
     const supabase = createClient();
     const {
@@ -1142,6 +1144,19 @@ export default function AppHome() {
       } catch {
         // Ignore if boat_members RLS/schema differs
       }
+    }
+
+    try {
+      await (supabase.from('maintenance_schedules') as any).insert({
+        boat_id: finalBoat.id,
+        name: 'Oil Change',
+        interval_type: 'hours',
+        interval_value: data.oilChangeHours,
+        initial_reading: 0,
+        initial_date: null,
+      });
+    } catch {
+      // Ignore if schedules table insert fails
     }
 
     if (typeof window !== 'undefined') {
@@ -1518,6 +1533,7 @@ export default function AppHome() {
                       readingDate={latestFuelEntry?.event_date ?? null}
                       percent={fuelStatus.percent}
                       color={fuelStatus.color}
+                      capacityLiters={boat?.fuel_capacity_liters}
                       ready={!isLoading}
                     />
                   </section>
@@ -1530,6 +1546,7 @@ export default function AppHome() {
                       daysLeft={sanitationStatus.daysLeft}
                       statusText={sanitationStatus.statusText}
                       color={sanitationStatus.color}
+                      intervalDays={boat?.pumpout_interval_days}
                       ready={!isLoading}
                     />
 
@@ -1609,6 +1626,7 @@ export default function AppHome() {
                   lastPumpoutDate={lastPumpoutDate}
                   latestEngineHours={currentEngineHours}
                   latestFuelLeft={currentFuelLeft}
+                  fuelCapacity={boat?.fuel_capacity_liters}
                   onSave={handleSaveCheckIn}
                 />
 
@@ -1623,6 +1641,7 @@ export default function AppHome() {
                   schedules={schedules}
                   latestFuelLeft={currentFuelLeft}
                   latestEngineHours={currentEngineHours}
+                  fuelCapacity={boat?.fuel_capacity_liters}
                   onSaveRefill={handleSaveRefill}
                   onSavePumpout={handleSavePumpout}
                   onSaveMaintenance={handleSaveMaintenance}
@@ -1636,6 +1655,7 @@ export default function AppHome() {
                 <EditLogModal
                   isOpen={!!editingEntry}
                   entry={editingEntry}
+                  fuelCapacity={boat?.fuel_capacity_liters}
                   onClose={() => setEditingEntry(null)}
                   onSave={handleUpdateEntry}
                   onDelete={handleDeleteEntry}

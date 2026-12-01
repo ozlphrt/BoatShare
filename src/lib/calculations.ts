@@ -149,7 +149,8 @@ export function addMonthsClamped(baseDate: string, months: number): string {
 export function calculateSanitationStatus(
   lastPumpoutDate: string | null,
   latestReportedTankStatus: 'ok' | 'soon' | 'needed' | null = null,
-  referenceDate: string = getTodayTurkey()
+  referenceDate: string = getTodayTurkey(),
+  intervalDays: number = PUMPOUT_INTERVAL_DAYS
 ): {
   daysLeft: number | null;
   statusText: string;
@@ -163,28 +164,25 @@ export function calculateSanitationStatus(
     };
   }
 
+  const safeInterval = intervalDays > 0 ? intervalDays : PUMPOUT_INTERVAL_DAYS;
   const daysSince = diffCalendarDays(lastPumpoutDate, referenceDate);
-  const daysLeft = PUMPOUT_INTERVAL_DAYS - daysSince;
+  const daysLeft = safeInterval - daysSince;
 
   let text = '';
   let countdownLevel: StatusColorLevel;
 
   // 5-tier scale matching fuel:
-  // 80-100% (16-20 days): green
-  // 60-80% (12-15 days): yellow
-  // 40-60% (8-11 days): orange
-  // 20-40% (4-7 days): red
-  // < 20% (< 4 days or overdue): deep_red
-  if (daysLeft >= 16) {
+  // 80-100%: green, 60-80%: yellow, 40-60%: orange, 20-40%: red, <20%: deep_red
+  if (daysLeft >= Math.ceil(safeInterval * 0.8)) {
     countdownLevel = 'green';
     text = `${daysLeft} days left`;
-  } else if (daysLeft >= 12) {
+  } else if (daysLeft >= Math.ceil(safeInterval * 0.6)) {
     countdownLevel = 'yellow';
     text = `${daysLeft} days left`;
-  } else if (daysLeft >= 8) {
+  } else if (daysLeft >= Math.ceil(safeInterval * 0.4)) {
     countdownLevel = 'orange';
     text = `${daysLeft} days left`;
-  } else if (daysLeft >= 4) {
+  } else if (daysLeft >= Math.ceil(safeInterval * 0.2)) {
     countdownLevel = 'red';
     text = `${daysLeft} days left`;
   } else if (daysLeft > 0) {
@@ -217,7 +215,10 @@ export function calculateSanitationStatus(
 /**
  * Fuel left status and gauge calculation
  */
-export function calculateFuelStatus(litersLeft: number | null): {
+export function calculateFuelStatus(
+  litersLeft: number | null,
+  capacityLiters: number = FUEL_CAPACITY_LITERS
+): {
   liters: number | null;
   percent: number;
   color: StatusColorInfo;
@@ -232,8 +233,9 @@ export function calculateFuelStatus(litersLeft: number | null): {
     };
   }
 
-  const clamped = Math.max(0, Math.min(FUEL_CAPACITY_LITERS, litersLeft));
-  const percent = Math.round((clamped / FUEL_CAPACITY_LITERS) * 100);
+  const safeCapacity = capacityLiters > 0 ? capacityLiters : FUEL_CAPACITY_LITERS;
+  const clamped = Math.max(0, Math.min(safeCapacity, litersLeft));
+  const percent = Math.round((clamped / safeCapacity) * 100);
 
   // 5-stage fuel scale:
   // < 20% reserve: dark red

@@ -11,6 +11,7 @@ interface CheckInModalProps {
   lastPumpoutDate?: string | null;
   latestEngineHours: number | null;
   latestFuelLeft: number | null;
+  fuelCapacity?: number;
   onSave: (data: {
     eventDate: string;
     engineHours: number;
@@ -23,6 +24,7 @@ export function CheckInModal({
   onClose,
   latestEngineHours,
   latestFuelLeft,
+  fuelCapacity = FUEL_CAPACITY_LITERS,
   onSave,
 }: CheckInModalProps) {
   const [rideDate, setRideDate] = useState(getTodayTurkey());
@@ -45,8 +47,8 @@ export function CheckInModal({
       return;
     }
 
-    if (isNaN(fuelNum) || fuelNum < 0 || fuelNum > FUEL_CAPACITY_LITERS) {
-      setErrorMessage(`Fuel left must be between 0 and ${FUEL_CAPACITY_LITERS} liters`);
+    if (isNaN(fuelNum) || fuelNum < 0 || fuelNum > fuelCapacity) {
+      setErrorMessage(`Fuel left must be between 0 and ${fuelCapacity} liters`);
       return;
     }
 
@@ -205,16 +207,16 @@ export function CheckInModal({
               </div>
               <span className="text-xs sm:text-sm font-semibold text-[var(--text-muted)]">
                 {latestFuelLeft !== null ? (
-                  <>Last: <strong className="text-[var(--foreground)] font-bold">{Math.round(latestFuelLeft)} L</strong> · Max 270 L</>
+                  <>Last: <strong className="text-[var(--foreground)] font-bold">{Math.round(latestFuelLeft)} L</strong> · Max {fuelCapacity} L</>
                 ) : (
-                  'Capacity: 270 L'
+                  `Capacity: ${fuelCapacity} L`
                 )}
               </span>
             </div>
             <input
               type="number"
               min="0"
-              max={FUEL_CAPACITY_LITERS}
+              max={fuelCapacity}
               required
               placeholder="e.g. 180"
               value={fuelLeft}

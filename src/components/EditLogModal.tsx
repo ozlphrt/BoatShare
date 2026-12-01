@@ -21,6 +21,7 @@ import { DatePicker } from './DatePicker';
 interface EditLogModalProps {
   isOpen: boolean;
   entry: LogEntry | null;
+  fuelCapacity?: number;
   onClose: () => void;
   onSave: (updatedEntry: LogEntry) => Promise<void>;
   onDelete: (entryId: string) => Promise<void>;
@@ -29,6 +30,7 @@ interface EditLogModalProps {
 export function EditLogModal({
   isOpen,
   entry,
+  fuelCapacity = FUEL_CAPACITY_LITERS,
   onClose,
   onSave,
   onDelete,
@@ -95,8 +97,8 @@ export function EditLogModal({
         setErrorMessage('Please enter a valid engine hours reading.');
         return;
       }
-      if (isNaN(fuelNum) || fuelNum < 0 || fuelNum > FUEL_CAPACITY_LITERS) {
-        setErrorMessage(`Fuel left must be between 0 and ${FUEL_CAPACITY_LITERS} liters.`);
+      if (isNaN(fuelNum) || fuelNum < 0 || fuelNum > fuelCapacity) {
+        setErrorMessage(`Fuel left must be between 0 and ${fuelCapacity} liters.`);
         return;
       }
 
@@ -111,8 +113,8 @@ export function EditLogModal({
         setErrorMessage('Please enter a valid liters added (> 0).');
         return;
       }
-      if (isNaN(leftNum) || leftNum < 0 || leftNum > FUEL_CAPACITY_LITERS) {
-        setErrorMessage(`Total fuel must be between 0 and ${FUEL_CAPACITY_LITERS} liters.`);
+      if (isNaN(leftNum) || leftNum < 0 || leftNum > fuelCapacity) {
+        setErrorMessage(`Total fuel must be between 0 and ${fuelCapacity} liters.`);
         return;
       }
 
@@ -295,7 +297,7 @@ export function EditLogModal({
                   type="number"
                   step="1"
                   min="0"
-                  max={FUEL_CAPACITY_LITERS}
+                  max={fuelCapacity}
                   required
                   value={fuelLeft}
                   onChange={(e) => setFuelLeft(e.target.value)}
@@ -364,7 +366,7 @@ export function EditLogModal({
                   type="number"
                   step="1"
                   min="0"
-                  max={FUEL_CAPACITY_LITERS}
+                  max={fuelCapacity}
                   required
                   value={refillFuelLeft}
                   onChange={(e) => setRefillFuelLeft(e.target.value)}
