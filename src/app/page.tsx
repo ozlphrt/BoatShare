@@ -834,11 +834,11 @@ export default function AppHome() {
           <header className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--header-border)] px-4 py-3 transition-colors duration-200">
             <div className="max-w-md mx-auto flex items-end justify-between">
               <div className="flex flex-col justify-end">
-                <div className="flex items-center gap-1.5 leading-none">
-                  <h1 className="text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
+                <div className="flex items-center gap-2 leading-none">
+                  <h1 className="text-2xl sm:text-[28px] font-black uppercase tracking-wide text-[var(--foreground)] leading-none">
                     {boat?.name || 'MYBOYS'}
                   </h1>
-                  <span className="text-[11px] font-mono text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
+                  <span className="text-[11px] font-mono font-bold text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
                     LOG
                   </span>
                 </div>
