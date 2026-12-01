@@ -432,7 +432,7 @@ export function calculateCheckInLed(latestCheckinTimestamp: string | null): {
       color: STATUS_COLORS.red.hex,
       level: 'red',
       hoursSince: null,
-      label: 'No check-in recorded - due now',
+      label: 'No check-out recorded - due now',
     };
   }
 
@@ -445,21 +445,21 @@ export function calculateCheckInLed(latestCheckinTimestamp: string | null): {
       color: STATUS_COLORS.green.hex,
       level: 'green',
       hoursSince: diffHours,
-      label: `Checked in ${diffHours.toFixed(1)} h ago (Active)`,
+      label: `Checked out ${diffHours.toFixed(1)} h ago (Active)`,
     };
   } else if (diffHours < 24) {
     return {
       color: STATUS_COLORS.yellow.hex,
       level: 'yellow',
       hoursSince: diffHours,
-      label: `Checked in ${diffHours.toFixed(1)} h ago (Notice)`,
+      label: `Checked out ${diffHours.toFixed(1)} h ago (Notice)`,
     };
   } else {
     return {
       color: STATUS_COLORS.red.hex,
       level: 'red',
       hoursSince: diffHours,
-      label: `Checked in ${diffHours.toFixed(1)} h ago (Overdue)`,
+      label: `Checked out ${diffHours.toFixed(1)} h ago (Overdue)`,
     };
   }
 }

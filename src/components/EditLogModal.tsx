@@ -102,7 +102,7 @@ export function EditLogModal({
 
       updated.engine_hours = hoursNum;
       updated.fuel_left_liters = fuelNum;
-      updated.tank_status = tankStatus;
+      updated.tank_status = entry.tank_status !== null ? tankStatus : null;
     } else if (entry.kind === 'refill') {
       const addedNum = parseFloat(fuelAdded);
       const leftNum = parseFloat(refillFuelLeft);
@@ -187,7 +187,7 @@ export function EditLogModal({
     switch (entry.kind) {
       case 'checkin':
         return {
-          title: 'Edit Check-in Log',
+          title: 'Edit Check-out Log',
           icon: <Compass className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />,
         };
       case 'refill':
@@ -303,36 +303,38 @@ export function EditLogModal({
                 />
               </div>
 
-              <div>
-                <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5 flex items-center gap-1.5">
-                  <Waves className="w-4 h-4 text-sky-500" />
-                  Sanitation Tank Status
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'ok', label: 'OK' },
-                    { id: 'soon', label: 'Pump Soon' },
-                    { id: 'needed', label: 'Pump Needed' },
-                  ].map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setTankStatus(s.id as TankStatus)}
-                      className={`h-11 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
-                        tankStatus === s.id
-                          ? s.id === 'needed'
-                            ? 'bg-rose-100 dark:bg-rose-500/25 border-rose-400 dark:border-rose-500 text-rose-800 dark:text-rose-300 font-black'
-                            : s.id === 'soon'
-                            ? 'bg-amber-100 dark:bg-amber-500/25 border-amber-400 dark:border-amber-500 text-amber-800 dark:text-amber-300 font-black'
-                            : 'bg-emerald-100 dark:bg-emerald-500/25 border-emerald-400 dark:border-emerald-500 text-emerald-800 dark:text-emerald-300 font-black'
-                          : 'bg-[var(--input-bg)] border-[var(--input-border)] text-[var(--text-muted)]'
-                      }`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
+              {entry.tank_status !== null && (
+                <div>
+                  <label className="block text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] mb-1.5 flex items-center gap-1.5">
+                    <Waves className="w-4 h-4 text-sky-500" />
+                    Sanitation Tank Status
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'ok', label: 'OK' },
+                      { id: 'soon', label: 'Pump Soon' },
+                      { id: 'needed', label: 'Pump Needed' },
+                    ].map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setTankStatus(s.id as TankStatus)}
+                        className={`h-11 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                          tankStatus === s.id
+                            ? s.id === 'needed'
+                              ? 'bg-rose-100 dark:bg-rose-500/25 border-rose-400 dark:border-rose-500 text-rose-800 dark:text-rose-300 font-black'
+                              : s.id === 'soon'
+                              ? 'bg-amber-100 dark:bg-amber-500/25 border-amber-400 dark:border-amber-500 text-amber-800 dark:text-amber-300 font-black'
+                              : 'bg-emerald-100 dark:bg-emerald-500/25 border-emerald-400 dark:border-emerald-500 text-emerald-800 dark:text-emerald-300 font-black'
+                            : 'bg-[var(--input-bg)] border-[var(--input-border)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
 

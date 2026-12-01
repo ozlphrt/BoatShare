@@ -1,43 +1,37 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Calendar, Gauge, Fuel, Waves, CheckCircle2, AlertCircle } from 'lucide-react';
-import { getTodayTurkey, calculateSanitationStatus, formatTurkishDate, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
-import { TankStatus } from '@/lib/types';
+import { X, Calendar, Gauge, Fuel, CheckCircle2, AlertCircle } from 'lucide-react';
+import { getTodayTurkey, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
 import { DatePicker } from './DatePicker';
 
 interface CheckInModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lastPumpoutDate: string | null;
+  lastPumpoutDate?: string | null;
   latestEngineHours: number | null;
   latestFuelLeft: number | null;
   onSave: (data: {
     eventDate: string;
     engineHours: number;
     fuelLeft: number;
-    tankStatus: TankStatus;
   }) => Promise<void>;
 }
 
 export function CheckInModal({
   isOpen,
   onClose,
-  lastPumpoutDate,
   latestEngineHours,
   latestFuelLeft,
   onSave,
 }: CheckInModalProps) {
-  const [departureDate, setDepartureDate] = useState(getTodayTurkey());
+  const [rideDate, setRideDate] = useState(getTodayTurkey());
   const [engineHours, setEngineHours] = useState('');
   const [fuelLeft, setFuelLeft] = useState('');
-  const [tankStatus, setTankStatus] = useState<TankStatus>('ok');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isOpen) return null;
-
-  const sanitation = calculateSanitationStatus(lastPumpoutDate, tankStatus, departureDate);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,14 +60,13 @@ export function CheckInModal({
     try {
       setIsSubmitting(true);
       await onSave({
-        eventDate: departureDate,
+        eventDate: rideDate,
         engineHours: hoursNum,
         fuelLeft: fuelNum,
-        tankStatus,
       });
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to save check-in';
+      const msg = err instanceof Error ? err.message : 'Failed to save check-out';
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
@@ -85,22 +78,22 @@ export function CheckInModal({
       <div
         className="w-full sm:max-w-xl flex-1 sm:flex-initial flex flex-col bg-[var(--modal-bg)] sm:border sm:border-[var(--modal-border)] sm:rounded-3xl sm:shadow-2xl overflow-hidden text-[var(--foreground)] sm:max-h-[92vh]"
         role="dialog"
-        aria-labelledby="checkin-title"
+        aria-labelledby="checkout-title"
       >
         {/* Sticky Header */}
         <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-[var(--card-border)] bg-[var(--header-bg)] shrink-0">
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
-              <h2 id="checkin-title" className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
-                Departure Check In
+              <h2 id="checkout-title" className="text-xl sm:text-2xl font-black text-[var(--foreground)]">
+                Post-Ride Check Out
               </h2>
               <span className="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                4 Required
+                3 Required
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5">
-              Confirm 4 readings before departure: Date, Hours, Fuel & Tank
+              Log 3 readings after your ride: Date, Engine Hours & Fuel Left
             </p>
           </div>
           <button
@@ -122,8 +115,8 @@ export function CheckInModal({
             </div>
           )}
 
-          {/* Quick 4-Step Checklist Progress Pill Tracker */}
-          <div className="grid grid-cols-4 gap-2 p-1.5 bg-black/15 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] text-center select-none">
+          {/* Quick 3-Step Checklist Progress Pill Tracker */}
+          <div className="grid grid-cols-3 gap-2 p-1.5 bg-black/15 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] text-center select-none">
             <div className="py-1.5 px-1 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-amber-500/20 text-amber-500 border border-amber-500/40 shadow-sm">
               <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-500 text-[#05080e] text-xs sm:text-sm flex items-center justify-center font-black shrink-0">1</span>
               <span className="truncate">Date</span>
@@ -144,13 +137,9 @@ export function CheckInModal({
               }`}>3</span>
               <span className="truncate">Fuel</span>
             </div>
-            <div className="py-1.5 px-1 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 shadow-sm">
-              <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-500 text-white text-xs sm:text-sm flex items-center justify-center font-black shrink-0">4</span>
-              <span className="truncate">Tank</span>
-            </div>
           </div>
 
-          {/* ITEM 1: DEPARTURE DATE */}
+          {/* ITEM 1: RIDE DATE */}
           <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -159,7 +148,7 @@ export function CheckInModal({
                 </span>
                 <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-amber-500" />
-                  Departure Date
+                  Ride Date
                 </label>
               </div>
               <span className="text-xs font-bold text-amber-500">
@@ -167,8 +156,8 @@ export function CheckInModal({
               </span>
             </div>
             <DatePicker
-              value={departureDate}
-              onChange={setDepartureDate}
+              value={rideDate}
+              onChange={setRideDate}
               required
             />
           </div>
@@ -233,56 +222,6 @@ export function CheckInModal({
               className="w-full h-13 sm:h-14 px-4 rounded-xl bg-[var(--input-bg)] border-2 border-[var(--input-border)] text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500 text-lg sm:text-xl font-bold font-mono transition-all shadow-inner"
             />
           </div>
-
-          {/* ITEM 4: SANITATION TANK */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
-                  4
-                </span>
-                <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
-                  <Waves className="w-4 h-4 text-amber-500" />
-                  Sanitation Tank
-                </label>
-              </div>
-              <span
-                className="text-xs sm:text-sm font-bold tracking-tight"
-                style={{ color: sanitation.color.hex }}
-              >
-                {sanitation.daysLeft !== null
-                  ? `${sanitation.daysLeft} days left`
-                  : 'Due for pump-out'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: 'ok', label: 'OK' },
-                  { id: 'soon', label: 'Pump soon' },
-                  { id: 'needed', label: 'Pump needed' },
-                ] as const
-              ).map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setTankStatus(option.id)}
-                  className={`h-12 rounded-xl font-bold text-xs sm:text-sm transition-all border-2 flex items-center justify-center cursor-pointer ${
-                    tankStatus === option.id
-                      ? option.id === 'ok'
-                        ? 'bg-emerald-100 dark:bg-emerald-600/20 border-emerald-500 text-emerald-900 dark:text-emerald-400 font-black shadow-sm'
-                        : option.id === 'soon'
-                          ? 'bg-amber-100 dark:bg-amber-600/20 border-amber-500 text-amber-900 dark:text-amber-400 font-black shadow-sm'
-                          : 'bg-rose-100 dark:bg-rose-600/20 border-rose-500 text-rose-900 dark:text-rose-400 font-black shadow-sm'
-                      : 'bg-[var(--input-bg)] border-[var(--input-border)] text-[var(--text-muted)] hover:text-[var(--foreground)]'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
         </form>
 
         {/* Action Buttons Sticky Footer */}
@@ -306,7 +245,7 @@ export function CheckInModal({
             ) : (
               <>
                 <CheckCircle2 className="w-5 h-5 text-[#05080e] stroke-[2.5]" />
-                <span>Save Check In</span>
+                <span>Save Check Out</span>
               </>
             )}
           </button>

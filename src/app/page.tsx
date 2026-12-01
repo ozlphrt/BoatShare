@@ -429,7 +429,6 @@ export default function AppHome() {
     eventDate: string;
     engineHours: number;
     fuelLeft: number;
-    tankStatus: TankStatus;
   }) => {
     const supabase = createClient();
     const {
@@ -444,7 +443,7 @@ export default function AppHome() {
       created_at: new Date().toISOString(),
       engine_hours: data.engineHours,
       fuel_left_liters: data.fuelLeft,
-      tank_status: data.tankStatus,
+      tank_status: null,
     };
 
     const { data: saved, error } = await supabase
@@ -466,7 +465,7 @@ export default function AppHome() {
         engine_hours: data.engineHours,
         fuel_left_liters: data.fuelLeft,
         fuel_added_liters: null,
-        tank_status: data.tankStatus,
+        tank_status: null,
         schedule_id: null,
         job_name: null,
         receipt_path: null,
@@ -893,7 +892,7 @@ export default function AppHome() {
                   {/* Top Action Buttons with Status Light Bars */}
                   <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
                     <RockerSwitch
-                      label="Check In"
+                      label="Check Out"
                       ledColorHex={checkInLed.color}
                       ledGlowClass={getLedGlowClass(checkInLed.color)}
                       ledTextLabel={checkInLed.label}
