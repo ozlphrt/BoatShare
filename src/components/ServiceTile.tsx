@@ -16,8 +16,8 @@ interface ServiceTileProps {
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
   const rad = (angleDeg * Math.PI) / 180;
   return {
-    x: cx + radius * Math.cos(rad),
-    y: cy + radius * Math.sin(rad),
+    x: Number((cx + radius * Math.cos(rad)).toFixed(2)),
+    y: Number((cy + radius * Math.sin(rad)).toFixed(2)),
   };
 }
 
