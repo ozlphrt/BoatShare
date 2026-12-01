@@ -23,10 +23,10 @@ export function UpcomingMaintenance({
       <button
         type="button"
         onClick={onNavigateToMaintenanceTab}
-        className="w-full rounded-2xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] border border-[var(--card-border)] px-4 py-3.5 flex items-center justify-between shadow-xl transition-all active:scale-[0.99] cursor-pointer group"
+        className="helm-pill-emerald w-full rounded-2xl px-4 py-3.5 flex items-center justify-between transition-all active:scale-[0.99] cursor-pointer group"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/40 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-400 dark:border-emerald-500/50 shadow-[0_0_10px_rgba(16,185,129,0.25)] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-4.5 h-4.5 stroke-[2.5]" />
           </div>
           <span className="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">

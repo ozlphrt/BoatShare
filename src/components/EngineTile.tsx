@@ -19,10 +19,10 @@ export function EngineTile({
   const displayHours = currentHours !== null ? Math.round(currentHours) : '—';
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden transition-colors duration-200">
+    <div className="helm-panel w-full rounded-2xl relative overflow-hidden transition-colors duration-200">
       <div className="flex items-stretch">
         {/* Left Engine Block Outline Icon */}
-        <div className="w-[108px] sm:w-[126px] shrink-0 flex items-center justify-center py-4 px-3 border-r border-[var(--card-border)] bg-black/[0.03] dark:bg-white/[0.02]">
+        <div className="w-[108px] sm:w-[126px] shrink-0 flex items-center justify-center py-4 px-3 border-r border-slate-900/15 dark:border-white/10 bg-black/[0.03] dark:bg-black/20">
           <svg
             viewBox="0 0 64 44"
             className="w-12 h-8 text-[var(--foreground)] opacity-85"

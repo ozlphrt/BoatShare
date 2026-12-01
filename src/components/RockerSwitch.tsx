@@ -44,7 +44,7 @@ export function RockerSwitch({
       <button
         type="button"
         onClick={onClick}
-        className="w-full h-[50px] px-4 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] active:scale-[0.98] border border-[var(--card-border-highlight)] shadow-lg flex items-center justify-center gap-2.5 transition-all select-none cursor-pointer relative overflow-hidden"
+        className="helm-btn-slate w-full h-[50px] px-4 rounded-xl active:scale-[0.98] flex items-center justify-center gap-2.5 transition-all select-none cursor-pointer relative overflow-hidden"
         aria-label={`${label}. Status: ${statusLabel}`}
       >
         <span className="text-[15px] sm:text-base font-black text-[var(--foreground)] tracking-wider uppercase leading-none whitespace-nowrap">
@@ -59,10 +59,10 @@ export function RockerSwitch({
     <button
       type="button"
       onClick={onClick}
-      className="w-full h-[50px] px-4 rounded-xl bg-gradient-to-b from-[#f5b638] via-[#e59d24] to-[#cc8214] hover:from-[#f9c14c] hover:to-[#d68b19] active:scale-[0.98] border border-[#ffd479]/60 shadow-lg flex items-center justify-center gap-2 transition-all select-none cursor-pointer relative overflow-hidden"
+      className="helm-btn-gold w-full h-[50px] px-4 rounded-xl active:scale-[0.98] flex items-center justify-center gap-2 transition-all select-none cursor-pointer relative overflow-hidden"
       aria-label={`${label}. Status: ${statusLabel}`}
     >
-      <span className="text-[15px] sm:text-base font-black text-[#090d14] tracking-wider uppercase leading-none whitespace-nowrap drop-shadow-[0_1px_0_rgba(255,255,255,0.35)]">
+      <span className="text-[15px] sm:text-base font-black text-[#090d14] tracking-wider uppercase leading-none whitespace-nowrap drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
         {label}
       </span>
       <ChevronRight className="w-4 h-4 text-[#090d14] stroke-[3] shrink-0" />
