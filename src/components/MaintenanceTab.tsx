@@ -109,6 +109,9 @@ export function MaintenanceTab({
   };
 
   const pendingTasks = tasks.filter((t) => !t.is_completed);
+  const actualCompletedMaint = completedMaintenance.filter(
+    (e) => !(!e.schedule_id && e.engine_hours === null && (!e.items || e.items.length === 0))
+  );
 
   const handleAddTaskSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -514,16 +517,16 @@ export function MaintenanceTab({
       {/* Completed Maintenance History Section */}
       <section className="space-y-3 pt-2">
         <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--text-muted)] px-1">
-          Completed Maintenance Logs ({completedMaintenance.length})
+          Completed Maintenance Logs ({actualCompletedMaint.length})
         </h3>
 
-        {completedMaintenance.length === 0 ? (
+        {actualCompletedMaint.length === 0 ? (
           <div className="helm-panel p-6 rounded-2xl text-center text-[var(--text-muted)] text-xs">
             No completed maintenance records logged yet.
           </div>
         ) : (
           <div className="space-y-3">
-            {completedMaintenance.map((entry) => (
+            {actualCompletedMaint.map((entry) => (
               <div
                 key={entry.id}
                 className="helm-panel w-full rounded-2xl relative overflow-hidden transition-all duration-200"

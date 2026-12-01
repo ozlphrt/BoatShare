@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Compass, LogOut, RefreshCw, Sun, Moon, Settings } from 'lucide-react';
+import { Compass, LogOut, RefreshCw, Sun, Moon, Settings, ChevronDown, Check, Ship } from 'lucide-react';
 import { RockerSwitch } from '@/components/RockerSwitch';
 import { SanitationTile } from '@/components/SanitationTile';
 import { ServiceTile } from '@/components/ServiceTile';
@@ -60,6 +60,19 @@ export default function AppHome() {
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isBoatMenuOpen, setIsBoatMenuOpen] = useState(false);
+  const boatMenuRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isBoatMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (boatMenuRef.current && !boatMenuRef.current.contains(e.target as Node)) {
+        setIsBoatMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [isBoatMenuOpen]);
   const [updateDefaultTab, setUpdateDefaultTab] = useState<UpdateTab>('refill');
   const [activeMaintJob, setActiveMaintJob] = useState<UpcomingMaintenanceJob | null>(null);
   const [viewingReceiptPath, setViewingReceiptPath] = useState<string | null>(null);
@@ -409,7 +422,7 @@ export default function AppHome() {
       const localTasksKey = `myboys_tasks_${currentBoat.id}`;
       const tasksTableMissing =
         typeof window !== 'undefined' &&
-        sessionStorage.getItem('myboys_boat_tasks_unavailable') === '1';
+        localStorage.getItem('myboys_boat_tasks_unavailable') === '1';
 
       if (tasksTableMissing) {
         const cached = localStorage.getItem(localTasksKey);
@@ -430,7 +443,7 @@ export default function AppHome() {
           } else {
             if (typeof window !== 'undefined') {
               if (tasksErr) {
-                sessionStorage.setItem('myboys_boat_tasks_unavailable', '1');
+                localStorage.setItem('myboys_boat_tasks_unavailable', '1');
               }
               const cached = localStorage.getItem(localTasksKey);
               setTasks(cached ? JSON.parse(cached) : []);
@@ -438,7 +451,7 @@ export default function AppHome() {
           }
         } catch {
           if (typeof window !== 'undefined') {
-            sessionStorage.setItem('myboys_boat_tasks_unavailable', '1');
+            localStorage.setItem('myboys_boat_tasks_unavailable', '1');
             const cached = localStorage.getItem(localTasksKey);
             setTasks(cached ? JSON.parse(cached) : []);
           }
@@ -956,18 +969,23 @@ export default function AppHome() {
     setTasks(next);
     saveTasksLocally(boatId, next);
 
-    try {
-      const supabase = createClient();
-      await (supabase.from('boat_tasks') as any).insert({
-        id: newTask.id,
-        boat_id: boatId,
-        title: newTask.title,
-        is_completed: false,
-        created_at: newTask.created_at,
-        created_by_name: newTask.created_by_name,
-      });
-    } catch {
-      // Local fallback already saved
+    if (
+      typeof window === 'undefined' ||
+      localStorage.getItem('myboys_boat_tasks_unavailable') !== '1'
+    ) {
+      try {
+        const supabase = createClient();
+        await (supabase.from('boat_tasks') as any).insert({
+          id: newTask.id,
+          boat_id: boatId,
+          title: newTask.title,
+          is_completed: false,
+          created_at: newTask.created_at,
+          created_by_name: newTask.created_by_name,
+        });
+      } catch {
+        // Local fallback already saved
+      }
     }
   };
 
@@ -980,13 +998,18 @@ export default function AppHome() {
     setTasks(next);
     saveTasksLocally(boatId, next);
 
-    try {
-      const supabase = createClient();
-      await (supabase.from('boat_tasks') as any)
-        .update({ is_completed: true, completed_at: completedAt })
-        .eq('id', task.id);
-    } catch {
-      // Local fallback already saved
+    if (
+      typeof window === 'undefined' ||
+      localStorage.getItem('myboys_boat_tasks_unavailable') !== '1'
+    ) {
+      try {
+        const supabase = createClient();
+        await (supabase.from('boat_tasks') as any)
+          .update({ is_completed: true, completed_at: completedAt })
+          .eq('id', task.id);
+      } catch {
+        // Local fallback already saved
+      }
     }
 
     // Also record completion in Boat Log History / Maintenance Logs
@@ -1004,11 +1027,16 @@ export default function AppHome() {
     setTasks(next);
     saveTasksLocally(boatId, next);
 
-    try {
-      const supabase = createClient();
-      await (supabase.from('boat_tasks') as any).delete().eq('id', taskId);
-    } catch {
-      // Local fallback already saved
+    if (
+      typeof window === 'undefined' ||
+      localStorage.getItem('myboys_boat_tasks_unavailable') !== '1'
+    ) {
+      try {
+        const supabase = createClient();
+        await (supabase.from('boat_tasks') as any).delete().eq('id', taskId);
+      } catch {
+        // Local fallback already saved
+      }
     }
   };
 
@@ -1201,11 +1229,25 @@ export default function AppHome() {
         {/* Top Header */}
           <header className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--header-border)] px-4 py-3 transition-colors duration-200">
             <div className="max-w-md mx-auto flex items-end justify-between">
-              <div className="flex flex-col justify-end">
+              <div className="flex flex-col justify-end relative" ref={boatMenuRef}>
                 <div className="flex items-center gap-2 leading-none">
-                  <h1 className="text-2xl sm:text-[28px] font-black uppercase tracking-wide text-[var(--foreground)] leading-none">
-                    {boat?.name || 'BOAT LOG'}
-                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => setIsBoatMenuOpen((prev) => !prev)}
+                    className="flex items-center gap-1 text-left group cursor-pointer focus:outline-none"
+                    aria-haspopup="listbox"
+                    aria-expanded={isBoatMenuOpen}
+                    aria-label="Switch vessel"
+                  >
+                    <h1 className="text-2xl sm:text-[28px] font-black uppercase tracking-wide text-[var(--foreground)] leading-none group-hover:text-amber-400 transition-colors">
+                      {boat?.name || 'BOAT LOG'}
+                    </h1>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[var(--text-muted)] group-hover:text-amber-400 transition-transform shrink-0 ${
+                        isBoatMenuOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
                   <span className="text-[11px] font-mono font-bold text-[#c4863e] bg-[#c4863e]/10 px-1.5 py-0.5 rounded border border-[#c4863e]/25">
                     LOG
                   </span>
@@ -1213,6 +1255,63 @@ export default function AppHome() {
                 <p className="text-xs text-[var(--text-muted)] truncate max-w-[180px] mt-1.5 leading-none">
                   {userEmail}
                 </p>
+
+                {/* Vessel Switcher Dropdown */}
+                {isBoatMenuOpen && (
+                  <div
+                    className="helm-panel absolute top-full left-0 mt-2.5 w-64 rounded-2xl p-1.5 shadow-2xl z-50 space-y-1"
+                    role="listbox"
+                    aria-label="Your boats"
+                  >
+                    <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                      Your Vessels ({boats.length})
+                    </div>
+                    {boats.map((b) => {
+                      const isActive = boat?.id === b.id;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          onClick={() => {
+                            setIsBoatMenuOpen(false);
+                            if (!isActive) handleSelectBoat(b.id);
+                          }}
+                          className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                            isActive
+                              ? 'bg-emerald-500/15 text-[var(--foreground)] border border-emerald-500/35'
+                              : 'hover:bg-black/10 dark:hover:bg-white/10 text-[var(--foreground)]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Ship className={`w-4 h-4 shrink-0 ${isActive ? 'text-emerald-500' : 'text-[var(--text-muted)]'}`} />
+                            <div className="min-w-0">
+                              <div className="text-sm font-black truncate">{b.name}</div>
+                              <div className="text-[10px] text-[var(--text-muted)] font-medium">
+                                {b.fuel_capacity_liters} L · {b.pumpout_interval_days}d pump-out
+                              </div>
+                            </div>
+                          </div>
+                          {isActive && <Check className="w-4 h-4 text-emerald-500 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                    <div className="pt-1 mt-1 border-t border-[var(--card-border)]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsBoatMenuOpen(false);
+                          setIsSettingsOpen(true);
+                        }}
+                        className="w-full px-3 py-2 rounded-xl text-xs font-bold text-amber-500 hover:bg-amber-500/10 flex items-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <Settings className="w-3.5 h-3.5" />
+                        <span>Manage or Add Boat…</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-0.5">

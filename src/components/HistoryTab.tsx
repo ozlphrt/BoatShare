@@ -17,9 +17,25 @@ import {
   Filter,
   Clock,
   Pencil,
+  ListTodo,
 } from 'lucide-react';
 import { LogEntry, LogEntryKind } from '@/lib/types';
 import { formatTurkishDate, formatOwnerName, getTodayTurkey } from '@/lib/calculations';
+
+type DisplayKind = LogEntryKind | 'task';
+
+function isTaskEntry(entry: LogEntry): boolean {
+  return (
+    entry.kind === 'maintenance' &&
+    !entry.schedule_id &&
+    entry.engine_hours === null &&
+    (!entry.items || entry.items.length === 0)
+  );
+}
+
+function getDisplayKind(entry: LogEntry): DisplayKind {
+  return isTaskEntry(entry) ? 'task' : entry.kind;
+}
 
 interface HistoryTabProps {
   entries: LogEntry[];
@@ -33,14 +49,15 @@ const MONTH_NAMES = [
 ];
 const DAYS_OF_WEEK = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
-const KIND_DOT_COLORS: Record<LogEntryKind, string> = {
+const KIND_DOT_COLORS: Record<DisplayKind, string> = {
   checkin: 'bg-emerald-500',
   refill: 'bg-amber-500',
   pumpout: 'bg-sky-500',
   maintenance: 'bg-indigo-500',
+  task: 'bg-teal-500',
 };
 
-const KIND_CELL_HIGHLIGHT: Record<LogEntryKind, string> = {
+const KIND_CELL_HIGHLIGHT: Record<DisplayKind, string> = {
   checkin:
     'bg-emerald-100 dark:bg-emerald-500/20 border-emerald-400 dark:border-emerald-500/50 text-emerald-950 dark:text-emerald-200 font-black shadow-sm',
   refill:
@@ -49,6 +66,8 @@ const KIND_CELL_HIGHLIGHT: Record<LogEntryKind, string> = {
     'bg-sky-100 dark:bg-sky-500/20 border-sky-400 dark:border-sky-500/50 text-sky-950 dark:text-sky-200 font-black shadow-sm',
   maintenance:
     'bg-indigo-100 dark:bg-indigo-500/20 border-indigo-400 dark:border-indigo-500/50 text-indigo-950 dark:text-indigo-200 font-black shadow-sm',
+  task:
+    'bg-teal-100 dark:bg-teal-500/20 border-teal-400 dark:border-teal-500/50 text-teal-950 dark:text-teal-200 font-black shadow-sm',
 };
 
 export function HistoryTab({
@@ -56,7 +75,7 @@ export function HistoryTab({
   onViewReceipt,
   onEditEntry,
 }: HistoryTabProps) {
-  const [filterKind, setFilterKind] = useState<LogEntryKind | 'all'>('all');
+  const [filterKind, setFilterKind] = useState<DisplayKind | 'all'>('all');
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
 
   const todayStr = getTodayTurkey();
@@ -75,7 +94,7 @@ export function HistoryTab({
     () =>
       entries.filter((entry) => {
         if (filterKind === 'all') return true;
-        return entry.kind === filterKind;
+        return getDisplayKind(entry) === filterKind;
       }),
     [entries, filterKind]
   );
@@ -128,7 +147,7 @@ export function HistoryTab({
     setViewMonth(todayObj.getMonth());
   };
 
-  const getKindBadge = (kind: LogEntryKind) => {
+  const getKindBadge = (kind: DisplayKind) => {
     switch (kind) {
       case 'checkin':
         return (
@@ -154,30 +173,40 @@ export function HistoryTab({
             <Wrench className="w-3.5 h-3.5" /> Maintenance
           </span>
         );
+      case 'task':
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-lg bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-500/40">
+            <ListTodo className="w-3.5 h-3.5" /> Task
+          </span>
+        );
     }
   };
 
-  const accentStripeClass: Record<LogEntryKind, string> = {
+  const accentStripeClass: Record<DisplayKind, string> = {
     checkin: 'bg-emerald-500',
     refill: 'bg-amber-500',
     pumpout: 'bg-sky-500',
     maintenance: 'bg-indigo-500',
+    task: 'bg-teal-500',
   };
 
-  const renderEntryCard = (entry: LogEntry) => (
+  const renderEntryCard = (entry: LogEntry) => {
+    const displayKind = getDisplayKind(entry);
+    const isTask = displayKind === 'task';
+    return (
     <div
       key={entry.id}
       onClick={() => onEditEntry(entry)}
       className="helm-panel w-full rounded-2xl relative overflow-hidden transition-all duration-200 cursor-pointer hover:border-amber-500/60 active:scale-[0.99] group flex"
     >
       {/* Left Color-Coded Accent Stripe */}
-      <div className={`w-1.5 shrink-0 ${accentStripeClass[entry.kind]}`} aria-hidden="true" />
+      <div className={`w-1.5 shrink-0 ${accentStripeClass[displayKind]}`} aria-hidden="true" />
 
       <div className="flex-1 min-w-0 p-3.5 sm:p-4 space-y-3">
         {/* Top Row: Badge + Date + Receipt/Edit */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            {getKindBadge(entry.kind)}
+            {getKindBadge(displayKind)}
             <span className="text-xs sm:text-sm font-extrabold text-[var(--foreground)] truncate">
               {formatTurkishDate(entry.event_date)}
             </span>
@@ -323,10 +352,10 @@ export function HistoryTab({
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
                 <span className="block text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">
-                  Service
+                  {isTask ? 'Task' : 'Service'}
                 </span>
                 <h4 className="text-lg sm:text-xl font-black text-[var(--foreground)] leading-tight truncate mt-0.5">
-                  {entry.job_name || 'Maintenance Task'}
+                  {entry.job_name || (isTask ? 'Task' : 'Maintenance Task')}
                 </h4>
               </div>
 
@@ -391,7 +420,8 @@ export function HistoryTab({
         </div>
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="space-y-4 pb-20">
@@ -464,6 +494,7 @@ export function HistoryTab({
             { id: 'refill', label: 'Refill' },
             { id: 'pumpout', label: 'Pump-out' },
             { id: 'maintenance', label: 'Maintenance' },
+            { id: 'task', label: 'Task' },
           ] as const
         ).map((tab) => {
           const isActive = filterKind === tab.id;
@@ -561,8 +592,8 @@ export function HistoryTab({
                 const isToday = dateStr === todayStr;
 
                 // Distinct kinds logged on this day (in consistent order)
-                const distinctKinds = (['checkin', 'refill', 'pumpout', 'maintenance'] as LogEntryKind[]).filter(
-                  (k) => dayEntries.some((e) => e.kind === k)
+                const distinctKinds = (['checkin', 'refill', 'pumpout', 'maintenance', 'task'] as DisplayKind[]).filter(
+                  (k) => dayEntries.some((e) => getDisplayKind(e) === k)
                 );
 
                 return (
@@ -615,6 +646,10 @@ export function HistoryTab({
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-indigo-500" />
                 Maintenance
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-teal-500" />
+                Task
               </span>
             </div>
           </div>
