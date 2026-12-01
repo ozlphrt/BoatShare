@@ -39,6 +39,12 @@ import {
   TankStatus,
   UpcomingMaintenanceJob,
 } from '@/lib/types';
+import {
+  DEMO_BOAT,
+  DEMO_BOAT_ID,
+  generateDemoBoatDataset,
+  DemoBoatDataset,
+} from '@/lib/demoBoat';
 
 export default function AppHome() {
   const [currentTab, setCurrentTab] = useState<NavTab>('overview');
@@ -301,15 +307,8 @@ export default function AppHome() {
         setJoinNotice(`Joined "${pendingJoin.name}" as co-owner!`);
       }
 
-      // Ensure user is claimed/assigned to initial boat if they have none
-      setLoadingStage({ percent: 42, label: 'Loading vessel profiles…' });
-      try {
-        await supabase.rpc('claim_or_create_initial_boat');
-      } catch (rpcErr) {
-        console.warn('Boat claim check:', rpcErr);
-      }
-
       // 1. Fetch all accessible boats
+      setLoadingStage({ percent: 42, label: 'Loading vessel profiles…' });
       const { data: boatsData, error: boatErr } = await supabase
         .from('boats')
         .select('*')
@@ -334,29 +333,71 @@ export default function AppHome() {
         }
       }
 
-      if (mergedBoats.length === 0) {
-        mergedBoats.push({
-          id: '00000000-0000-0000-0000-000000000001',
-          name: 'My Vessel',
-          fuel_capacity_liters: 270,
-          pumpout_interval_days: 20,
-          timezone: 'Europe/Istanbul',
-          created_at: new Date().toISOString(),
-        });
+      // Every user is a member of DEMOBOAT (default until they create/join their own)
+      if (!mergedBoats.some((b) => b.id === DEMO_BOAT_ID)) {
+        mergedBoats.push(DEMO_BOAT);
       }
 
       setBoats(mergedBoats);
 
+      const userOwnedBoats = mergedBoats.filter((b) => b.id !== DEMO_BOAT_ID);
       const savedActiveId =
         targetBoatId ||
         (typeof window !== 'undefined' ? localStorage.getItem('myboys_active_boat_id') : null);
       const currentBoat =
-        mergedBoats.find((b) => b.id === savedActiveId) ?? mergedBoats[0];
+        mergedBoats.find((b) => b.id === savedActiveId) ??
+        (userOwnedBoats.length > 0 ? userOwnedBoats[0] : DEMO_BOAT);
 
       if (typeof window !== 'undefined') {
         localStorage.setItem('myboys_active_boat_id', currentBoat.id);
       }
       setBoat(currentBoat);
+
+      // If active vessel is DEMOBOAT, load 1-year pre-populated demo dataset
+      if (currentBoat.id === DEMO_BOAT_ID) {
+        setLoadingStage({ percent: 85, label: 'Loading DEMOBOAT 1-year logbook…' });
+        let demoData: DemoBoatDataset | null = null;
+        if (typeof window !== 'undefined') {
+          try {
+            const cachedDemo = localStorage.getItem('myboys_demoboat_v1');
+            if (cachedDemo) demoData = JSON.parse(cachedDemo);
+          } catch {
+            // Regenerate if invalid
+          }
+        }
+        if (!demoData) {
+          demoData = generateDemoBoatDataset(getTodayTurkey());
+          if (typeof window !== 'undefined') {
+            try {
+              localStorage.setItem('myboys_demoboat_v1', JSON.stringify(demoData));
+            } catch {
+              // Ignore storage quota errors
+            }
+          }
+        }
+        setOwners([
+          {
+            id: 'demo-owner-1',
+            boat_id: DEMO_BOAT_ID,
+            user_id: user.id,
+            role: 'owner',
+            created_at: DEMO_BOAT.created_at,
+            user_email: user.email ?? 'You (Demo)',
+          },
+          {
+            id: 'demo-owner-2',
+            boat_id: DEMO_BOAT_ID,
+            user_id: 'demo-co-owner',
+            role: 'owner',
+            created_at: DEMO_BOAT.created_at,
+            user_email: 'alex@demoboat.app',
+          },
+        ]);
+        setSchedules(demoData.schedules);
+        setEntries(demoData.entries);
+        setTasks(demoData.tasks);
+        return;
+      }
 
       // Fetch owners / members for active boat
       try {
@@ -486,6 +527,20 @@ export default function AppHome() {
       window.removeEventListener('focus', handleFocus);
     };
   }, [loadBoatData]);
+
+  // Persist DEMOBOAT changes locally when user experiments with DEMOBOAT
+  useEffect(() => {
+    if (boat?.id === DEMO_BOAT_ID && !isLoading && typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(
+          'myboys_demoboat_v1',
+          JSON.stringify({ schedules, entries, tasks })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, [boat?.id, isLoading, schedules, entries, tasks]);
 
   // Derived latest readings
   // Latest Check-in
