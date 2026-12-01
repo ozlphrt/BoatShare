@@ -33,6 +33,7 @@ import {
   Boat,
   LogEntry,
   MaintenanceSchedule,
+  BoatTask,
   TankStatus,
   UpcomingMaintenanceJob,
 } from '@/lib/types';
@@ -42,6 +43,7 @@ export default function AppHome() {
   const [boat, setBoat] = useState<Boat | null>(null);
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [schedules, setSchedules] = useState<MaintenanceSchedule[]>([]);
+  const [tasks, setTasks] = useState<BoatTask[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadingStage, setLoadingStage] = useState<{ percent: number; label: string }>({
     percent: 12,
@@ -257,6 +259,31 @@ export default function AppHome() {
       }
 
       setEntries(logData ?? []);
+
+      // 4. Fetch one-off tasks (Supabase boat_tasks with localStorage fallback)
+      const localTasksKey = `myboys_tasks_${currentBoat.id}`;
+      try {
+        const { data: tasksData, error: tasksErr } = await (supabase
+          .from('boat_tasks') as any)
+          .select('*')
+          .eq('boat_id', currentBoat.id)
+          .order('created_at', { ascending: false });
+
+        if (!tasksErr && Array.isArray(tasksData)) {
+          setTasks(tasksData);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(localTasksKey, JSON.stringify(tasksData));
+          }
+        } else if (typeof window !== 'undefined') {
+          const cached = localStorage.getItem(localTasksKey);
+          setTasks(cached ? JSON.parse(cached) : []);
+        }
+      } catch {
+        if (typeof window !== 'undefined') {
+          const cached = localStorage.getItem(localTasksKey);
+          setTasks(cached ? JSON.parse(cached) : []);
+        }
+      }
     } catch (err) {
       console.error('Error loading boat data:', err);
     } finally {
@@ -382,6 +409,11 @@ export default function AppHome() {
       return job.remainingUnits <= 30 || job.color.level !== 'green';
     });
   }, [upcomingJobs]);
+
+  const pendingTasks = useMemo(
+    () => tasks.filter((t) => !t.is_completed),
+    [tasks]
+  );
 
   // Nearest hour-based service target for Engine gauge
   const nearestHourJob = useMemo(() => {
@@ -735,6 +767,91 @@ export default function AppHome() {
     }
   };
 
+  // TASK HANDLERS
+  const saveTasksLocally = (boatId: string, nextTasks: BoatTask[]) => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(`myboys_tasks_${boatId}`, JSON.stringify(nextTasks));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
+  const handleCreateTask = async (title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    const boatId = boat?.id || '00000000-0000-0000-0000-000000000001';
+    const newTask: BoatTask = {
+      id: crypto.randomUUID(),
+      boat_id: boatId,
+      title: trimmed,
+      is_completed: false,
+      created_at: new Date().toISOString(),
+      completed_at: null,
+      created_by_name: formatOwnerName(userEmail),
+    };
+
+    const next = [newTask, ...tasks];
+    setTasks(next);
+    saveTasksLocally(boatId, next);
+
+    try {
+      const supabase = createClient();
+      await (supabase.from('boat_tasks') as any).insert({
+        id: newTask.id,
+        boat_id: boatId,
+        title: newTask.title,
+        is_completed: false,
+        created_at: newTask.created_at,
+        created_by_name: newTask.created_by_name,
+      });
+    } catch {
+      // Local fallback already saved
+    }
+  };
+
+  const handleCompleteTask = async (task: BoatTask) => {
+    const boatId = boat?.id || task.boat_id;
+    const completedAt = new Date().toISOString();
+    const next = tasks.map((t) =>
+      t.id === task.id ? { ...t, is_completed: true, completed_at: completedAt } : t
+    );
+    setTasks(next);
+    saveTasksLocally(boatId, next);
+
+    try {
+      const supabase = createClient();
+      await (supabase.from('boat_tasks') as any)
+        .update({ is_completed: true, completed_at: completedAt })
+        .eq('id', task.id);
+    } catch {
+      // Local fallback already saved
+    }
+
+    // Also record completion in Boat Log History / Maintenance Logs
+    await handleSaveMaintenance({
+      entryId: crypto.randomUUID(),
+      eventDate: todayTurkey || getTodayTurkey(),
+      jobName: task.title,
+      workItems: [],
+    });
+  };
+
+  const handleDeleteTask = async (taskId: string) => {
+    const boatId = boat?.id || '00000000-0000-0000-0000-000000000001';
+    const next = tasks.filter((t) => t.id !== taskId);
+    setTasks(next);
+    saveTasksLocally(boatId, next);
+
+    try {
+      const supabase = createClient();
+      await (supabase.from('boat_tasks') as any).delete().eq('id', taskId);
+    } catch {
+      // Local fallback already saved
+    }
+  };
+
   // Sign out handler
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -1004,13 +1121,15 @@ export default function AppHome() {
                     />
                   </section>
 
-                  {/* Upcoming Maintenance Section */}
+                  {/* Upcoming Maintenance & Open Tasks Section */}
                   <section aria-label="Upcoming Maintenance Schedule">
                     <UpcomingMaintenance
                       jobs={dueUpcomingJobs}
+                      pendingTasks={pendingTasks}
                       totalSchedulesCount={upcomingJobs.length}
                       isLoading={isLoading}
                       onLogCompletion={handleLogUpcomingCompletion}
+                      onCompleteTask={handleCompleteTask}
                       onNavigateToMaintenanceTab={() => setCurrentTab('maintenance')}
                     />
                   </section>
@@ -1022,11 +1141,15 @@ export default function AppHome() {
                 <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
                   <MaintenanceTab
                     schedules={schedules}
+                    tasks={tasks}
                     completedMaintenance={maintenanceEntries}
                     upcomingJobs={upcomingJobs}
                     currentEngineHours={currentEngineHours}
                     onOpenUpdateWithJob={handleLogUpcomingCompletion}
                     onCreateSchedule={handleCreateSchedule}
+                    onCreateTask={handleCreateTask}
+                    onCompleteTask={handleCompleteTask}
+                    onDeleteTask={handleDeleteTask}
                     onViewReceipt={(path) => setViewingReceiptPath(path)}
                   />
                 </main>

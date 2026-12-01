@@ -12,13 +12,16 @@ import {
   Image as ImageIcon,
   AlertCircle,
   ExternalLink,
+  ListTodo,
+  Trash2,
 } from 'lucide-react';
-import { MaintenanceSchedule, LogEntry, UpcomingMaintenanceJob } from '@/lib/types';
+import { MaintenanceSchedule, BoatTask, LogEntry, UpcomingMaintenanceJob } from '@/lib/types';
 import { formatTurkishDate, getTodayTurkey, formatOwnerName } from '@/lib/calculations';
 import { DatePicker } from './DatePicker';
 
 interface MaintenanceTabProps {
   schedules: MaintenanceSchedule[];
+  tasks: BoatTask[];
   completedMaintenance: LogEntry[];
   upcomingJobs: UpcomingMaintenanceJob[];
   currentEngineHours: number | null;
@@ -30,18 +33,28 @@ interface MaintenanceTabProps {
     initialReading?: number;
     initialDate?: string;
   }) => Promise<void>;
+  onCreateTask: (title: string) => Promise<void>;
+  onCompleteTask: (task: BoatTask) => Promise<void>;
+  onDeleteTask: (taskId: string) => Promise<void>;
   onViewReceipt: (path: string) => void;
 }
 
 export function MaintenanceTab({
   schedules,
+  tasks,
   completedMaintenance,
   upcomingJobs,
   currentEngineHours,
   onOpenUpdateWithJob,
   onCreateSchedule,
+  onCreateTask,
+  onCompleteTask,
+  onDeleteTask,
   onViewReceipt,
 }: MaintenanceTabProps) {
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [isAddingTask, setIsAddingTask] = useState(false);
+  const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
   const [showAddSchedule, setShowAddSchedule] = useState(false);
   const [name, setName] = useState('');
   const [intervalType, setIntervalType] = useState<'hours' | 'months'>('hours');
@@ -92,6 +105,20 @@ export function MaintenanceTab({
       setErrorMsg(err instanceof Error ? err.message : 'Failed to create schedule');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const pendingTasks = tasks.filter((t) => !t.is_completed);
+
+  const handleAddTaskSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTaskTitle.trim()) return;
+    setIsAddingTask(true);
+    try {
+      await onCreateTask(newTaskTitle.trim());
+      setNewTaskTitle('');
+    } finally {
+      setIsAddingTask(false);
     }
   };
 
@@ -250,6 +277,93 @@ export function MaintenanceTab({
           </div>
         </form>
       )}
+
+      {/* Tasks & To-Dos Section */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+            <ListTodo className="w-4 h-4 text-amber-500" />
+            <span>Tasks & To-Dos ({pendingTasks.length})</span>
+          </h3>
+        </div>
+
+        {/* Quick Add Task Bar */}
+        <form onSubmit={handleAddTaskSubmit} className="helm-panel rounded-2xl p-2.5 flex items-center gap-2">
+          <input
+            type="text"
+            placeholder="Add a task (e.g. Check bilge float switch)…"
+            value={newTaskTitle}
+            onChange={(e) => setNewTaskTitle(e.target.value)}
+            className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--input-bg)] border border-[var(--input-border)] text-sm font-semibold text-[var(--foreground)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-amber-500"
+          />
+          <button
+            type="submit"
+            disabled={isAddingTask || !newTaskTitle.trim()}
+            className="helm-btn-gold h-10 px-4 rounded-xl text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Add</span>
+          </button>
+        </form>
+
+        {pendingTasks.length === 0 ? (
+          <div className="helm-panel p-4 rounded-2xl text-center text-[var(--text-muted)] text-xs font-medium">
+            No open tasks. Add any boat chore or reminder above.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {pendingTasks.map((task) => (
+              <div
+                key={task.id}
+                className="helm-panel w-full rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 shrink-0">
+                      Task
+                    </span>
+                    <h4 className="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">
+                      {task.title}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-1 font-medium">
+                    Added {formatTurkishDate(task.created_at.slice(0, 10))}
+                    {task.created_by_name ? ` · ${task.created_by_name}` : ''}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onDeleteTask(task.id)}
+                    className="p-2.5 rounded-xl text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    aria-label={`Delete task ${task.title}`}
+                    title="Delete task"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={completingTaskId === task.id}
+                    onClick={async () => {
+                      setCompletingTaskId(task.id);
+                      try {
+                        await onCompleteTask(task);
+                      } finally {
+                        setCompletingTaskId(null);
+                      }
+                    }}
+                    className="helm-btn-gold min-h-[40px] px-3.5 py-2 rounded-xl text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
+                    <span>{completingTaskId === task.id ? 'Saving…' : 'Done'}</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Active Schedules List */}
       <section className="space-y-3">

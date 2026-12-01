@@ -1,26 +1,33 @@
 'use client';
 
-import React from 'react';
-import { Wrench, CheckCircle2, Clock, Gauge, ArrowRight, ChevronRight } from 'lucide-react';
-import { UpcomingMaintenanceJob } from '@/lib/types';
+import React, { useState } from 'react';
+import { Wrench, CheckCircle2, Clock, Gauge, ArrowRight, ChevronRight, ListTodo } from 'lucide-react';
+import { BoatTask, UpcomingMaintenanceJob } from '@/lib/types';
 import { formatTurkishDate } from '@/lib/calculations';
 
 interface UpcomingMaintenanceProps {
   jobs: UpcomingMaintenanceJob[];
+  pendingTasks?: BoatTask[];
   totalSchedulesCount?: number;
   isLoading?: boolean;
   onLogCompletion: (job: UpcomingMaintenanceJob) => void;
+  onCompleteTask?: (task: BoatTask) => Promise<void> | void;
   onNavigateToMaintenanceTab: () => void;
 }
 
 export function UpcomingMaintenance({
   jobs,
+  pendingTasks = [],
   totalSchedulesCount = 0,
   isLoading = false,
   onLogCompletion,
+  onCompleteTask,
   onNavigateToMaintenanceTab,
 }: UpcomingMaintenanceProps) {
-  if (jobs.length === 0 && isLoading) {
+  const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
+  const hasActionItems = jobs.length > 0 || pendingTasks.length > 0;
+
+  if (!hasActionItems && isLoading) {
     return (
       <div className="helm-panel w-full rounded-2xl px-4 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3 min-w-0">
@@ -35,7 +42,7 @@ export function UpcomingMaintenance({
     );
   }
 
-  if (jobs.length === 0 && totalSchedulesCount > 0) {
+  if (!hasActionItems && totalSchedulesCount > 0) {
     return (
       <button
         type="button"
@@ -55,7 +62,7 @@ export function UpcomingMaintenance({
     );
   }
 
-  if (jobs.length === 0) {
+  if (!hasActionItems) {
     return (
       <button
         type="button"
@@ -67,7 +74,7 @@ export function UpcomingMaintenance({
             <Wrench className="w-4 h-4" />
           </div>
           <span className="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">
-            Add Maintenance Schedule
+            Add Maintenance Schedule or Task
           </span>
         </div>
         <ChevronRight className="w-5 h-5 text-amber-500 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -83,7 +90,11 @@ export function UpcomingMaintenance({
             <Wrench className="w-4 h-4" />
           </div>
           <h3 className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
-            Upcoming Maintenance
+            {jobs.length > 0 && pendingTasks.length > 0
+              ? 'Due Maintenance & Tasks'
+              : pendingTasks.length > 0
+              ? 'Open Tasks'
+              : 'Upcoming Maintenance'}
           </h3>
         </div>
         <button
@@ -91,12 +102,12 @@ export function UpcomingMaintenance({
           onClick={onNavigateToMaintenanceTab}
           className="text-xs font-bold text-amber-500 hover:text-amber-400 flex items-center gap-1 transition-colors min-h-[32px] px-1 cursor-pointer"
         >
-          <span>All Schedules</span>
+          <span>All</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {jobs.map((job) => {
           const isHours = job.schedule.interval_type === 'hours';
           return (
@@ -116,7 +127,6 @@ export function UpcomingMaintenance({
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    {/* Target info */}
                     <span className="text-[var(--text-muted)] flex items-center gap-1 font-medium">
                       {isHours ? <Gauge className="w-3.5 h-3.5 opacity-60" /> : <Clock className="w-3.5 h-3.5 opacity-60" />}
                       <span>Target:</span>
@@ -125,7 +135,6 @@ export function UpcomingMaintenance({
                       </strong>
                     </span>
 
-                    {/* Remaining status */}
                     <span
                       className="font-bold tracking-tight"
                       style={{ color: `var(--status-${job.color.level}, ${job.color.hex})` }}
@@ -135,7 +144,6 @@ export function UpcomingMaintenance({
                   </div>
                 </div>
 
-                {/* Log completion button */}
                 <button
                   type="button"
                   onClick={() => onLogCompletion(job)}
@@ -149,6 +157,51 @@ export function UpcomingMaintenance({
             </div>
           );
         })}
+
+        {pendingTasks.map((task) => (
+          <div
+            key={task.id}
+            className="helm-panel w-full rounded-2xl overflow-hidden relative group transition-colors duration-200"
+          >
+            <div className="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 shrink-0">
+                    <ListTodo className="w-3 h-3" />
+                    Task
+                  </span>
+                  <h4 className="text-sm sm:text-base font-bold text-[var(--foreground)] truncate">
+                    {task.title}
+                  </h4>
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)] mt-1 font-medium">
+                  Added {formatTurkishDate(task.created_at.slice(0, 10))}
+                  {task.created_by_name ? ` · ${task.created_by_name}` : ''}
+                </p>
+              </div>
+
+              {onCompleteTask && (
+                <button
+                  type="button"
+                  disabled={completingTaskId === task.id}
+                  onClick={async () => {
+                    setCompletingTaskId(task.id);
+                    try {
+                      await onCompleteTask(task);
+                    } finally {
+                      setCompletingTaskId(null);
+                    }
+                  }}
+                  className="helm-btn-gold shrink-0 min-h-[40px] px-3.5 py-2 rounded-xl text-[#05080e] text-xs sm:text-sm font-black active:scale-[0.97] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  aria-label={`Complete task ${task.title}`}
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
+                  <span>{completingTaskId === task.id ? 'Saving…' : 'Done'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

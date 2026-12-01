@@ -58,6 +58,16 @@ export type MaintenanceItem = {
   created_at?: string;
 };
 
+export type BoatTask = {
+  id: string;
+  boat_id: string;
+  title: string;
+  is_completed: boolean;
+  created_at: string;
+  completed_at: string | null;
+  created_by_name?: string;
+};
+
 export type StatusColorLevel = 'green' | 'yellow' | 'orange' | 'red' | 'deep_red';
 
 export interface StatusColorInfo {
