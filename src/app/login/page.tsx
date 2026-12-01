@@ -237,7 +237,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--background)] text-[var(--foreground)] px-4 py-8 relative overflow-x-hidden transition-colors duration-200">
+    <div className="min-h-screen flex flex-col justify-between text-[var(--foreground)] px-4 py-8 relative overflow-x-hidden transition-colors duration-200">
       <GullukChartBackground />
       {/* Header */}
       <header className="w-full max-w-md mx-auto pt-2 flex items-center justify-between z-10">
