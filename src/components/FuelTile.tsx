@@ -133,8 +133,7 @@ export function FuelTile({
           {/* Recessed Dial Well Background */}
           <path
             d={`M ${cx - 132} ${cy} A 132 132 0 0 1 ${cx + 132} ${cy} Z`}
-            fill="url(#fuel-dial-dish)"
-            className="opacity-20 dark:opacity-100"
+            className="fill-[#e9eff6] dark:fill-[url(#fuel-dial-dish)]"
           />
 
           {/* Outer Machined Bezel Rim */}

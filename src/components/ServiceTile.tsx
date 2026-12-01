@@ -114,8 +114,7 @@ export function ServiceTile({
             cx={cx}
             cy={cy}
             r={62}
-            fill="url(#service-dial-dish)"
-            className="opacity-10 dark:opacity-100"
+            className="fill-[#eef3f8] dark:fill-[url(#service-dial-dish)]"
           />
 
           {/* Recessed Track Arc */}
@@ -170,7 +169,7 @@ export function ServiceTile({
         </svg>
 
         {/* Center Readout */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pt-2 text-center pointer-events-none">
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-0.5 text-center pointer-events-none">
           <Wrench className="w-4 h-4 sm:w-5 sm:h-5 mb-0.5 text-[var(--text-muted)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
           <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Service
@@ -191,7 +190,7 @@ export function ServiceTile({
               </span>
             )}
           </div>
-          <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[var(--foreground)]/80 mt-1 truncate max-w-[108px]">
+          <span className="text-[9px] font-extrabold uppercase tracking-wide text-[var(--foreground)]/85 mt-1 truncate max-w-[98px]">
             {targetJobName ? `To ${targetJobName}` : 'No Schedule'}
           </span>
         </div>

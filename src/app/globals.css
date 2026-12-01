@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @source "../**/*.{js,ts,jsx,tsx}";
 
 /* 
@@ -59,35 +60,35 @@
 }
 
 [data-theme="light"] {
-  /* Tactical Marine Daylight Helm: Pure white cards on neutral slate-deck matte grey canvas */
-  --background: #c2cbd6;
+  /* Tactical Marine Daylight Helm: Crisp white machined panels on neutral slate-deck grey */
+  --background: #d6dee8;
   --foreground: #091322;
   --surface-card: #ffffff;
   --surface-card-hover: #f8fafc;
-  --card-border: #abb8c7;
-  --card-border-highlight: #8595a8;
-  --text-muted: #475569;
-  --text-dim: #64748b;
+  --card-border: #cbd5e1;
+  --card-border-highlight: #94a3b8;
+  --text-muted: #334155;
+  --text-dim: #475569;
   --brass: #9a5f1a;
-  --header-bg: rgba(194, 203, 214, 0.95);
-  --header-border: #abb8c7;
+  --header-bg: rgba(214, 222, 232, 0.95);
+  --header-border: #b8c4d2;
 
   /* Form & Modal Variables */
   --modal-bg: #ffffff;
-  --modal-border: #abb8c7;
+  --modal-border: #cbd5e1;
   --input-bg: #f3f6f9;
-  --input-border: #abb8c7;
-  --subcard-bg: #eceff4;
-  --subcard-border: #d4dce6;
+  --input-border: #cbd5e1;
+  --subcard-bg: #f1f5f9;
+  --subcard-border: #dce4ee;
   --filter-pill-bg: #ffffff;
-  --filter-pill-border: #abb8c7;
+  --filter-pill-border: #cbd5e1;
   --filter-pill-active-bg: #091322;
   --filter-pill-active-text: #ffffff;
 
   /* Marine Chart Grid */
   --chart-dot: rgba(15, 23, 42, 0.14);
   --chart-line: rgba(15, 23, 42, 0.07);
-  --chart-opacity: 0.3;
+  --chart-opacity: 0.16;
 
   /* High-Contrast Status Metric Colors (Daylight Mode) */
   --status-green: #047857;

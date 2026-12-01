@@ -95,8 +95,7 @@ export function SanitationTile({
             cx={cx}
             cy={cy}
             r={62}
-            fill="url(#tank-dial-dish)"
-            className="opacity-10 dark:opacity-100"
+            className="fill-[#eef3f8] dark:fill-[url(#tank-dial-dish)]"
           />
 
           {/* Recessed Track Arc */}

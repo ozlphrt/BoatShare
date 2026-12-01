@@ -401,58 +401,59 @@ export function HistoryTab({
   return (
     <div className="space-y-4 pb-20">
       {/* Title & View Mode Toggle */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="p-2 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight truncate">
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-500 border border-amber-500/30 shrink-0">
+              <Clock className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-[var(--foreground)] tracking-tight">
               Boat Log History
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5 font-medium truncate">
-              {viewMode === 'list'
-                ? 'Click any entry to edit or correct values'
-                : 'Select a day to inspect or edit logs'}
-            </p>
+          </div>
+
+          {/* List / Calendar Segmented Toggle */}
+          <div
+            className="helm-panel flex items-center p-1 rounded-xl shrink-0"
+            role="group"
+            aria-label="History view mode"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                viewMode === 'list'
+                  ? 'helm-btn-gold text-[#05080e]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
+              }`}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>List</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('calendar')}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                viewMode === 'calendar'
+                  ? 'helm-btn-gold text-[#05080e]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
+              }`}
+              aria-label="Calendar view"
+              aria-pressed={viewMode === 'calendar'}
+            >
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+            </button>
           </div>
         </div>
 
-        {/* List / Calendar Segmented Toggle */}
-        <div
-          className="helm-panel flex items-center p-1 rounded-xl shrink-0"
-          role="group"
-          aria-label="History view mode"
-        >
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
-              viewMode === 'list'
-                ? 'helm-btn-gold text-[#05080e]'
-                : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
-            }`}
-            aria-label="List view"
-            aria-pressed={viewMode === 'list'}
-          >
-            <List className="w-3.5 h-3.5" />
-            <span>List</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('calendar')}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
-              viewMode === 'calendar'
-                ? 'helm-btn-gold text-[#05080e]'
-                : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
-            }`}
-            aria-label="Calendar view"
-            aria-pressed={viewMode === 'calendar'}
-          >
-            <CalendarDays className="w-3.5 h-3.5" />
-            <span>Calendar</span>
-          </button>
-        </div>
+        <p className="text-xs sm:text-sm text-[var(--text-muted)] font-medium pl-0.5">
+          {viewMode === 'list'
+            ? 'Click any entry to edit or correct values'
+            : 'Select a day to inspect or edit logs'}
+        </p>
       </div>
 
       {/* Filter Chips */}
