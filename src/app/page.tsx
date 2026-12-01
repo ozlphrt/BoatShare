@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Compass, LogOut, RefreshCw, Sun, Moon } from 'lucide-react';
 import { RockerSwitch } from '@/components/RockerSwitch';
 import { SanitationTile } from '@/components/SanitationTile';
+import { ServiceTile } from '@/components/ServiceTile';
 import { EngineTile } from '@/components/EngineTile';
 import { FuelTile } from '@/components/FuelTile';
 import { UpcomingMaintenance } from '@/components/UpcomingMaintenance';
@@ -888,11 +889,12 @@ export default function AppHome() {
             >
               {/* TAB 0: OVERVIEW */}
               <div className="w-full shrink-0">
-                <main className="max-w-md mx-auto px-4 pt-4 space-y-4">
-                  {/* Top Action Buttons with Status Light Bars */}
+                <main className="max-w-md mx-auto px-4 pt-3.5 space-y-3">
+                  {/* Top Action Buttons */}
                   <section className="grid grid-cols-2 gap-3" aria-label="Quick Actions">
                     <RockerSwitch
                       label="Check Out"
+                      variant="primary"
                       ledColorHex={checkInLed.color}
                       ledGlowClass={getLedGlowClass(checkInLed.color)}
                       ledTextLabel={checkInLed.label}
@@ -901,6 +903,7 @@ export default function AppHome() {
 
                     <RockerSwitch
                       label="Update"
+                      variant="secondary"
                       ledColorHex={updateLed.color}
                       ledGlowClass={getLedGlowClass(updateLed.color)}
                       ledTextLabel={updateLed.label}
@@ -912,18 +915,7 @@ export default function AppHome() {
                     />
                   </section>
 
-                  {/* Sanitation Tank Tile */}
-                  <section aria-label="Sanitation Tank Status">
-                    <SanitationTile
-                      lastPumpoutDate={lastPumpoutDate}
-                      tankStatus={latestReportedTankStatus}
-                      daysLeft={sanitationStatus.daysLeft}
-                      statusText={sanitationStatus.statusText}
-                      color={sanitationStatus.color}
-                    />
-                  </section>
-
-                  {/* Fuel Left Tile - Swapped above Engine Hours */}
+                  {/* Hero Fuel Semi-Circular Gauge */}
                   <section aria-label="Fuel Tank Level">
                     <FuelTile
                       litersLeft={currentFuelLeft}
@@ -933,15 +925,31 @@ export default function AppHome() {
                     />
                   </section>
 
-                  {/* Engine Hours Tile */}
-                  <section aria-label="Engine Hours">
-                    <EngineTile
+                  {/* 2-Column Circular Gauges: Sanitation Tank & Service */}
+                  <section className="grid grid-cols-2 gap-3 items-stretch" aria-label="Tank and Service Gauges">
+                    <SanitationTile
+                      lastPumpoutDate={lastPumpoutDate}
+                      tankStatus={latestReportedTankStatus}
+                      daysLeft={sanitationStatus.daysLeft}
+                      statusText={sanitationStatus.statusText}
+                      color={sanitationStatus.color}
+                    />
+
+                    <ServiceTile
                       currentHours={currentEngineHours}
-                      readingDate={latestEngineEntry?.event_date ?? null}
                       targetHours={nearestHourJob?.targetReading ?? null}
                       targetJobName={nearestHourJob?.schedule.name ?? null}
                       gaugePercent={engineGaugePercent}
                       gaugeColor={engineGaugeColor}
+                      onClick={() => setCurrentTab('maintenance')}
+                    />
+                  </section>
+
+                  {/* Engine Hours Horizontal Bar */}
+                  <section aria-label="Engine Hours">
+                    <EngineTile
+                      currentHours={currentEngineHours}
+                      readingDate={latestEngineEntry?.event_date ?? null}
                     />
                   </section>
 

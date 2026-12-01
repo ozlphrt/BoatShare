@@ -12,143 +12,127 @@ interface SanitationTileProps {
   color: StatusColorInfo;
 }
 
+function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    x: cx + radius * Math.cos(rad),
+    y: cy + radius * Math.sin(rad),
+  };
+}
+
+function createArcSector(
+  cx: number,
+  cy: number,
+  rInner: number,
+  rOuter: number,
+  startDeg: number,
+  endDeg: number
+) {
+  const p1 = polarToCartesian(cx, cy, rOuter, startDeg);
+  const p2 = polarToCartesian(cx, cy, rOuter, endDeg);
+  const p3 = polarToCartesian(cx, cy, rInner, endDeg);
+  const p4 = polarToCartesian(cx, cy, rInner, startDeg);
+
+  return [
+    `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+    `A ${rOuter} ${rOuter} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+    `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+    `A ${rInner} ${rInner} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+    'Z',
+  ].join(' ');
+}
+
 export function SanitationTile({
   lastPumpoutDate,
-  tankStatus,
   daysLeft,
   color,
 }: SanitationTileProps) {
   const displayDays = daysLeft !== null ? daysLeft : 20;
-  const percent = Math.max(0, Math.min(100, Math.round(((daysLeft !== null ? daysLeft : 20) / 20) * 100)));
+  const percent = Math.max(0, Math.min(100, Math.round((displayDays / 20) * 100)));
 
-  const getStatusBadge = () => {
-    if (tankStatus === 'needed' || (daysLeft !== null && daysLeft <= 0)) {
-      return (
-        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800/60">
-          Due
-        </span>
-      );
-    }
-    if (tankStatus === 'soon' || (daysLeft !== null && daysLeft <= 4)) {
-      return (
-        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800/60">
-          Soon
-        </span>
-      );
-    }
-    return (
-      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/60">
-        OK
-      </span>
-    );
-  };
+  const totalSegments = 20;
+  const litSegments = Math.round((percent / 100) * totalSegments);
+  const cx = 90;
+  const cy = 86;
+  const rInner = 64;
+  const rOuter = 77;
+  const startAngle = 135;
+  const sweepDeg = 270;
+  const slotDeg = sweepDeg / totalSegments;
+  const gapDeg = 2.4;
+
+  const statusCssColor = `var(--status-${color.level}, ${color.hex})`;
 
   return (
-    <div className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden transition-colors duration-200">
-      <div className="flex items-stretch justify-between min-h-[96px]">
-        {/* Left side: Prominent title and subtext */}
-        <div className="flex-1 flex flex-col justify-center min-w-0 p-4 sm:p-5 pr-3 pb-5 sm:pb-6">
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <div
-              className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 border border-[var(--card-border)] shrink-0 transition-colors"
-              style={{ color: `var(--status-${color.level}, ${color.hex})` }}
-            >
-              <Waves className="w-4 h-4" />
-            </div>
-            <span className="text-base sm:text-lg font-black uppercase tracking-wide text-[var(--foreground)]">
-              Sanitation Tank
-            </span>
-            {getStatusBadge()}
-          </div>
+    <div className="w-full h-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl p-3 sm:p-3.5 flex flex-col items-center justify-between transition-colors duration-200">
+      <div className="relative w-full max-w-[162px] mx-auto">
+        <svg
+          viewBox="0 0 180 156"
+          className="w-full h-auto block overflow-visible"
+          role="progressbar"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Sanitation tank: ${displayDays} days left`}
+        >
+          {/* Inner subtle ring */}
+          <path
+            d={`M ${polarToCartesian(cx, cy, 59, startAngle).x.toFixed(2)} ${polarToCartesian(cx, cy, 59, startAngle).y.toFixed(2)} A 59 59 0 1 1 ${polarToCartesian(cx, cy, 59, startAngle + sweepDeg).x.toFixed(2)} ${polarToCartesian(cx, cy, 59, startAngle + sweepDeg).y.toFixed(2)}`}
+            fill="none"
+            stroke="currentColor"
+            className="text-black/10 dark:text-white/10"
+            strokeWidth="1"
+          />
 
-          <div className="text-sm sm:text-[15px] leading-snug text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
-            Last pump-out: <span className="font-semibold text-[var(--foreground)]">{lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}</span>
-          </div>
-        </div>
+          {/* Segmented Ring */}
+          {Array.from({ length: totalSegments }).map((_, idx) => {
+            const segStart = startAngle + idx * slotDeg + gapDeg / 2;
+            const segEnd = startAngle + (idx + 1) * slotDeg - gapDeg / 2;
+            const isLit = idx < litSegments;
+            return (
+              <path
+                key={idx}
+                d={createArcSector(cx, cy, rInner, rOuter, segStart, segEnd)}
+                fill={isLit ? statusCssColor : 'currentColor'}
+                className={
+                  isLit
+                    ? 'transition-all duration-500'
+                    : 'text-slate-900/10 dark:text-white/10 transition-all duration-500'
+                }
+              />
+            );
+          })}
+        </svg>
 
-        {/* Right side: Large number over a slightly different shade */}
-        <div className="shrink-0 flex flex-col items-end justify-center px-4 sm:px-6 py-3.5 pb-5 sm:pb-6 bg-black/5 dark:bg-black/25 border-l border-[var(--card-border)] min-w-[115px] sm:min-w-[135px] shadow-[inset_1px_0_3px_rgba(0,0,0,0.05)] dark:shadow-[inset_1px_0_4px_rgba(0,0,0,0.3)] transition-colors">
+        {/* Center Readout */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-2 text-center pointer-events-none">
+          <Waves
+            className="w-4 h-4 sm:w-5 sm:h-5 mb-0.5 transition-colors"
+            style={{ color: statusCssColor }}
+          />
+          <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--text-muted)]">
+            Tank
+          </span>
           <span
-            className="text-5xl sm:text-6xl font-black tracking-tighter leading-none transition-colors"
-            style={{ color: `var(--status-${color.level}, ${color.hex})` }}
+            className="text-3xl sm:text-4xl font-black tracking-tight leading-none mt-0.5 transition-colors"
+            style={{ color: statusCssColor }}
           >
             {displayDays}
           </span>
-          <span className="text-[11px] sm:text-xs font-black uppercase text-[var(--text-muted)] tracking-wider mt-1 text-right">
-            days left
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--foreground)]/80 mt-1">
+            Days Left
           </span>
         </div>
       </div>
 
-      {/* Full-Bleed Waterline Underglow: Micro Vertical Bars with Full Spectrum (Dimmed vs Lit) */}
-      <div className="absolute bottom-0 left-0 right-0 h-2.5 bg-black/35 dark:bg-black/60 overflow-hidden">
-        {/* Repeating micro-bar mask container */}
-        <div
-          className="absolute inset-0"
-          style={{
-            WebkitMaskImage:
-              'repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 5px)',
-            maskImage:
-              'repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 5px)',
-          }}
-        >
-          {/* Dimmed full spectrum background micro-bars */}
-          <div
-            className="absolute inset-0 opacity-20 dark:opacity-30"
-            style={{
-              background:
-                'linear-gradient(to right, #991b1b 0%, #dc2626 20%, #ea580c 40%, #eab308 60%, #10b981 80%, #059669 100%)',
-            }}
-          />
-
-          {/* Lit active spectrum micro-bars up to percent% */}
-          <div
-            className="absolute inset-0 transition-all duration-700 ease-out"
-            style={{
-              background:
-                'linear-gradient(to right, #991b1b 0%, #dc2626 20%, #ea580c 40%, #eab308 60%, #10b981 80%, #059669 100%)',
-              clipPath: `inset(0 calc(100% - ${percent}%) 0 0)`,
-            }}
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Sanitation tank cycle: ${percent}%`}
-          />
-        </div>
-
-        {/* Ambient neon underglow projected from the lit section */}
-        <div
-          className="absolute inset-y-0 left-0 transition-all duration-700 ease-out pointer-events-none"
-          style={{
-            width: `${percent}%`,
-            boxShadow: `0 -2px 10px ${color.hex}90, 0 2px 12px ${color.hex}70`,
-          }}
-        />
-
-        {/* Pointer Tick: Inverted triangle needle cursor */}
-        {percent > 0 && percent < 100 && (
-          <div
-            className="absolute -top-2 bottom-0 flex flex-col items-center pointer-events-none z-20 transition-all duration-700 ease-out"
-            style={{ left: `calc(${percent}% - 4px)` }}
-          >
-            {/* Downward triangle pointer head */}
-            <div
-              className="w-2.5 h-2 bg-white transition-colors"
-              style={{
-                clipPath: 'polygon(0% 0%, 100% 0%, 50% 100%)',
-                filter: `drop-shadow(0 0 4px ${color.hex})`,
-              }}
-            />
-            {/* Vertical needle slit */}
-            <div
-              className="w-0.5 flex-1 bg-white"
-              style={{
-                boxShadow: `0 0 6px 1px ${color.hex}`,
-              }}
-            />
-          </div>
-        )}
+      {/* Footer Info */}
+      <div className="text-center mt-1 leading-tight">
+        <span className="block text-[11px] font-medium text-[var(--text-muted)]">
+          Last pump-out:
+        </span>
+        <span className="block text-xs font-extrabold text-[var(--foreground)] mt-0.5">
+          {lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}
+        </span>
       </div>
     </div>
   );

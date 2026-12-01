@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 
 interface RockerSwitchProps {
   label: string;
@@ -9,6 +10,7 @@ interface RockerSwitchProps {
   ledGlowClass: string;
   ledTextLabel: string;
   onClick: () => void;
+  variant?: 'primary' | 'secondary';
   icon?: React.ReactNode;
 }
 
@@ -17,6 +19,7 @@ export function RockerSwitch({
   ledColorHex,
   ledTextLabel,
   onClick,
+  variant = 'primary',
 }: RockerSwitchProps) {
   const isDue =
     ledTextLabel.toLowerCase().includes('overdue') ||
@@ -34,35 +37,35 @@ export function RockerSwitch({
     ledColorHex === '#FFB020' ||
     ledColorHex === '#F59E0B';
 
-  const statusColor = isDue ? '#EF4444' : isNear ? '#F59E0B' : '#10B981';
   const statusLabel = isDue ? 'DUE' : isNear ? 'NEAR' : 'OK';
+
+  if (variant === 'secondary') {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="w-full h-[50px] px-4 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] active:scale-[0.98] border border-[var(--card-border-highlight)] shadow-lg flex items-center justify-center gap-2.5 transition-all select-none cursor-pointer relative overflow-hidden"
+        aria-label={`${label}. Status: ${statusLabel}`}
+      >
+        <span className="text-[15px] sm:text-base font-black text-[var(--foreground)] tracking-wider uppercase leading-none whitespace-nowrap">
+          {label}
+        </span>
+        <RefreshCw className="w-4 h-4 text-[var(--foreground)] opacity-85 stroke-[2.5] shrink-0" />
+      </button>
+    );
+  }
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full h-[56px] px-3.5 sm:px-4.5 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] active:scale-[0.98] border border-amber-300/60 shadow-lg flex items-center justify-between text-left transition-all group select-none relative overflow-hidden cursor-pointer"
+      className="w-full h-[50px] px-4 rounded-xl bg-gradient-to-b from-[#f5b638] via-[#e59d24] to-[#cc8214] hover:from-[#f9c14c] hover:to-[#d68b19] active:scale-[0.98] border border-[#ffd479]/60 shadow-lg flex items-center justify-center gap-2 transition-all select-none cursor-pointer relative overflow-hidden"
       aria-label={`${label}. Status: ${statusLabel}`}
     >
-      {/* Label: High-visibility marine bold uppercase typography */}
-      <span className="text-[15px] sm:text-xl font-black text-[#05080e] tracking-wide uppercase leading-none whitespace-nowrap drop-shadow-[0_1px_0_rgba(255,255,255,0.4)]">
+      <span className="text-[15px] sm:text-base font-black text-[#090d14] tracking-wider uppercase leading-none whitespace-nowrap drop-shadow-[0_1px_0_rgba(255,255,255,0.35)]">
         {label}
       </span>
-
-      {/* Precision micro-neon indicator slot */}
-      <div className="shrink-0 pl-2">
-        <div className="w-2.5 h-8 rounded-full bg-black/45 p-[1.5px] flex flex-col justify-center items-center shadow-inner border border-black/25">
-          <div
-            className={`w-full h-full rounded-full transition-all duration-300 ${
-              isDue ? 'animate-pulse' : ''
-            }`}
-            style={{
-              backgroundColor: statusColor,
-              boxShadow: `0 0 10px 2px ${statusColor}`,
-            }}
-          />
-        </div>
-      </div>
+      <ChevronRight className="w-4 h-4 text-[#090d14] stroke-[3] shrink-0" />
     </button>
   );
 }
