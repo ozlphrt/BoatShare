@@ -11,6 +11,7 @@ interface SanitationTileProps {
   daysLeft: number | null;
   statusText: string;
   color: StatusColorInfo;
+  ready?: boolean;
 }
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
@@ -40,10 +41,11 @@ export function SanitationTile({
   lastPumpoutDate,
   daysLeft,
   color,
+  ready = true,
 }: SanitationTileProps) {
   const displayDays = daysLeft !== null ? daysLeft : 20;
   const percent = Math.max(0, Math.min(100, Math.round((displayDays / 20) * 100)));
-  const sweptPercent = useGaugeSweep(percent, true);
+  const sweptPercent = useGaugeSweep(percent, true, ready);
 
   const cx = 90;
   const cy = 86;

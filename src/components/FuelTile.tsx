@@ -10,6 +10,7 @@ interface FuelTileProps {
   readingDate: string | null;
   percent: number;
   color: StatusColorInfo;
+  ready?: boolean;
 }
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
@@ -65,10 +66,11 @@ export function FuelTile({
   litersLeft,
   percent,
   color,
+  ready = true,
 }: FuelTileProps) {
   const displayLiters = litersLeft !== null ? Math.round(litersLeft) : '—';
   const clampedPercent = litersLeft !== null ? Math.max(0, Math.min(100, percent)) : 0;
-  const sweptPercent = useGaugeSweep(clampedPercent, litersLeft !== null);
+  const sweptPercent = useGaugeSweep(clampedPercent, litersLeft !== null, ready);
 
   const totalSegments = 24;
   const litSegments = Math.round((sweptPercent / 100) * totalSegments);

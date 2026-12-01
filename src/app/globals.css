@@ -34,6 +34,7 @@
   /* Marine Chart Grid */
   --chart-dot: rgba(255, 255, 255, 0.08);
   --chart-line: rgba(255, 255, 255, 0.04);
+  --chart-opacity: 1;
 
   /* High-Contrast Status Metric Colors (Dark Mode) */
   --status-green: #10b981;
@@ -42,6 +43,19 @@
   --status-red: #f65c66;
   --status-deep-red: #c5324b;
   --status-deep_red: #c5324b;
+
+  /* Machined Helm Surfaces (Dark Mode) */
+  --helm-panel-top: #1e252d;
+  --helm-panel-mid: #161b22;
+  --helm-panel-bot: #11151b;
+  --helm-panel-border: #2e3742;
+  --helm-gold-top: #ffd166;
+  --helm-gold-mid: #f4ad2a;
+  --helm-gold-bot: #d48211;
+  --helm-slate-top: #2d3640;
+  --helm-slate-mid: #1e242c;
+  --helm-slate-bot: #151a20;
+  --helm-slate-border: #414c59;
 }
 
 [data-theme="light"] {
@@ -73,6 +87,7 @@
   /* Marine Chart Grid */
   --chart-dot: rgba(15, 23, 42, 0.14);
   --chart-line: rgba(15, 23, 42, 0.07);
+  --chart-opacity: 0.3;
 
   /* High-Contrast Status Metric Colors (Daylight Mode) */
   --status-green: #047857;
@@ -81,6 +96,19 @@
   --status-red: #b91c1c;
   --status-deep-red: #991b1b;
   --status-deep_red: #991b1b;
+
+  /* Machined Helm Surfaces (Light Mode) */
+  --helm-panel-top: #ffffff;
+  --helm-panel-mid: #f5f8fb;
+  --helm-panel-bot: #eaf0f6;
+  --helm-panel-border: #b4c0ce;
+  --helm-gold-top: #ffd166;
+  --helm-gold-mid: #f4ad2a;
+  --helm-gold-bot: #d48211;
+  --helm-slate-top: #ffffff;
+  --helm-slate-mid: #f1f5f9;
+  --helm-slate-bot: #e2e8f0;
+  --helm-slate-border: #94a3b8;
 }
 
 /* Crisp, tactile instrument elevation (no wide diffuse/blurry halos) */
@@ -112,8 +140,8 @@
 
 /* Machined Marine Helm Panel (Embossed & Polished Metal Finish) */
 .helm-panel {
-  background: linear-gradient(180deg, #1e252d 0%, #161b22 48%, #11151b 100%);
-  border: 1px solid #2e3742;
+  background: linear-gradient(180deg, var(--helm-panel-top) 0%, var(--helm-panel-mid) 48%, var(--helm-panel-bot) 100%);
+  border: 1px solid var(--helm-panel-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.11),
     inset 0 -1px 0 rgba(0, 0, 0, 0.6),
@@ -121,8 +149,8 @@
 }
 
 [data-theme="light"] .helm-panel {
-  background: linear-gradient(180deg, #ffffff 0%, #f5f8fb 58%, #eaf0f6 100%);
-  border: 1px solid #b4c0ce;
+  background: linear-gradient(180deg, var(--helm-panel-top) 0%, var(--helm-panel-mid) 58%, var(--helm-panel-bot) 100%);
+  border: 1px solid var(--helm-panel-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(15, 23, 42, 0.08),
@@ -148,7 +176,7 @@
 }
 
 .helm-btn-gold {
-  background: linear-gradient(180deg, #ffd166 0%, #f4ad2a 48%, #d48211 100%);
+  background: linear-gradient(180deg, var(--helm-gold-top) 0%, var(--helm-gold-mid) 48%, var(--helm-gold-bot) 100%);
   border: 1px solid #ffe08c;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
@@ -157,12 +185,12 @@
 }
 
 .helm-btn-gold:hover {
-  background: linear-gradient(180deg, #ffd97d 0%, #f7b73b 48%, #df8c16 100%);
+  filter: brightness(1.05);
 }
 
 .helm-btn-slate {
-  background: linear-gradient(180deg, #2d3640 0%, #1e242c 52%, #151a20 100%);
-  border: 1px solid #414c59;
+  background: linear-gradient(180deg, var(--helm-slate-top) 0%, var(--helm-slate-mid) 52%, var(--helm-slate-bot) 100%);
+  border: 1px solid var(--helm-slate-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -2px 0 rgba(0, 0, 0, 0.55),
@@ -170,12 +198,12 @@
 }
 
 .helm-btn-slate:hover {
-  background: linear-gradient(180deg, #35404b 0%, #242b34 52%, #191f26 100%);
+  filter: brightness(1.08);
 }
 
 [data-theme="light"] .helm-btn-slate {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 52%, #e2e8f0 100%);
-  border: 1px solid #94a3b8;
+  background: linear-gradient(180deg, var(--helm-slate-top) 0%, var(--helm-slate-mid) 52%, var(--helm-slate-bot) 100%);
+  border: 1px solid var(--helm-slate-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -2px 0 rgba(15, 23, 42, 0.1),

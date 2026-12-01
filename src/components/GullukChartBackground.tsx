@@ -20,7 +20,8 @@ export function GullukChartBackground() {
       <img
         src={`${basePath}/chart-bg.jpg`}
         alt=""
-        className="w-full h-full object-cover object-center grayscale invert contrast-125 opacity-30 mix-blend-multiply dark:grayscale-0 dark:invert-0 dark:contrast-100 dark:opacity-100 dark:mix-blend-normal"
+        style={{ opacity: 'var(--chart-opacity, 1)' }}
+        className="w-full h-full object-cover object-center grayscale invert contrast-125 mix-blend-multiply dark:grayscale-0 dark:invert-0 dark:contrast-100 dark:mix-blend-normal"
       />
     </div>
   );

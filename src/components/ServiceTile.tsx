@@ -12,6 +12,7 @@ interface ServiceTileProps {
   gaugePercent: number | null;
   gaugeColor: StatusColorInfo;
   onClick?: () => void;
+  ready?: boolean;
 }
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
@@ -44,6 +45,7 @@ export function ServiceTile({
   gaugePercent,
   gaugeColor,
   onClick,
+  ready = true,
 }: ServiceTileProps) {
   const remainingHours =
     targetHours !== null && currentHours !== null
@@ -51,7 +53,7 @@ export function ServiceTile({
       : null;
 
   const percent = gaugePercent !== null ? Math.max(0, Math.min(100, gaugePercent)) : 0;
-  const sweptPercent = useGaugeSweep(percent, targetJobName !== null);
+  const sweptPercent = useGaugeSweep(percent, targetJobName !== null, ready);
   const cx = 90;
   const cy = 86;
   const radius = 70;

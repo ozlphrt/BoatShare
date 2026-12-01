@@ -16,6 +16,7 @@ import { HistoryTab } from '@/components/HistoryTab';
 import { EditLogModal } from '@/components/EditLogModal';
 import { ReceiptModal } from '@/components/ReceiptModal';
 import { GullukChartBackground } from '@/components/GullukChartBackground';
+import { DebugThemePanel } from '@/components/DebugThemePanel';
 import { createClient, getSupabaseCredentials } from '@/lib/supabase/client';
 import {
   calculateSanitationStatus,
@@ -922,6 +923,7 @@ export default function AppHome() {
                       readingDate={latestFuelEntry?.event_date ?? null}
                       percent={fuelStatus.percent}
                       color={fuelStatus.color}
+                      ready={!isLoading}
                     />
                   </section>
 
@@ -933,6 +935,7 @@ export default function AppHome() {
                       daysLeft={sanitationStatus.daysLeft}
                       statusText={sanitationStatus.statusText}
                       color={sanitationStatus.color}
+                      ready={!isLoading}
                     />
 
                     <ServiceTile
@@ -942,6 +945,7 @@ export default function AppHome() {
                       gaugePercent={engineGaugePercent}
                       gaugeColor={engineGaugeColor}
                       onClick={() => setCurrentTab('maintenance')}
+                      ready={!isLoading}
                     />
                   </section>
 
@@ -1034,6 +1038,8 @@ export default function AppHome() {
                   onSave={handleUpdateEntry}
                   onDelete={handleDeleteEntry}
                 />
+
+                <DebugThemePanel theme={theme} />
               </div>
               );
 }
