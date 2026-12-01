@@ -4,6 +4,7 @@ import React from 'react';
 import { Waves } from 'lucide-react';
 import { formatTurkishDate, StatusColorInfo, StatusColorLevel } from '@/lib/calculations';
 import { useGaugeSweep } from '@/lib/useGaugeSweep';
+import { PanelScrews } from './PanelScrews';
 
 interface SanitationTileProps {
   lastPumpoutDate: string | null;
@@ -61,7 +62,8 @@ export function SanitationTile({
     daysLeft !== null ? `var(--status-${color.level}, ${color.hex})` : 'var(--text-muted)';
 
   return (
-    <div className="helm-panel w-full h-full rounded-2xl p-3 sm:p-3.5 flex flex-col items-center justify-between transition-colors duration-200">
+    <div className="helm-panel w-full h-full rounded-2xl relative overflow-hidden p-3 sm:p-3.5 flex flex-col items-center justify-between transition-colors duration-200">
+      <PanelScrews />
       <div className="relative w-full max-w-[164px] mx-auto">
         <svg
           viewBox="0 0 180 158"

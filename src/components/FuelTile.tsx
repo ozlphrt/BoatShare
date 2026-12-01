@@ -4,6 +4,7 @@ import React from 'react';
 import { Fuel } from 'lucide-react';
 import { StatusColorInfo, StatusColorLevel, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
 import { useGaugeSweep } from '@/lib/useGaugeSweep';
+import { PanelScrews } from './PanelScrews';
 
 interface FuelTileProps {
   litersLeft: number | null;
@@ -43,17 +44,6 @@ function createArcSector(
   ].join(' ');
 }
 
-function CornerScrew({ className }: { className: string }) {
-  return (
-    <div
-      className={`helm-screw absolute ${className} w-3 h-3 rounded-full flex items-center justify-center pointer-events-none`}
-      aria-hidden="true"
-    >
-      <div className="w-1.5 h-1.5 rounded-full bg-black/55 dark:bg-black/75 border border-white/10" />
-    </div>
-  );
-}
-
 const DIAL_GRADIENTS: Record<StatusColorLevel, { start: string; mid: string; end: string }> = {
   green: { start: '#059669', mid: '#10b981', end: '#6ee7b7' },
   yellow: { start: '#d97706', mid: '#f59e0b', end: '#fde047' },
@@ -86,11 +76,7 @@ export function FuelTile({
 
   return (
     <div className="helm-panel w-full rounded-2xl relative overflow-hidden px-4 pt-3.5 pb-4 transition-colors duration-200">
-      {/* 4 Machined Socket Corner Screws */}
-      <CornerScrew className="top-2.5 left-2.5" />
-      <CornerScrew className="top-2.5 right-2.5" />
-      <CornerScrew className="bottom-2.5 left-2.5" />
-      <CornerScrew className="bottom-2.5 right-2.5" />
+      <PanelScrews />
 
       <div className="relative w-full max-w-[316px] mx-auto">
         <svg

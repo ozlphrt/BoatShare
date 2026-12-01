@@ -4,6 +4,7 @@ import React from 'react';
 import { Wrench } from 'lucide-react';
 import { StatusColorInfo, StatusColorLevel } from '@/lib/calculations';
 import { useGaugeSweep } from '@/lib/useGaugeSweep';
+import { PanelScrews } from './PanelScrews';
 
 interface ServiceTileProps {
   currentHours: number | null;
@@ -75,8 +76,9 @@ export function ServiceTile({
     <button
       type="button"
       onClick={onClick}
-      className="helm-panel w-full h-full rounded-2xl p-3 sm:p-3.5 flex flex-col items-center justify-between transition-all active:scale-[0.99] cursor-pointer text-center"
+      className="helm-panel w-full h-full rounded-2xl relative overflow-hidden p-3 sm:p-3.5 flex flex-col items-center justify-between transition-all active:scale-[0.99] cursor-pointer text-center"
     >
+      <PanelScrews />
       <div className="relative w-full max-w-[164px] mx-auto">
         <svg
           viewBox="0 0 180 158"
