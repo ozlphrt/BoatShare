@@ -40,6 +40,17 @@ const KIND_DOT_COLORS: Record<LogEntryKind, string> = {
   maintenance: 'bg-indigo-500',
 };
 
+const KIND_CELL_HIGHLIGHT: Record<LogEntryKind, string> = {
+  checkin:
+    'bg-emerald-100 dark:bg-emerald-500/20 border-emerald-400 dark:border-emerald-500/50 text-emerald-950 dark:text-emerald-200 font-black shadow-sm',
+  refill:
+    'bg-amber-100 dark:bg-amber-500/20 border-amber-400 dark:border-amber-500/50 text-amber-950 dark:text-amber-200 font-black shadow-sm',
+  pumpout:
+    'bg-sky-100 dark:bg-sky-500/20 border-sky-400 dark:border-sky-500/50 text-sky-950 dark:text-sky-200 font-black shadow-sm',
+  maintenance:
+    'bg-indigo-100 dark:bg-indigo-500/20 border-indigo-400 dark:border-indigo-500/50 text-indigo-950 dark:text-indigo-200 font-black shadow-sm',
+};
+
 export function HistoryTab({
   entries,
   onViewReceipt,
@@ -561,11 +572,11 @@ export function HistoryTab({
                     onClick={() => setSelectedDate(dateStr)}
                     className={`h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center gap-1 transition-all relative cursor-pointer border ${
                       isSelected
-                        ? 'bg-gradient-to-br from-[#d48b32] to-[#b87322] text-[#05080e] border-amber-300/60 font-black shadow-sm'
+                        ? 'helm-btn-gold text-[#05080e] font-black'
+                        : dayEntries.length > 0
+                        ? `${KIND_CELL_HIGHLIGHT[distinctKinds[0]]} hover:brightness-110`
                         : isToday
                         ? 'bg-[var(--subcard-bg)] border-amber-500/60 text-amber-600 dark:text-amber-400 font-black'
-                        : dayEntries.length > 0
-                        ? 'bg-[var(--subcard-bg)]/70 border-[var(--subcard-border)] text-[var(--foreground)] font-bold hover:border-amber-500/50'
                         : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--subcard-bg)]/50 font-medium'
                     }`}
                   >
