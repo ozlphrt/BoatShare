@@ -407,26 +407,41 @@ export default function AppHome() {
 
       // 4. Fetch one-off tasks (Supabase boat_tasks with localStorage fallback)
       const localTasksKey = `myboys_tasks_${currentBoat.id}`;
-      try {
-        const { data: tasksData, error: tasksErr } = await (supabase
-          .from('boat_tasks') as any)
-          .select('*')
-          .eq('boat_id', currentBoat.id)
-          .order('created_at', { ascending: false });
+      const tasksTableMissing =
+        typeof window !== 'undefined' &&
+        sessionStorage.getItem('myboys_boat_tasks_unavailable') === '1';
 
-        if (!tasksErr && Array.isArray(tasksData)) {
-          setTasks(tasksData);
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(localTasksKey, JSON.stringify(tasksData));
+      if (tasksTableMissing) {
+        const cached = localStorage.getItem(localTasksKey);
+        setTasks(cached ? JSON.parse(cached) : []);
+      } else {
+        try {
+          const { data: tasksData, error: tasksErr } = await (supabase
+            .from('boat_tasks') as any)
+            .select('*')
+            .eq('boat_id', currentBoat.id)
+            .order('created_at', { ascending: false });
+
+          if (!tasksErr && Array.isArray(tasksData)) {
+            setTasks(tasksData);
+            if (typeof window !== 'undefined') {
+              localStorage.setItem(localTasksKey, JSON.stringify(tasksData));
+            }
+          } else {
+            if (typeof window !== 'undefined') {
+              if (tasksErr) {
+                sessionStorage.setItem('myboys_boat_tasks_unavailable', '1');
+              }
+              const cached = localStorage.getItem(localTasksKey);
+              setTasks(cached ? JSON.parse(cached) : []);
+            }
           }
-        } else if (typeof window !== 'undefined') {
-          const cached = localStorage.getItem(localTasksKey);
-          setTasks(cached ? JSON.parse(cached) : []);
-        }
-      } catch {
-        if (typeof window !== 'undefined') {
-          const cached = localStorage.getItem(localTasksKey);
-          setTasks(cached ? JSON.parse(cached) : []);
+        } catch {
+          if (typeof window !== 'undefined') {
+            sessionStorage.setItem('myboys_boat_tasks_unavailable', '1');
+            const cached = localStorage.getItem(localTasksKey);
+            setTasks(cached ? JSON.parse(cached) : []);
+          }
         }
       }
     } catch (err) {
