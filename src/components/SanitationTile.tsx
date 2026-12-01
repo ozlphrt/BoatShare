@@ -55,13 +55,13 @@ export function SanitationTile({
             >
               <Waves className="w-4 h-4" />
             </div>
-            <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
+            <span className="text-base sm:text-lg font-black uppercase tracking-wide text-[var(--foreground)]">
               Sanitation Tank
             </span>
             {getStatusBadge()}
           </div>
 
-          <div className="text-xs sm:text-sm text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
+          <div className="text-sm sm:text-[15px] leading-snug text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
             Last pump-out: <span className="font-semibold text-[var(--foreground)]">{lastPumpoutDate ? formatTurkishDate(lastPumpoutDate) : 'None logged'}</span>
           </div>
         </div>

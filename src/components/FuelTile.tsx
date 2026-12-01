@@ -30,12 +30,12 @@ export function FuelTile({
             >
               <Fuel className="w-4 h-4" />
             </div>
-            <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
+            <span className="text-base sm:text-lg font-black uppercase tracking-wide text-[var(--foreground)]">
               Fuel Left
             </span>
           </div>
 
-          <div className="text-xs sm:text-sm text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
+          <div className="text-sm sm:text-[15px] leading-snug text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
             Tank level: <strong className="text-[var(--foreground)]">{litersLeft !== null ? `${percent}%` : 'Standby'}</strong>
             <span className="text-[var(--text-muted)] ml-2">· Cap: {FUEL_CAPACITY_LITERS} L</span>
           </div>

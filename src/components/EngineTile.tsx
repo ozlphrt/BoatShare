@@ -34,12 +34,12 @@ export function EngineTile({
             <div className="p-1.5 rounded-lg bg-black/10 dark:bg-white/5 text-[var(--foreground)] border border-[var(--card-border)] shrink-0">
               <Gauge className="w-4 h-4" />
             </div>
-            <span className="text-sm sm:text-base font-extrabold uppercase tracking-wider text-[var(--foreground)]">
+            <span className="text-base sm:text-lg font-black uppercase tracking-wide text-[var(--foreground)]">
               Engine Hours
             </span>
           </div>
 
-          <div className="text-xs sm:text-sm text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
+          <div className="text-sm sm:text-[15px] leading-snug text-[var(--text-muted)] font-medium mt-0.5 pl-0.5">
             Log: <span className="text-[var(--foreground)] font-semibold">{readingDate ? formatTurkishDate(readingDate) : 'Standby'}</span>
             {targetJobName && (
               <span className="text-[var(--text-muted)] ml-2">
