@@ -30,7 +30,7 @@ export function BottomNav({ currentTab, onSelectTab }: BottomNavProps) {
   ];
 
   return (
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--header-bg)] backdrop-blur-md border-t border-[var(--header-border)] pb-safe transition-colors duration-200 shadow-2xl">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--header-bg)] backdrop-blur-md border-t border-[var(--header-border)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] pb-safe transition-colors duration-200">
         <div className="max-w-md mx-auto px-6 flex items-center justify-around h-[76px]">
           {tabs.map((tab) => {
             const Icon = tab.icon;

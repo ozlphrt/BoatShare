@@ -3,6 +3,7 @@
 import React from 'react';
 import { Fuel } from 'lucide-react';
 import { StatusColorInfo, StatusColorLevel, FUEL_CAPACITY_LITERS } from '@/lib/calculations';
+import { useGaugeSweep } from '@/lib/useGaugeSweep';
 
 interface FuelTileProps {
   litersLeft: number | null;
@@ -67,9 +68,10 @@ export function FuelTile({
 }: FuelTileProps) {
   const displayLiters = litersLeft !== null ? Math.round(litersLeft) : '—';
   const clampedPercent = litersLeft !== null ? Math.max(0, Math.min(100, percent)) : 0;
+  const sweptPercent = useGaugeSweep(clampedPercent, litersLeft !== null);
 
   const totalSegments = 24;
-  const litSegments = Math.round((clampedPercent / 100) * totalSegments);
+  const litSegments = Math.round((sweptPercent / 100) * totalSegments);
   const cx = 160;
   const cy = 154;
   const rInner = 104;

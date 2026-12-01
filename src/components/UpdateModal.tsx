@@ -313,7 +313,7 @@ export function UpdateModal({
               onClick={() => setActiveTab('refill')}
               className={`h-11 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'refill'
-                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                  ? 'helm-btn-gold text-[#05080e] font-black'
                   : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
               }`}
             >
@@ -326,7 +326,7 @@ export function UpdateModal({
               onClick={() => setActiveTab('pumpout')}
               className={`h-11 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'pumpout'
-                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                  ? 'helm-btn-gold text-[#05080e] font-black'
                   : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
               }`}
             >
@@ -339,7 +339,7 @@ export function UpdateModal({
               onClick={() => setActiveTab('maintenance')}
               className={`h-11 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'maintenance'
-                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                  ? 'helm-btn-gold text-[#05080e] font-black'
                   : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
               }`}
             >
@@ -451,14 +451,14 @@ export function UpdateModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                className="helm-btn-slate flex-1 h-13 sm:h-14 rounded-2xl text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="helm-btn-gold flex-[2] h-13 sm:h-14 rounded-2xl text-[#05080e] font-black text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
@@ -500,14 +500,14 @@ export function UpdateModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                className="helm-btn-slate flex-1 h-13 sm:h-14 rounded-2xl text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="helm-btn-gold flex-[2] h-13 sm:h-14 rounded-2xl text-[#05080e] font-black text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
@@ -721,14 +721,14 @@ export function UpdateModal({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
+                className="helm-btn-slate flex-1 h-13 sm:h-14 rounded-2xl text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                className="helm-btn-gold flex-[2] h-13 sm:h-14 rounded-2xl text-[#05080e] font-black text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />

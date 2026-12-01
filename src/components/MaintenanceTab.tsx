@@ -115,7 +115,7 @@ export function MaintenanceTab({
         <button
           type="button"
           onClick={() => setShowAddSchedule((prev) => !prev)}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-md shadow-black/20 active:scale-[0.98] border border-amber-300/40 cursor-pointer"
+          className="helm-btn-gold min-h-[44px] px-4 py-2.5 rounded-xl text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>New Schedule</span>
@@ -126,7 +126,7 @@ export function MaintenanceTab({
       {showAddSchedule && (
         <form
           onSubmit={handleCreateSubmit}
-          className="rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-5 sm:p-6 shadow-xl space-y-4 animate-fade-in text-[var(--foreground)]"
+          className="helm-panel rounded-2xl p-5 sm:p-6 space-y-4 animate-fade-in text-[var(--foreground)]"
         >
           <h3 className="text-sm font-extrabold uppercase tracking-wider text-amber-500 flex items-center gap-2">
             <Plus className="w-4 h-4" />
@@ -229,14 +229,14 @@ export function MaintenanceTab({
             <button
               type="button"
               onClick={() => setShowAddSchedule(false)}
-              className="flex-1 min-h-[44px] rounded-xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-xs sm:text-sm cursor-pointer"
+              className="helm-btn-slate flex-1 min-h-[44px] rounded-xl text-[var(--foreground)] font-bold text-xs sm:text-sm cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 min-h-[44px] rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98] border border-amber-300/40 cursor-pointer"
+              className="helm-btn-gold flex-1 min-h-[44px] rounded-xl text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer"
             >
               {isSubmitting ? (
                 <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
@@ -258,7 +258,7 @@ export function MaintenanceTab({
         </h3>
 
         {upcomingJobs.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] text-center text-[var(--text-muted)]">
+          <div className="helm-panel p-6 rounded-2xl text-center text-[var(--text-muted)]">
             <p className="text-sm font-semibold text-[var(--foreground)]">No schedules created yet</p>
             <p className="text-xs text-[var(--text-muted)] mt-1">
               Add schedules like oil changes or anode checks to keep track of maintenance.
@@ -273,7 +273,7 @@ export function MaintenanceTab({
               return (
                 <div
                   key={job.schedule.id}
-                  className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200"
+                  className="helm-panel w-full rounded-2xl relative overflow-hidden transition-all duration-200"
                 >
                   {/* Split body: left info, right shaded action bay */}
                   <div className="flex items-stretch justify-between">
@@ -325,7 +325,7 @@ export function MaintenanceTab({
                       <button
                         type="button"
                         onClick={() => onOpenUpdateWithJob(job)}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-[0.98] border border-amber-300/40 cursor-pointer"
+                        className="helm-btn-gold w-full min-h-[44px] px-3 py-2 rounded-xl text-[#05080e] font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all active:scale-[0.98] cursor-pointer"
                         aria-label={`Log completion for ${job.schedule.name}`}
                       >
                         <CheckCircle2 className="w-4 h-4 text-[#05080e] stroke-[2.5]" />
@@ -404,7 +404,7 @@ export function MaintenanceTab({
         </h3>
 
         {completedMaintenance.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] text-center text-[var(--text-muted)] text-xs">
+          <div className="helm-panel p-6 rounded-2xl text-center text-[var(--text-muted)] text-xs">
             No completed maintenance records logged yet.
           </div>
         ) : (
@@ -412,7 +412,7 @@ export function MaintenanceTab({
             {completedMaintenance.map((entry) => (
               <div
                 key={entry.id}
-                className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200"
+                className="helm-panel w-full rounded-2xl relative overflow-hidden transition-all duration-200"
               >
                 <div className="flex items-stretch justify-between">
                   {/* Left Info Area */}

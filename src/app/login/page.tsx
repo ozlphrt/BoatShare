@@ -256,7 +256,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={toggleTheme}
-          className="p-2.5 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] text-[var(--text-muted)] hover:text-amber-500 border border-[var(--card-border)] transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer shadow-sm"
+          className="helm-panel p-2.5 rounded-xl text-[var(--text-muted)] hover:text-amber-500 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
           title={theme === 'dark' ? 'Day Mode' : 'Night Mode'}
           aria-label="Toggle Theme"
         >
@@ -270,7 +270,7 @@ export default function LoginPage() {
 
       {/* Main Card */}
       <main className="w-full max-w-md mx-auto my-auto z-10 py-4">
-        <div className="bg-[var(--surface-card)] border border-[var(--card-border)] rounded-3xl p-6 sm:p-7 shadow-2xl relative text-[var(--foreground)]">
+        <div className="helm-panel rounded-3xl p-6 sm:p-7 relative text-[var(--foreground)]">
           {/* Tabs */}
           {mode !== 'totp' ? (
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-black/10 dark:bg-white/5 rounded-2xl border border-[var(--card-border)] mb-6">
@@ -282,7 +282,7 @@ export default function LoginPage() {
                 }}
                 className={`py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                    ? 'helm-btn-gold text-[#05080e] font-black'
                     : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
                 }`}
               >
@@ -296,7 +296,7 @@ export default function LoginPage() {
                 }}
                 className={`py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black shadow-md'
+                    ? 'helm-btn-gold text-[#05080e] font-black'
                     : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
                 }`}
               >
@@ -414,7 +414,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-14 mt-2 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] active:scale-[0.98] text-[#05080e] font-black text-base shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px] cursor-pointer"
+                className="helm-btn-gold w-full h-14 mt-2 rounded-2xl active:scale-[0.98] text-[#05080e] font-black text-base transition-all flex items-center justify-center gap-2 disabled:opacity-50 min-h-[48px] cursor-pointer"
               >
                 {isLoading ? (
                   <span className="inline-flex items-center gap-2">

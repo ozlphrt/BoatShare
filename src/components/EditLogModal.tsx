@@ -217,7 +217,7 @@ export function EditLogModal({
       aria-modal="true"
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[var(--foreground)]"
+        className="helm-panel w-full max-w-lg rounded-2xl overflow-hidden max-h-[90vh] flex flex-col text-[var(--foreground)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -531,7 +531,7 @@ export function EditLogModal({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-md active:scale-[0.98] border border-amber-300/40 cursor-pointer"
+                    className="helm-btn-gold px-4 py-2 rounded-xl text-[#05080e] font-black text-xs sm:text-sm flex items-center gap-1.5 active:scale-[0.98] cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />

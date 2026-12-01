@@ -150,7 +150,7 @@ export function HistoryTab({
     <div
       key={entry.id}
       onClick={() => onEditEntry(entry)}
-      className="w-full rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 sm:p-5 shadow-xl relative overflow-hidden backdrop-blur-md transition-all duration-200 cursor-pointer hover:border-amber-500/50 hover:shadow-2xl active:scale-[0.99] group space-y-3.5"
+      className="helm-panel w-full rounded-2xl p-4 sm:p-5 relative overflow-hidden transition-all duration-200 cursor-pointer hover:border-amber-500/60 active:scale-[0.99] group space-y-3.5"
     >
       {/* Top Header: Badge, Date, Edit Indicator, and Receipt */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -420,7 +420,7 @@ export function HistoryTab({
 
         {/* List / Calendar Segmented Toggle */}
         <div
-          className="flex items-center p-1 rounded-xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm shrink-0"
+          className="helm-panel flex items-center p-1 rounded-xl shrink-0"
           role="group"
           aria-label="History view mode"
         >
@@ -429,7 +429,7 @@ export function HistoryTab({
             onClick={() => setViewMode('list')}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
               viewMode === 'list'
-                ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] shadow-sm'
+                ? 'helm-btn-gold text-[#05080e]'
                 : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
             }`}
             aria-label="List view"
@@ -443,7 +443,7 @@ export function HistoryTab({
             onClick={() => setViewMode('calendar')}
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
               viewMode === 'calendar'
-                ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] shadow-sm'
+                ? 'helm-btn-gold text-[#05080e]'
                 : 'text-[var(--text-muted)] hover:text-[var(--foreground)]'
             }`}
             aria-label="Calendar view"
@@ -476,10 +476,10 @@ export function HistoryTab({
               key={tab.id}
               type="button"
               onClick={() => setFilterKind(tab.id)}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl font-black transition-all shrink-0 border text-xs sm:text-sm cursor-pointer ${
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-xl font-black transition-all shrink-0 text-xs sm:text-sm cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] border-amber-300/40 shadow-md shadow-black/20'
-                  : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--card-border)] hover:text-[var(--foreground)] hover:border-slate-600/40 font-bold'
+                  ? 'helm-btn-gold text-[#05080e]'
+                  : 'helm-panel text-[var(--text-muted)] hover:text-[var(--foreground)] font-bold'
               }`}
             >
               {tab.label}
@@ -491,7 +491,7 @@ export function HistoryTab({
       {/* VIEW MODE: LIST */}
       {viewMode === 'list' ? (
         filteredEntries.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] text-center text-[var(--text-muted)] text-sm shadow-xl">
+          <div className="helm-panel p-8 rounded-2xl text-center text-[var(--text-muted)] text-sm">
             No records match the selected filter.
           </div>
         ) : (
@@ -502,7 +502,7 @@ export function HistoryTab({
       ) : (
         /* VIEW MODE: CALENDAR */
         <div className="space-y-4">
-          <div className="rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] p-4 shadow-xl space-y-3">
+          <div className="helm-panel rounded-2xl p-4 space-y-3">
             {/* Month Header */}
             <div className="flex items-center justify-between">
               <button
@@ -637,7 +637,7 @@ export function HistoryTab({
             </div>
 
             {selectedDayEntries.length === 0 ? (
-              <div className="p-6 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] text-center text-[var(--text-muted)] text-xs sm:text-sm font-medium shadow-xl">
+              <div className="helm-panel p-6 rounded-2xl text-center text-[var(--text-muted)] text-xs sm:text-sm font-medium">
                 No log entries recorded on {formatTurkishDate(selectedDate)}.
               </div>
             ) : (

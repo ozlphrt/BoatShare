@@ -3,6 +3,7 @@
 import React from 'react';
 import { Wrench } from 'lucide-react';
 import { StatusColorInfo, StatusColorLevel } from '@/lib/calculations';
+import { useGaugeSweep } from '@/lib/useGaugeSweep';
 
 interface ServiceTileProps {
   currentHours: number | null;
@@ -50,14 +51,15 @@ export function ServiceTile({
       : null;
 
   const percent = gaugePercent !== null ? Math.max(0, Math.min(100, gaugePercent)) : 0;
+  const sweptPercent = useGaugeSweep(percent, targetJobName !== null);
   const cx = 90;
   const cy = 86;
   const radius = 70;
   const startAngle = 135;
   const sweepDeg = 270;
   const endAngle = startAngle + sweepDeg;
-  const activeSweep = (percent / 100) * sweepDeg;
-  const activeEndAngle = startAngle + Math.max(2, activeSweep);
+  const activeSweep = (sweptPercent / 100) * sweepDeg;
+  const activeEndAngle = startAngle + activeSweep;
 
   const grad = SERVICE_GRADIENTS[gaugeColor.level] ?? SERVICE_GRADIENTS.green;
   const statusCssColor =
@@ -134,7 +136,7 @@ export function ServiceTile({
           />
 
           {/* Lit Gradient Arc */}
-          {targetJobName !== null && percent > 0 && (
+          {sweptPercent > 0.5 && (
             <path
               d={createArcPath(cx, cy, radius, startAngle, activeEndAngle)}
               fill="none"
@@ -142,7 +144,6 @@ export function ServiceTile({
               strokeWidth="12"
               strokeLinecap="butt"
               filter="url(#service-glow)"
-              className="transition-all duration-500"
             />
           )}
 

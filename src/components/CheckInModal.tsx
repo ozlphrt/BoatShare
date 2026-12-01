@@ -140,10 +140,10 @@ export function CheckInModal({
           </div>
 
           {/* ITEM 1: RIDE DATE */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
+          <div className="helm-panel p-4 sm:p-5 rounded-2xl space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
+                <span className="helm-btn-gold w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0">
                   1
                 </span>
                 <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
@@ -163,10 +163,10 @@ export function CheckInModal({
           </div>
 
           {/* ITEM 2: TOTAL ENGINE HOURS */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
+          <div className="helm-panel p-4 sm:p-5 rounded-2xl space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
+                <span className="helm-btn-gold w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0">
                   2
                 </span>
                 <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
@@ -192,10 +192,10 @@ export function CheckInModal({
           </div>
 
           {/* ITEM 3: FUEL LEFT */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--card-border)] shadow-sm space-y-2.5">
+          <div className="helm-panel p-4 sm:p-5 rounded-2xl space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-r from-[#d48b32] to-[#b87322] text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0 shadow-md">
+                <span className="helm-btn-gold w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-[#05080e] font-black text-base sm:text-lg flex items-center justify-center shrink-0">
                   3
                 </span>
                 <label className="text-sm sm:text-base font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
@@ -230,7 +230,7 @@ export function CheckInModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="flex-1 h-13 sm:h-14 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--card-border)] hover:bg-[var(--surface-card-hover)] text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
+            className="helm-btn-slate flex-1 h-13 sm:h-14 rounded-2xl text-[var(--foreground)] font-bold text-sm sm:text-base transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -238,7 +238,7 @@ export function CheckInModal({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex-[2] h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#d48b32] to-[#b87322] hover:from-[#e0973a] hover:to-[#c67e27] text-[#05080e] font-black text-sm sm:text-base shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            className="helm-btn-gold flex-[2] h-13 sm:h-14 rounded-2xl text-[#05080e] font-black text-sm sm:text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <span className="w-5 h-5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />

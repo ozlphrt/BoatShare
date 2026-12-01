@@ -3,6 +3,7 @@
 import React from 'react';
 import { Waves } from 'lucide-react';
 import { formatTurkishDate, StatusColorInfo, StatusColorLevel } from '@/lib/calculations';
+import { useGaugeSweep } from '@/lib/useGaugeSweep';
 
 interface SanitationTileProps {
   lastPumpoutDate: string | null;
@@ -42,6 +43,7 @@ export function SanitationTile({
 }: SanitationTileProps) {
   const displayDays = daysLeft !== null ? daysLeft : 20;
   const percent = Math.max(0, Math.min(100, Math.round((displayDays / 20) * 100)));
+  const sweptPercent = useGaugeSweep(percent, true);
 
   const cx = 90;
   const cy = 86;
@@ -49,8 +51,8 @@ export function SanitationTile({
   const startAngle = 135;
   const sweepDeg = 270;
   const endAngle = startAngle + sweepDeg;
-  const activeSweep = (percent / 100) * sweepDeg;
-  const activeEndAngle = startAngle + Math.max(2, activeSweep);
+  const activeSweep = (sweptPercent / 100) * sweepDeg;
+  const activeEndAngle = startAngle + activeSweep;
 
   const grad = TANK_GRADIENTS[color.level] ?? TANK_GRADIENTS.green;
   const statusCssColor = `var(--status-${color.level}, ${color.hex})`;
@@ -114,7 +116,7 @@ export function SanitationTile({
           />
 
           {/* Lit Gradient Arc */}
-          {percent > 0 && (
+          {sweptPercent > 0.5 && (
             <path
               d={createArcPath(cx, cy, radius, startAngle, activeEndAngle)}
               fill="none"
@@ -122,7 +124,6 @@ export function SanitationTile({
               strokeWidth="12"
               strokeLinecap="butt"
               filter="url(#tank-glow)"
-              className="transition-all duration-500"
             />
           )}
 
