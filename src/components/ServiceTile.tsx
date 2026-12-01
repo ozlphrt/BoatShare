@@ -170,11 +170,11 @@ export function ServiceTile({
 
         {/* Center Readout */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-0.5 text-center pointer-events-none">
-          <Wrench className="w-4 h-4 sm:w-5 sm:h-5 mb-0.5 text-[var(--text-muted)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
+          <Wrench className="w-4 h-4 sm:w-5 sm:h-5 mb-0.5 text-[var(--text-muted)] dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
           <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--text-muted)]">
             Service
           </span>
-          <div className="flex items-baseline justify-center gap-0.5 mt-0.5 leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">
+          <div className="flex items-baseline justify-center gap-0.5 mt-0.5 leading-none dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">
             <span
               className="text-3xl sm:text-4xl font-black tracking-tight transition-colors"
               style={{ color: statusCssColor }}
@@ -191,7 +191,7 @@ export function ServiceTile({
             )}
           </div>
           <span className="text-[9px] font-extrabold uppercase tracking-wide text-[var(--foreground)]/85 mt-1 truncate max-w-[98px]">
-            {targetJobName ? `To ${targetJobName}` : 'No Schedule'}
+            {targetJobName || 'No Schedule'}
           </span>
         </div>
       </div>

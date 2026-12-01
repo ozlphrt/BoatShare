@@ -210,13 +210,13 @@ export function FuelTile({
         {/* Center Readout Overlay */}
         <div className="absolute inset-x-0 bottom-1.5 flex flex-col items-center justify-end text-center pointer-events-none">
           <Fuel
-            className="w-5 h-5 mb-0.5 transition-colors drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
+            className="w-5 h-5 mb-0.5 transition-colors dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
             style={{ color: statusCssColor }}
           />
           <span className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)]">
             Fuel
           </span>
-          <div className="flex items-baseline gap-1 mt-0.5 leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">
+          <div className="flex items-baseline gap-1 mt-0.5 leading-none dark:drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">
             <span
               className="text-4xl sm:text-[42px] font-black tracking-tight transition-colors"
               style={{ color: statusCssColor }}
